@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zyra — Field Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:#080f0a; --bg2:#0d1a10; --card:#101a12; --card2:#162019;
+      --green:#22c55e; --green2:#16a34a; --green3:#4ade80;
+      --amber:#fbbf24; --red:#f87171; --blue:#60a5fa;
+      --text:#e8f5e9; --dim:#6b8f72; --muted:#2d4a32;
+      --border:rgba(34,197,94,0.12); --border2:rgba(34,197,94,0.06);
+      --glow:rgba(34,197,94,0.15);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(34,197,94,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(34,197,94,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--green2);border-radius:2px}
+
+    .topbar{position:sticky;top:0;z-index:100;background:rgba(8,15,10,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--green2),var(--green));border-radius:10px;display:grid;place-items:center;font-size:16px;box-shadow:0 0 16px var(--glow)}
+    .brand-name{font-size:1.1rem;font-weight:700;color:var(--green3)}
+    .brand-sub{font-size:10px;color:var(--dim);letter-spacing:.5px;font-family:'DM Mono',monospace}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .nav-links{display:flex;gap:4px}
+    .nav-link{padding:6px 14px;border-radius:8px;border:none;font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--dim);transition:all .2s}
+    .nav-link:hover{color:var(--green);background:var(--glow)}
+    .nav-link.active{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid var(--border)}
+    .live-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);padding:5px 12px;border-radius:99px;font-size:11px;color:var(--dim);font-family:'DM Mono',monospace}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0}
+    .live-dot.on{background:var(--green);animation:pulse 1.5s infinite;box-shadow:0 0 6px var(--green)}
+    .live-dot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+    /* ERROR BANNER */
+    .err-banner{background:rgba(248,113,113,0.07);border-bottom:1px solid rgba(248,113,113,0.2);padding:10px 24px;display:none;align-items:center;gap:10px;font-size:12px;color:var(--red)}
+
+    .page{max-width:1060px;margin:0 auto;padding:24px 20px 60px;position:relative;z-index:1}
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+    .page-title{font-size:1.6rem;font-weight:800;letter-spacing:-.5px}
+    .page-title span{color:var(--green)}
+    .last-update{font-size:11px;color:var(--dim);font-family:'DM Mono',monospace;margin-top:4px}
+    .header-actions{display:flex;gap:8px}
+    .btn-sm{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--green);font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;display:flex;align-items:center;gap:6px}
+    .btn-sm:hover{background:var(--glow)}
+
+    .section-title{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+    .section-title::before{content:'';width:3px;height:12px;background:var(--green);border-radius:2px;flex-shrink:0}
+
+    /* TILES */
+    .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+    .tile{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:16px;position:relative;overflow:hidden;transition:all .3s}
+    .tile:hover{border-color:var(--border);box-shadow:0 0 20px var(--glow)}
+    .tile::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc,var(--green));opacity:.7}
+    .tile-icon{font-size:1.4rem;margin-bottom:6px}
+    .tile-label{font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+    .tile-value{font-size:2rem;font-weight:800;font-family:'DM Mono',monospace;line-height:1}
+    .tile-unit{font-size:12px;font-weight:400;color:var(--dim);margin-left:2px}
+    .tile-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;margin-top:8px}
+    .b-ok{background:rgba(34,197,94,.1);color:var(--green)}
+    .b-warn{background:rgba(251,191,36,.1);color:var(--amber)}
+    .b-crit{background:rgba(248,113,113,.1);color:var(--red)}
+    .b-dim{background:var(--card2);color:var(--dim)}
+    .tile-ts{font-size:9px;color:var(--dim);font-family:'DM Mono',monospace;margin-top:4px;opacity:.7}
+
+    /* TWO COL */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+    @media(max-width:720px){.two-col{grid-template-columns:1fr}}
+
+    /* TANK */
+    .tank-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:20px}
+    .tank-visual{display:flex;align-items:flex-end;gap:24px;margin:14px 0 16px}
+    .tank-wrap{position:relative;padding-right:28px}
+    .tank-container{width:64px;height:130px;border:2px solid rgba(34,197,94,.25);border-radius:10px;position:relative;overflow:hidden;background:rgba(0,0,0,.3)}
+    .tank-fill{position:absolute;bottom:0;left:0;right:0;transition:height 1.2s ease;border-radius:0 0 8px 8px}
+    .tank-fill.ok{background:linear-gradient(0deg,var(--green2),var(--green))}
+    .tank-fill.warn{background:linear-gradient(0deg,#d97706,var(--amber))}
+    .tank-fill.crit{background:linear-gradient(0deg,#dc2626,var(--red))}
+    .tank-marks{position:absolute;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:var(--dim);font-family:'DM Mono',monospace}
+    .tank-info{flex:1}
+    .tank-pct{font-size:3rem;font-weight:800;font-family:'DM Mono',monospace;line-height:1}
+    .tank-pct.ok{color:var(--green)}.tank-pct.warn{color:var(--amber)}.tank-pct.crit{color:var(--red)}
+    .tank-sublabel{font-size:12px;color:var(--dim);margin-top:4px}
+    .tank-chip{font-size:11px;padding:6px 10px;background:var(--card2);border-radius:8px;border:1px solid var(--border2);margin-top:10px;color:var(--dim);font-family:'DM Mono',monospace;line-height:1.6}
+
+    /* SPRAY */
+    .spray-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:20px}
+    .spray-status{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card2);border-radius:10px;border:1px solid var(--border2);margin-bottom:14px}
+    .s-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .s-dot.ready{background:var(--green)}
+    .s-dot.active{background:var(--red);animation:pulse .8s infinite;box-shadow:0 0 8px var(--red)}
+    .s-title{font-size:13px;font-weight:600}
+    .s-sub{font-size:11px;color:var(--dim);font-family:'DM Mono',monospace;margin-top:1px}
+    .spray-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .sp-btn{padding:11px;border-radius:10px;border:none;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+    .sp-btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+    .sp-spray{background:linear-gradient(135deg,#dc2626,var(--red));color:white;box-shadow:0 0 14px rgba(248,113,113,.2)}
+    .sp-spray:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 22px rgba(248,113,113,.4)}
+    .sp-stop{background:var(--card2);color:var(--dim);border:1px solid var(--border)}
+    .sp-stop:hover:not(:disabled){color:var(--text)}
+    .sp-irr{background:linear-gradient(135deg,#1d4ed8,var(--blue));color:white;grid-column:1/-1;box-shadow:0 0 14px rgba(96,165,250,.15)}
+    .sp-irr:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 22px rgba(96,165,250,.3)}
+    .log-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border2);font-size:11px;font-family:'DM Mono',monospace;color:var(--dim)}
+    .log-row:last-child{border:none}
+    .log-tag{padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;margin-right:6px}
+    .t-spray{background:rgba(248,113,113,.1);color:var(--red)}
+    .t-irr{background:rgba(96,165,250,.1);color:var(--blue)}
+    .t-auto{background:rgba(251,191,36,.1);color:var(--amber)}
+
+    /* NPK */
+    .npk-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:20px;margin-bottom:20px}
+    .npk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .npk-item{text-align:center;padding:14px 10px;background:var(--card2);border-radius:12px;border:1px solid var(--border2)}
+    .npk-letter{font-size:1.5rem;font-weight:800;font-family:'DM Mono',monospace;margin-bottom:4px}
+    .npk-num{font-size:1.2rem;font-weight:700;font-family:'DM Mono',monospace}
+    .npk-mg{font-size:10px;color:var(--dim);margin-top:2px}
+    .npk-bar-bg{height:4px;background:var(--muted);border-radius:2px;margin-top:10px;overflow:hidden}
+    .npk-bar{height:100%;border-radius:2px;transition:width 1s ease}
+
+    /* CHARTS */
+    .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px}
+    .chart-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:18px}
+    .chart-wrap{height:160px;position:relative;margin-top:12px}
+
+    /* ALERTS */
+    .alerts-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:20px;margin-bottom:20px}
+    .alert-row{display:flex;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:8px;border-left:3px solid}
+    .alert-row:last-child{margin-bottom:0}
+    .alert-row.critical{background:rgba(248,113,113,.06);border-color:var(--red)}
+    .alert-row.warning{background:rgba(251,191,36,.06);border-color:var(--amber)}
+    .alert-row.ok{background:rgba(34,197,94,.06);border-color:var(--green)}
+    .a-title{font-size:13px;font-weight:600}
+    .a-desc{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.4}
+
+    /* TABLE */
+    .history-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:20px}
+    table{width:100%;border-collapse:collapse;font-size:11px;font-family:'DM Mono',monospace;margin-top:12px}
+    th{text-align:left;color:var(--dim);font-weight:600;padding:5px 10px;border-bottom:1px solid var(--border2);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+    td{padding:7px 10px;border-bottom:1px solid var(--border2);color:var(--text)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--card2)}
+
+    @media(max-width:640px){.nav-links{display:none}.tiles{grid-template-columns:repeat(2,1fr)}.page-title{font-size:1.3rem}}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌾</div>
+    <div>
+      <div class="brand-name">Zyra</div>
+      <div class="brand-sub">FIELD MONITOR</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="nav-links">
+      <button class="nav-link active">📡 Field Monitor</button>
+      <button class="nav-link" onclick="location.href='disease.html'">🔬 Disease AI</button>
+      <button class="nav-link" onclick="location.href='index.html'">🏠 Home</button>
+    </div>
+    <div class="live-pill">
+      <span class="live-dot" id="live-dot"></span>
+      <span id="live-text">Connecting…</span>
+    </div>
+  </div>
+</div>
+
+<div class="err-banner" id="err-banner">
+  <i class="fas fa-exclamation-circle"></i>
+  <span id="err-msg">Could not reach Supabase. Check your network connection.</span>
+</div>
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Field <span>Monitor</span></div>
+      <div class="last-update" id="last-update">⏳ Fetching from Supabase…</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="fetchAll()"><i class="fas fa-sync-alt"></i> Refresh</button>
+    </div>
+  </div>
+
+  <!-- SENSOR TILES -->
+  <div class="tiles">
+    <div class="tile" style="--tc:var(--red)">
+      <div class="tile-icon">🌡</div>
+      <div class="tile-label">Temperature</div>
+      <div class="tile-value" id="val-temp">--<span class="tile-unit">°C</span></div>
+      <div class="tile-badge b-dim" id="st-temp">--</div>
+      <div class="tile-ts" id="ts-temp"></div>
+    </div>
+    <div class="tile" style="--tc:var(--blue)">
+      <div class="tile-icon">🌱</div>
+      <div class="tile-label">Soil Moisture</div>
+      <div class="tile-value" id="val-soil">--<span class="tile-unit">%</span></div>
+      <div class="tile-badge b-dim" id="st-soil">--</div>
+      <div class="tile-ts" id="ts-soil"></div>
+    </div>
+    <div class="tile" style="--tc:var(--green)">
+      <div class="tile-icon">🌿</div>
+      <div class="tile-label">Nitrogen</div>
+      <div class="tile-value" id="val-n">--<span class="tile-unit">mg/kg</span></div>
+      <div class="tile-badge b-dim" id="st-n">--</div>
+      <div class="tile-ts" id="ts-n"></div>
+    </div>
+    <div class="tile" style="--tc:var(--blue)">
+      <div class="tile-icon">💧</div>
+      <div class="tile-label">Phosphorus</div>
+      <div class="tile-value" id="val-p">--<span class="tile-unit">mg/kg</span></div>
+      <div class="tile-badge b-dim" id="st-p">--</div>
+      <div class="tile-ts" id="ts-p"></div>
+    </div>
+    <div class="tile" style="--tc:var(--amber)">
+      <div class="tile-icon">🔥</div>
+      <div class="tile-label">Potassium</div>
+      <div class="tile-value" id="val-k">--<span class="tile-unit">mg/kg</span></div>
+      <div class="tile-badge b-dim" id="st-k">--</div>
+      <div class="tile-ts" id="ts-k"></div>
+    </div>
+  </div>
+
+  <!-- TANK + SPRAY -->
+  <div class="two-col">
+
+    <div class="tank-card">
+      <div class="section-title">💊 Pesticide Tank</div>
+      <div class="tank-visual">
+        <div class="tank-wrap">
+          <div class="tank-container">
+            <div class="tank-fill ok" id="tank-fill" style="height:0%"></div>
+          </div>
+          <div class="tank-marks">
+            <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
+          </div>
+        </div>
+        <div class="tank-info">
+          <div class="tank-pct ok" id="tank-pct">--</div>
+          <div class="tank-sublabel" id="tank-sublabel">Waiting for sensor…</div>
+          <div class="tank-chip" id="tank-chip" style="display:none"></div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--dim);font-family:'DM Mono',monospace;padding:8px;background:var(--card2);border-radius:8px;border:1px solid var(--border2);line-height:1.6">
+        📡 Supabase col: <span style="color:var(--green)">tank_level</span> (0–100%)<br>
+        Add <code>tank_level</code> column to sensor_readings table
+      </div>
+    </div>
+
+    <div class="spray-card">
+      <div class="section-title">🚿 Spray Control</div>
+      <div class="spray-status">
+        <div class="s-dot ready" id="s-dot"></div>
+        <div>
+          <div class="s-title" id="s-title">✅ Standby — Ready</div>
+          <div class="s-sub" id="s-sub">Last spray: never</div>
+        </div>
+      </div>
+      <div class="spray-btns">
+        <button class="sp-btn sp-spray" id="btn-spray" onclick="doSpray('spray_start')">
+          <i class="fas fa-spray-can"></i> Spray Now
+        </button>
+        <button class="sp-btn sp-stop" id="btn-stop" onclick="doSpray('spray_stop')" disabled>
+          <i class="fas fa-stop-circle"></i> Stop
+        </button>
+        <button class="sp-btn sp-irr" onclick="doSpray('irrigation_start')">
+          <i class="fas fa-tint"></i> Run Irrigation Motor
+        </button>
+      </div>
+      <div class="section-title" style="margin-bottom:8px">Spray Log</div>
+      <div id="spray-log"><div class="log-row"><span style="color:var(--dim)">No events yet</span></div></div>
+    </div>
+  </div>
+
+  <!-- NPK -->
+  <div class="npk-card">
+    <div class="section-title">🌿 Soil NPK Breakdown</div>
+    <div class="npk-grid">
+      <div class="npk-item">
+        <div class="npk-letter" style="color:var(--green)">N</div>
+        <div class="npk-num" id="npk-n">--</div>
+        <div class="npk-mg">mg/kg · max 300</div>
+        <div class="npk-bar-bg"><div class="npk-bar" id="bar-n" style="background:var(--green);width:0%"></div></div>
+      </div>
+      <div class="npk-item">
+        <div class="npk-letter" style="color:var(--blue)">P</div>
+        <div class="npk-num" id="npk-p">--</div>
+        <div class="npk-mg">mg/kg · max 200</div>
+        <div class="npk-bar-bg"><div class="npk-bar" id="bar-p" style="background:var(--blue);width:0%"></div></div>
+      </div>
+      <div class="npk-item">
+        <div class="npk-letter" style="color:var(--amber)">K</div>
+        <div class="npk-num" id="npk-k">--</div>
+        <div class="npk-mg">mg/kg · max 400</div>
+        <div class="npk-bar-bg"><div class="npk-bar" id="bar-k" style="background:var(--amber);width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="section-title">🌡 Temperature — 24h</div>
+      <div class="chart-wrap"><canvas id="chart-temp"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="section-title">🌱 Soil Moisture — 24h</div>
+      <div class="chart-wrap"><canvas id="chart-soil"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="section-title">🌿 NPK Trend — 24h</div>
+      <div class="chart-wrap"><canvas id="chart-npk"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="alerts-card">
+    <div class="section-title">🔔 Smart Alerts</div>
+    <div id="alerts-list"><p style="color:var(--dim);font-size:13px;text-align:center;padding:16px">Loading…</p></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="history-card">
+    <div class="section-title">📋 Reading History</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Temp°C</th><th>Soil%</th><th>N</th><th>P</th><th>K</th></tr></thead>
+        <tbody id="history-body"><tr><td colspan="6" style="text-align:center;color:var(--dim);padding:16px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  SUPABASE CONFIG
+// ════════════════════════════════════════════════════
+const SUPABASE_URL = "https://ajcndwnlzjdudpfgwnwd.supabase.co"
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqY25kd25sempkdWRwZmd3bndkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0OTU5MDgsImV4cCI6MjA4OTA3MTkwOH0.dYlvWo6ChEIPACfnlzdkvfAheAEmp-WBoHOqJi7cUzA"
+const {createClient} = supabase
+const db = createClient(SUPABASE_URL, SUPABASE_KEY)
+
+const ML_API = "http://127.0.0.1:5000"
+
+const THRESH = {
+  temp: {low:10, high:35},
+  soil: {low:25, high:85},
+  n:    {low:80, high:300},
+  p:    {low:40, high:200},
+  k:    {low:100, high:400},
+  tank: {low:20, warn:40}
+}
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+let sprayActive = false
+let lastSpray   = null
+let sprayLog    = []
+let chartTemp, chartSoil, chartNPK
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts()
+  fetchAll()
+  setInterval(fetchAll, 10000)
+})
+
+// ════════════════════════════════════════════════════
+//  SUPABASE API
+// ════════════════════════════════════════════════════
+async function tbLatest() {
+  const {data, error} = await db
+    .from('sensor_readings')
+    .select('*')
+    .order('created_at', {ascending: false})
+    .limit(1)
+    .single()
+
+  if (error) throw new Error(error.message)
+  if (!data)  throw new Error('No data in Supabase')
+
+  const wrap = (v, ts) => v != null ? [{ts: ts || Date.now(), value: String(v)}] : []
+  const t = new Date(data.created_at).getTime()
+
+  return {
+    temperature: wrap(data.temperature, t),
+    moisture:    wrap(data.soil_moisture, t),
+    nitrogen:    wrap(data.nitrogen, t),
+    phosphorus:  wrap(data.phosphorus, t),
+    potassium:   wrap(data.potassium, t),
+    tank_level:  wrap(data.tank_level,  t),
+  }
+}
+
+async function tbHistory() {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const {data, error} = await db
+    .from('sensor_readings')
+    .select('*')
+    .gte('created_at', since)
+    .order('created_at', {ascending: true})
+
+  if (error) throw new Error(error.message)
+
+  const wrap = (rows, col, tsCol) =>
+    (rows || []).filter(r => r[col] != null).map(r => ({
+      ts: new Date(r[tsCol || 'created_at']).getTime(),
+      value: String(r[col])
+    }))
+
+  return {
+    temperature: wrap(data, 'temperature'),
+    moisture:    wrap(data, 'soil_moisture'),
+    nitrogen:    wrap(data, 'nitrogen'),
+    phosphorus:  wrap(data, 'phosphorus'),
+    potassium:   wrap(data, 'potassium'),
+    tank_level:  wrap(data, 'tank_level'),
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  MAIN REFRESH
+// ════════════════════════════════════════════════════
+async function fetchAll() {
+  try {
+    const [latest, history] = await Promise.all([tbLatest(), tbHistory()])
+
+    id('err-banner').style.display = 'none'
+    id('live-dot').className = 'live-dot on'
+    id('live-text').textContent = 'Live · Supabase'
+    id('last-update').textContent = '🟢 Last updated: ' + new Date().toLocaleTimeString()
+
+    renderTiles(latest)
+    renderTank(latest)
+    renderNPK(latest)
+    renderCharts(history)
+    renderAlerts(latest)
+    renderTable(history)
+
+  } catch(e) {
+    console.error('Supabase fetch failed:', e.message)
+    id('live-dot').className = 'live-dot err'
+    id('live-text').textContent = 'Offline'
+    id('last-update').textContent = '⚠️ Last attempt: ' + new Date().toLocaleTimeString()
+    const banner = id('err-banner')
+    banner.style.display = 'flex'
+    id('err-msg').textContent = 'Supabase unreachable: ' + e.message
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+const id  = i => document.getElementById(i)
+const g   = (data, key) => data[key]?.[0] ? parseFloat(data[key][0].value) : null
+const gTs = (data, key) => data[key]?.[0]?.ts ?? null
+
+function fmtTs(ts) {
+  if (!ts) return ''
+  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'})
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER TILES
+// ════════════════════════════════════════════════════
+function renderTiles(data) {
+  tileSet('val-temp','st-temp','ts-temp', g(data,'temperature'), gTs(data,'temperature'), '°C',  THRESH.temp, '❄️ Cold','✅ Optimal','🔥 Hot')
+  tileSet('val-soil','st-soil','ts-soil', g(data,'moisture'),    gTs(data,'moisture'),    '%',   THRESH.soil, '🏜 Dry','✅ Optimal','💦 Wet')
+  tileSet('val-n',   'st-n',  'ts-n',    g(data,'nitrogen'),     gTs(data,'nitrogen'),    'mg/kg',THRESH.n,   '📉 Low N','✅ Good','📈 High N')
+  tileSet('val-p',   'st-p',  'ts-p',    g(data,'phosphorus'),   gTs(data,'phosphorus'),  'mg/kg',THRESH.p,   '📉 Low P','✅ Good','📈 High P')
+  tileSet('val-k',   'st-k',  'ts-k',    g(data,'potassium'),    gTs(data,'potassium'),   'mg/kg',THRESH.k,   '📉 Low K','✅ Good','📈 High K')
+}
+
+function tileSet(vid, sid, tsid, val, ts, unit, thr, low, ok, high) {
+  const ve = id(vid), se = id(sid), te = id(tsid)
+  if (ve) ve.innerHTML = val != null
+    ? `${parseFloat(val).toFixed(val >= 10 ? 1 : 2)}<span class="tile-unit">${unit}</span>`
+    : `--<span class="tile-unit">${unit}</span>`
+  if (te) te.textContent = ts ? '🕐 ' + fmtTs(ts) : ''
+  if (!se || val == null) { if(se) { se.className='tile-badge b-dim'; se.textContent='No data' } return }
+  if (val < thr.low)       { se.className='tile-badge b-crit'; se.textContent=low }
+  else if (val > thr.high) { se.className='tile-badge b-warn'; se.textContent=high }
+  else                     { se.className='tile-badge b-ok';   se.textContent=ok }
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER TANK
+// ════════════════════════════════════════════════════
+function renderTank(data) {
+  const raw = g(data, 'tank_level')
+  const pctEl  = id('tank-pct')
+  const subEl  = id('tank-sublabel')
+  const fillEl = id('tank-fill')
+  const chipEl = id('tank-chip')
+
+  if (raw == null) {
+    pctEl.textContent    = '--'
+    subEl.textContent    = 'No tank_level data yet'
+    chipEl.style.display = 'none'
+    fillEl.style.height  = '0%'
+    return
+  }
+
+  const pct = Math.min(Math.max(raw, 0), 100)
+  fillEl.style.height  = pct + '%'
+  pctEl.textContent    = Math.round(pct) + '%'
+  subEl.textContent    = 'Tank Level'
+  chipEl.style.display = 'block'
+
+  const cls     = pct <= THRESH.tank.low ? 'crit' : pct <= THRESH.tank.warn ? 'warn' : 'ok'
+  const stText  = pct <= THRESH.tank.low ? '🚨 Critical — Refill NOW!' : pct <= THRESH.tank.warn ? '⚠️ Low — Refill Soon' : '✅ Sufficient'
+  const stColor = pct <= THRESH.tank.low ? 'var(--red)' : pct <= THRESH.tank.warn ? 'var(--amber)' : 'var(--green)'
+
+  fillEl.className = 'tank-fill ' + cls
+  pctEl.className  = 'tank-pct '  + cls
+  chipEl.innerHTML = `${Math.round(pct * 10)}ml / 1000ml remaining<br>Status: <span style="color:${stColor}">${stText}</span>`
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER NPK
+// ════════════════════════════════════════════════════
+function renderNPK(data) {
+  npkSet('npk-n','bar-n', g(data,'nitrogen'),   300)
+  npkSet('npk-p','bar-p', g(data,'phosphorus'), 200)
+  npkSet('npk-k','bar-k', g(data,'potassium'),  400)
+}
+function npkSet(vid, bid, val, max) {
+  const ve = id(vid), be = id(bid)
+  if (ve) ve.textContent = val != null ? Math.round(val) : '--'
+  if (be) be.style.width  = val != null ? Math.min((val/max)*100, 100).toFixed(1) + '%' : '0%'
+}
+
+// ════════════════════════════════════════════════════
+//  SPRAY CONTROL
+// ════════════════════════════════════════════════════
+async function doSpray(action) {
+  if (action === 'spray_start'    && !confirm('⚠️ Trigger pesticide spray now?')) return
+  if (action === 'irrigation_start' && !confirm('💧 Start irrigation motor?'))    return
+
+  const isStart = action !== 'spray_stop'
+  if (isStart) {
+    sprayActive = true
+    lastSpray   = new Date()
+    id('s-dot').className     = 's-dot active'
+    id('s-title').textContent = action === 'irrigation_start' ? '💧 Irrigating…' : '🔴 Spraying…'
+    id('s-sub').textContent   = 'Started: ' + lastSpray.toLocaleTimeString()
+    id('btn-spray').disabled  = true
+    id('btn-stop').disabled   = false
+    sprayLog.unshift({
+      time:  lastSpray.toLocaleTimeString(),
+      type:  action === 'irrigation_start' ? 'irr' : 'manual',
+      label: action === 'irrigation_start' ? 'Irrigation' : 'Spray'
+    })
+    if (sprayLog.length > 6) sprayLog.pop()
+    renderLog()
+    setTimeout(stopUI, 30000)
+  } else {
+    stopUI()
+  }
+
+  try {
+    await fetch(`${ML_API}/spray/${action === 'spray_stop' ? 'stop' : 'start'}`, { method: 'POST' })
+  } catch(e) {
+    console.warn('ml_api spray command failed:', e.message)
+  }
+}
+
+function stopUI() {
+  sprayActive = false
+  id('s-dot').className     = 's-dot ready'
+  id('s-title').textContent = '✅ Standby — Ready'
+  id('s-sub').textContent   = lastSpray ? 'Last: ' + lastSpray.toLocaleTimeString() : 'Last spray: never'
+  id('btn-spray').disabled  = false
+  id('btn-stop').disabled   = true
+}
+
+function renderLog() {
+  const el = id('spray-log')
+  if (!sprayLog.length) {
+    el.innerHTML = '<div class="log-row"><span style="color:var(--dim)">No events yet</span></div>'
+    return
+  }
+  el.innerHTML = sprayLog.map(s => `
+    <div class="log-row">
+      <span>
+        <span class="log-tag ${s.type==='irr'?'t-irr':s.type==='auto'?'t-auto':'t-spray'}">${s.label}</span>
+        ${s.time}
+      </span>
+      <span>✓ sent</span>
+    </div>`).join('')
+}
+
+// ════════════════════════════════════════════════════
+//  ALERTS
+// ════════════════════════════════════════════════════
+function renderAlerts(data) {
+  const temp = g(data,'temperature'), soil = g(data,'moisture')
+  const n    = g(data,'nitrogen'),    p    = g(data,'phosphorus'), k = g(data,'potassium')
+  const tank = g(data,'tank_level')
+  const al   = []
+
+  if (tank != null && tank <= THRESH.tank.low)
+    al.push({c:'critical',i:'🚨',t:`Tank Critical — ${Math.round(tank)}%`,d:'Refill pesticide tank before next spray cycle!'})
+  else if (tank != null && tank <= THRESH.tank.warn)
+    al.push({c:'warning',i:'⚠️',t:`Tank Low — ${Math.round(tank)}%`,d:`Approx ${Math.round(tank*10)}ml remaining. Plan a refill.`})
+
+  if (temp != null && temp > THRESH.temp.high)
+    al.push({c:'critical',i:'🔥',t:`Heat Stress — ${parseFloat(temp).toFixed(1)}°C`,d:'Above 35°C. Use shade nets or irrigate early morning.'})
+  if (temp != null && temp < THRESH.temp.low)
+    al.push({c:'warning',i:'❄️',t:`Cold Stress — ${parseFloat(temp).toFixed(1)}°C`,d:'Below 10°C. Protect crops from cold damage.'})
+  if (soil != null && soil < THRESH.soil.low)
+    al.push({c:'critical',i:'🏜',t:`Soil Dry — ${parseFloat(soil).toFixed(1)}%`,d:'Critically low moisture. Irrigate immediately.'})
+  if (soil != null && soil > THRESH.soil.high)
+    al.push({c:'warning',i:'💦',t:`Waterlogging — ${parseFloat(soil).toFixed(1)}%`,d:'Too wet. Check drainage to avoid root rot.'})
+  if (n != null && n < THRESH.n.low)
+    al.push({c:'warning',i:'🌿',t:`Low N — ${Math.round(n)} mg/kg`,d:'Apply urea 20kg/acre.'})
+  if (p != null && p < THRESH.p.low)
+    al.push({c:'warning',i:'💊',t:`Low P — ${Math.round(p)} mg/kg`,d:'Apply DAP 15kg/acre.'})
+  if (k != null && k < THRESH.k.low)
+    al.push({c:'warning',i:'🔥',t:`Low K — ${Math.round(k)} mg/kg`,d:'Apply MOP 10kg/acre.'})
+
+  if (!al.length)
+    al.push({c:'ok',i:'✅',t:'All systems optimal',d:'All sensor readings are within healthy range.'})
+
+  id('alerts-list').innerHTML = al.map(a => `
+    <div class="alert-row ${a.c}">
+      <div style="font-size:15px;flex-shrink:0">${a.i}</div>
+      <div><div class="a-title">${a.t}</div><div class="a-desc">${a.d}</div></div>
+    </div>`).join('')
+}
+
+// ════════════════════════════════════════════════════
+//  CHARTS
+// ════════════════════════════════════════════════════
+function initCharts() {
+  const opt = unit => ({
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: false,
+        grid: {color:'rgba(34,197,94,.04)'},
+        ticks: {color:'#6b8f72', font:{family:'DM Mono',size:9}},
+        title: {display:true, text:unit, color:'#6b8f72', font:{size:9}}
+      },
+      x: {
+        grid: {display:false},
+        ticks: {color:'#6b8f72', font:{family:'DM Mono',size:9}, maxTicksLimit:6}
+      }
+    },
+    plugins: {
+      legend: {display:false},
+      tooltip: {backgroundColor:'rgba(8,15,10,.95)',titleColor:'#e8f5e9',bodyColor:'#6b8f72',borderColor:'rgba(34,197,94,.2)',borderWidth:1}
+    }
+  })
+  chartTemp = new Chart(id('chart-temp').getContext('2d'), {type:'line', data:{labels:[],datasets:[]}, options:opt('°C')})
+  chartSoil = new Chart(id('chart-soil').getContext('2d'), {type:'line', data:{labels:[],datasets:[]}, options:opt('%')})
+  const npkOpt = opt('mg/kg')
+  npkOpt.plugins.legend = {display:true, labels:{color:'#6b8f72', font:{family:'DM Mono',size:9}}}
+  chartNPK = new Chart(id('chart-npk').getContext('2d'), {type:'line', data:{labels:[],datasets:[]}, options:npkOpt})
+}
+
+function renderCharts(history) {
+  const arr = key => {
+    const a = [...(history[key] || [])].sort((a,b) => a.ts - b.ts)
+    return {
+      lb: a.map(p => new Date(p.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})),
+      va: a.map(p => parseFloat(p.value))
+    }
+  }
+  const T=arr('temperature'), S=arr('moisture'), N=arr('nitrogen'), P=arr('phosphorus'), K=arr('potassium')
+  upch(chartTemp, T.lb, [{data:T.va, borderColor:'#f87171', backgroundColor:'rgba(248,113,113,.06)'}])
+  upch(chartSoil, S.lb, [{data:S.va, borderColor:'#60a5fa', backgroundColor:'rgba(96,165,250,.06)'}])
+  upch(chartNPK,  N.lb, [
+    {data:N.va, borderColor:'#22c55e', backgroundColor:'transparent', label:'N'},
+    {data:P.va, borderColor:'#60a5fa', backgroundColor:'transparent', label:'P'},
+    {data:K.va, borderColor:'#fbbf24', backgroundColor:'transparent', label:'K'}
+  ])
+}
+
+function upch(chart, labels, datasets) {
+  if (!chart) return
+  chart.data.labels   = labels
+  chart.data.datasets = datasets.map(d => ({
+    ...d, borderWidth:2, tension:.4,
+    fill: d.backgroundColor !== 'transparent',
+    pointRadius: labels.length > 30 ? 0 : 2
+  }))
+  chart.update('none')
+}
+
+// ════════════════════════════════════════════════════
+//  TABLE
+// ════════════════════════════════════════════════════
+function renderTable(history) {
+  const rows = [...(history['temperature'] || [])].sort((a,b) => b.ts - a.ts).slice(0, 15)
+  const mk   = key => Object.fromEntries((history[key] || []).map(x => [x.ts, x.value]))
+  const sm   = mk('moisture'), nm = mk('nitrogen'), pm = mk('phosphorus'), km = mk('potassium')
+
+  const near = (map, ts) => {
+    const ks = Object.keys(map).map(Number)
+    if (!ks.length) return '--'
+    const n = ks.reduce((a,b) => Math.abs(b-ts) < Math.abs(a-ts) ? b : a)
+    return Math.abs(n - ts) < 60000 ? parseFloat(map[n]).toFixed(1) : '--'
+  }
+
+  id('history-body').innerHTML = rows.length
+    ? rows.map(r => `
+        <tr>
+          <td>${new Date(r.ts).toLocaleTimeString()}</td>
+          <td>${parseFloat(r.value).toFixed(1)}</td>
+          <td>${near(sm,r.ts)}</td>
+          <td>${near(nm,r.ts)}</td>
+          <td>${near(pm,r.ts)}</td>
+          <td>${near(km,r.ts)}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:var(--dim);padding:16px">No history in last 24h</td></tr>'
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming Hub – Government Schemes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#00b894;--primary-dk:#009d7f;--primary-lt:#00d4aa;--accent:#00d4aa;
+  --green-50:#f0fdf9;--green-100:#ccfbef;--green-200:#99f6e0;
+  --gold:#f59e0b;--gold-lt:#fef3c7;--gold-dk:#d97706;
+  --sky:#38bdf8;--red:#ef4444;--purple:#8b5cf6;--orange:#f97316;
+  --navy:#0a1628;
+  --white:#fff;--gray-50:#f0fdf9;--gray-100:#e0faf3;--gray-200:#b3f0e0;
+  --gray-300:#6ddec8;--gray-400:#3cbda4;--gray-600:#007a65;--gray-800:#004d3f;
+  --shadow-sm:0 1px 4px rgba(0,184,148,0.08);
+  --shadow-md:0 4px 16px rgba(0,184,148,0.13);
+  --shadow-lg:0 8px 32px rgba(0,184,148,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Sora',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh}
+
+/* NAVBAR */
+.navbar{background:var(--navy);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-sm)}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--primary-lt));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--primary-lt);font-weight:700}
+.nav-left{display:flex;align-items:center;gap:.75rem}
+.nav-btn{display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;background:rgba(0,184,148,0.12);border:1px solid rgba(0,184,148,0.25);border-radius:8px;color:var(--primary-lt);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;text-decoration:none;transition:all .2s}
+.nav-btn:hover{background:rgba(0,184,148,0.22)}
+.lang-wrap{position:relative}
+.lang-btn{display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;background:rgba(0,184,148,0.1);border:1px solid rgba(0,184,148,0.2);border-radius:8px;color:var(--primary-lt);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif}
+.lang-drop{position:absolute;top:calc(100% + 6px);right:0;background:#0f1f3d;border:1px solid rgba(0,184,148,0.2);border-radius:10px;min-width:165px;z-index:300;display:none;overflow:hidden;box-shadow:var(--shadow-lg)}
+.lang-drop.open{display:block;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.lang-opt{padding:.65rem 1rem;cursor:pointer;color:rgba(255,255,255,0.6);font-size:.85rem;transition:.15s}
+.lang-opt:hover{background:rgba(0,184,148,0.1);color:var(--primary-lt)}
+.lang-opt.active{color:var(--primary-lt);font-weight:700;background:rgba(0,184,148,0.08)}
+
+/* HERO — keep blue gradient, it looks great with teal navbar */
+.hero{background:linear-gradient(135deg,#0a1628,#0d2040,#093d35);padding:2.5rem 2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(0,184,148,0.18),transparent 60%);pointer-events:none}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+.hero-left{}
+.hero-flag{font-size:2.5rem;margin-bottom:.5rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:2rem;color:var(--white);margin-bottom:.3rem}
+.hero-sub{color:rgba(255,255,255,.65);font-size:.88rem;margin-bottom:1.25rem;max-width:500px;line-height:1.6}
+.hero-search{display:flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:12px;padding:.6rem 1rem;max-width:420px;backdrop-filter:blur(8px)}
+.hero-search:focus-within{border-color:rgba(0,212,170,.6)}
+.hero-search i{color:rgba(255,255,255,.6);font-size:.85rem}
+.hero-search input{flex:1;background:transparent;border:none;outline:none;color:var(--white);font-family:'Sora',sans-serif;font-size:.9rem}
+.hero-search input::placeholder{color:rgba(255,255,255,.5)}
+.hero-search button{background:var(--primary);border:none;border-radius:8px;padding:.35rem .9rem;color:var(--white);font-size:.82rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif}
+.hero-search button:hover{background:var(--primary-dk)}
+.hero-stats{display:flex;gap:.75rem;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.75rem 1.1rem;text-align:center}
+.hstat-val{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--white)}
+.hstat-lbl{font-size:.68rem;color:rgba(255,255,255,.55);margin-top:.1rem}
+
+/* FILTER TABS */
+.filter-wrap{background:var(--white);border-bottom:1px solid var(--green-100);position:sticky;top:60px;z-index:100;box-shadow:var(--shadow-sm)}
+.filter-inner{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:.5rem;overflow-x:auto;height:54px}
+.filter-inner::-webkit-scrollbar{display:none}
+.ftab{display:flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:20px;border:1.5px solid var(--green-100);background:transparent;color:var(--gray-600);font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.ftab:hover{border-color:var(--primary);color:var(--primary-dk);background:var(--green-50)}
+.ftab.active{background:var(--primary);border-color:var(--primary);color:var(--white)}
+
+/* MAIN */
+.main{max-width:1200px;margin:1.5rem auto;padding:0 2rem 3rem;display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+
+/* SCHEME CARDS */
+.schemes-grid{display:flex;flex-direction:column;gap:1rem}
+.scheme-card{background:var(--white);border:1.5px solid var(--green-100);border-radius:16px;overflow:hidden;transition:all .25s;cursor:pointer;animation:slideUp .3s ease both}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.scheme-card:hover{box-shadow:var(--shadow-md);border-color:var(--green-200);transform:translateX(3px)}
+.scheme-card.expanded{border-color:var(--primary)}
+
+.sc-header{padding:1.1rem 1.25rem;display:flex;align-items:flex-start;gap:1rem}
+.sc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.sc-body{flex:1}
+.sc-name{font-weight:700;font-size:.95rem;color:var(--gray-800);margin-bottom:.2rem}
+.sc-short{font-size:.8rem;color:var(--gray-600);line-height:1.45;margin-bottom:.5rem}
+.sc-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.sc-tag{font-size:.65rem;font-weight:700;border-radius:20px;padding:.12rem .55rem}
+.tag-central{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag-state{background:var(--green-50);color:var(--primary-dk);border:1px solid var(--green-100)}
+.tag-insurance{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.tag-credit{background:#faf5ff;color:#7c3aed;border:1px solid #e9d5ff}
+.tag-subsidy{background:var(--gold-lt);color:#854d0e;border:1px solid #fde68a}
+.sc-amount{font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;color:var(--primary-dk);white-space:nowrap}
+.sc-toggle{color:var(--gray-400);font-size:.8rem;margin-left:.5rem;transition:.2s}
+.scheme-card.expanded .sc-toggle{transform:rotate(180deg)}
+
+/* SCHEME DETAILS */
+.sc-details{display:none;border-top:1px solid var(--green-50);padding:0 1.25rem 1.25rem}
+.scheme-card.expanded .sc-details{display:block;animation:fadeIn .2s ease}
+.detail-tabs{display:flex;gap:.4rem;margin:1rem 0 .75rem;border-bottom:1px solid var(--green-100);padding-bottom:.5rem}
+.dtab{padding:.3rem .75rem;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--gray-600);background:transparent;border:none;font-family:'Sora',sans-serif;transition:.15s}
+.dtab.active{background:var(--primary);color:var(--white)}
+.dtab-content{display:none}
+.dtab-content.active{display:block;animation:fadeIn .2s ease}
+
+/* ELIGIBILITY ITEMS */
+.elig-list{display:flex;flex-direction:column;gap:.4rem}
+.elig-item{display:flex;align-items:flex-start;gap:.6rem;font-size:.82rem;color:var(--gray-700);line-height:1.45}
+.elig-item i{color:var(--primary);margin-top:.1rem;flex-shrink:0;font-size:.75rem}
+.elig-item.no i{color:var(--red)}
+
+/* APPLY STEPS */
+.apply-steps{display:flex;flex-direction:column;gap:.75rem}
+.apply-step{display:flex;gap:.85rem;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;font-family:'Space Mono',monospace}
+.step-body{}
+.step-title{font-size:.85rem;font-weight:700;color:var(--gray-800);margin-bottom:.1rem}
+.step-desc{font-size:.78rem;color:var(--gray-600);line-height:1.45}
+.apply-btn-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:.75rem;padding:.5rem 1.1rem;background:var(--primary);color:var(--white);border-radius:8px;font-size:.8rem;font-weight:700;text-decoration:none;transition:.2s}
+.apply-btn-link:hover{background:var(--primary-dk)}
+
+/* CALCULATOR */
+.calc-form{display:flex;flex-direction:column;gap:.75rem}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.calc-group label{display:block;font-size:.72rem;font-weight:700;color:var(--gray-600);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px}
+.calc-input{width:100%;padding:.55rem .8rem;border:1.5px solid var(--green-100);border-radius:8px;font-family:'Sora',sans-serif;font-size:.85rem;color:var(--gray-800);outline:none;transition:.2s}
+.calc-input:focus{border-color:var(--primary)}
+.calc-btn{padding:.6rem 1.25rem;background:var(--primary);border:none;border-radius:8px;color:var(--white);font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:.2s;align-self:flex-end}
+.calc-btn:hover{background:var(--primary-dk)}
+.calc-result{background:var(--green-50);border:1px solid var(--green-100);border-radius:10px;padding:.85rem 1rem;margin-top:.5rem}
+.calc-result-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--primary-dk)}
+.calc-result-lbl{font-size:.75rem;color:var(--gray-600);margin-top:.2rem}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:1rem}
+.sb-card{background:var(--white);border:1.5px solid var(--green-100);border-radius:16px;overflow:hidden}
+.sb-head{padding:.85rem 1rem;border-bottom:1px solid var(--green-50);display:flex;align-items:center;gap:.5rem}
+.sb-head-title{font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray-600)}
+.sb-head i{color:var(--primary);font-size:.85rem}
+
+/* ELIGIBILITY CHECKER */
+.elig-checker{padding:1rem}
+.eq-group{margin-bottom:.75rem}
+.eq-label{font-size:.78rem;font-weight:600;color:var(--gray-600);margin-bottom:.4rem;display:block}
+.eq-select{width:100%;padding:.5rem .75rem;border:1.5px solid var(--green-100);border-radius:8px;font-family:'Sora',sans-serif;font-size:.82rem;color:var(--gray-800);outline:none}
+.eq-select:focus{border-color:var(--primary)}
+.eq-btn{width:100%;padding:.65rem;background:linear-gradient(135deg,var(--primary-dk),var(--primary));border:none;border-radius:8px;color:var(--white);font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:.2s;margin-top:.25rem}
+.eq-btn:hover{opacity:.9}
+.eq-results{margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem}
+.eq-result-item{background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:.6rem .8rem;font-size:.8rem;color:var(--primary-dk);display:flex;align-items:center;gap:.5rem}
+.eq-result-item i{flex-shrink:0}
+.eq-none{text-align:center;font-size:.8rem;color:var(--gray-400);padding:.5rem}
+
+/* AI CHAT */
+.ai-chat{padding:1rem}
+.ai-msgs{max-height:200px;overflow-y:auto;margin-bottom:.75rem;display:flex;flex-direction:column;gap:.5rem}
+.ai-msgs::-webkit-scrollbar{width:3px}
+.ai-msgs::-webkit-scrollbar-thumb{background:var(--green-100);border-radius:3px}
+.ai-msg{padding:.6rem .8rem;border-radius:10px;font-size:.8rem;line-height:1.5}
+.ai-msg.bot{background:var(--green-50);border:1px solid var(--green-100);color:var(--gray-800)}
+.ai-msg.user{background:var(--navy);border:1px solid rgba(0,184,148,0.2);color:var(--primary-lt);text-align:right}
+.ai-input-wrap{display:flex;gap:.4rem}
+.ai-input{flex:1;padding:.5rem .75rem;border:1.5px solid var(--green-100);border-radius:8px;font-family:'Sora',sans-serif;font-size:.8rem;color:var(--gray-800);outline:none}
+.ai-input:focus{border-color:var(--primary)}
+.ai-send{padding:.5rem .75rem;background:var(--primary);border:none;border-radius:8px;color:var(--white);cursor:pointer;font-size:.8rem}
+.ai-send:hover{background:var(--primary-dk)}
+
+/* QUICK LINKS */
+.qlink{padding:.65rem 1rem;border-bottom:1px solid var(--green-50);display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--gray-700);text-decoration:none;transition:.15s}
+.qlink:hover{background:var(--green-50);color:var(--primary-dk)}
+.qlink:last-child{border-bottom:none}
+.qlink i{color:var(--primary);font-size:.8rem;width:14px}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,var(--gray-100) 25%,var(--gray-200) 50%,var(--gray-100) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:var(--white);padding:.65rem 1.25rem;border-radius:10px;font-size:.82rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* RESPONSIVE */
+@media(max-width:1000px){.main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.main{padding:1rem}.navbar{padding:0 1rem}.hero{padding:1.5rem 1rem}.hero-title{font-size:1.5rem}.sidebar{grid-template-columns:1fr}.calc-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="index.html" class="logo">
+      <div class="logo-icon">🌱</div>
+      <span class="logo-text">Farming Hub AI</span>
+    </a>
+  </div>
+  <div class="lang-wrap" id="langWrap">
+    <button class="lang-btn" onclick="toggleLang()">
+      <span id="langFlag">🇬🇧</span>
+      <span id="langLabel">English</span>
+      <i class="fas fa-chevron-down" style="font-size:.65rem"></i>
+    </button>
+    <div class="lang-drop" id="langDrop">
+      <div class="lang-opt" onclick="setLang('en','🇬🇧','English')">🇬🇧 English</div>
+      <div class="lang-opt" onclick="setLang('ta','🇮🇳','தமிழ்')">🇮🇳 தமிழ் (Tamil)</div>
+      <div class="lang-opt" onclick="setLang('hi','🇮🇳','हिंदी')">🇮🇳 हिंदी (Hindi)</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-flag">🇮🇳</div>
+      <div class="hero-title" id="heroTitle">Government Schemes</div>
+      <div class="hero-sub" id="heroSub">Find, check eligibility and apply for central & state agriculture schemes</div>
+      <div class="hero-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search PM-KISAN, PMFBY, KCC..." oninput="filterSchemes()">
+        <button onclick="filterSchemes()" id="searchBtn">Search</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val" id="statTotal">15+</div><div class="hstat-lbl" id="statTotalLbl">Schemes</div></div>
+      <div class="hstat"><div class="hstat-val">₹6000</div><div class="hstat-lbl">PM-KISAN/yr</div></div>
+      <div class="hstat"><div class="hstat-val">Free</div><div class="hstat-lbl" id="statFreeLbl">Eligibility Check</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-wrap">
+  <div class="filter-inner">
+    <button class="ftab active" data-cat="all" onclick="setFilter('all')"><span id="ftAll">🌐 All Schemes</span></button>
+    <button class="ftab" data-cat="central" onclick="setFilter('central')"><span id="ftCentral">🏛 Central</span></button>
+    <button class="ftab" data-cat="state" onclick="setFilter('state')"><span id="ftState">🌿 Tamil Nadu</span></button>
+    <button class="ftab" data-cat="insurance" onclick="setFilter('insurance')"><span id="ftInsurance">🛡 Insurance</span></button>
+    <button class="ftab" data-cat="credit" onclick="setFilter('credit')"><span id="ftCredit">💳 Credit & Loans</span></button>
+    <button class="ftab" data-cat="subsidy" onclick="setFilter('subsidy')"><span id="ftSubsidy">💰 Subsidy</span></button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div>
+    <div class="schemes-grid" id="schemesGrid"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-clipboard-check"></i><span class="sb-head-title" id="sbEligTitle">Eligibility Checker</span></div>
+      <div class="elig-checker">
+        <div class="eq-group">
+          <label class="eq-label" id="eqLandLabel">Land Holding</label>
+          <select class="eq-select" id="eqLand">
+            <option value="small">Small (< 2 acres)</option>
+            <option value="medium">Medium (2–5 acres)</option>
+            <option value="large">Large (> 5 acres)</option>
+          </select>
+        </div>
+        <div class="eq-group">
+          <label class="eq-label" id="eqCategoryLabel">Category</label>
+          <select class="eq-select" id="eqCategory">
+            <option value="general">General</option>
+            <option value="sc">SC/ST</option>
+            <option value="obc">OBC</option>
+            <option value="women">Women Farmer</option>
+          </select>
+        </div>
+        <div class="eq-group">
+          <label class="eq-label" id="eqStateLabel">State</label>
+          <select class="eq-select" id="eqState">
+            <option value="tn">Tamil Nadu</option>
+            <option value="mh">Maharashtra</option>
+            <option value="up">Uttar Pradesh</option>
+            <option value="pb">Punjab</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <button class="eq-btn" onclick="checkEligibility()" id="eqBtn">✓ Check My Eligibility</button>
+        <div class="eq-results" id="eqResults"></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-robot"></i><span class="sb-head-title" id="sbAITitle">AI Scheme Assistant</span></div>
+      <div class="ai-chat">
+        <div class="ai-msgs" id="aiMsgs">
+          <div class="ai-msg bot" id="aiWelcome">Ask me anything about government schemes, eligibility, or how to apply! 🌾</div>
+        </div>
+        <div class="ai-input-wrap">
+          <input type="text" class="ai-input" id="aiInput" placeholder="Ask about schemes..." onkeydown="if(event.key==='Enter') askAI()">
+          <button class="ai-send" onclick="askAI()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-database"></i><span class="sb-head-title" id="sbLiveTitle">Live PM-KISAN Data</span></div>
+      <div style="padding:1rem">
+        <div id="liveStatsWrap" style="margin-bottom:.75rem"></div>
+        <div style="margin-bottom:.6rem">
+          <label style="font-size:.72rem;font-weight:700;color:var(--gray-600);display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px" id="lblLiveState">State</label>
+          <select class="eq-select" id="liveState">
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+          </select>
+        </div>
+        <div style="margin-bottom:.6rem">
+          <label style="font-size:.72rem;font-weight:700;color:var(--gray-600);display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px" id="lblLiveDistrict">District (optional)</label>
+          <input type="text" class="eq-select" id="liveDistrict" placeholder="e.g. Coimbatore">
+        </div>
+        <button class="eq-btn" onclick="fetchBeneficiaryData(document.getElementById('liveState').value, document.getElementById('liveDistrict').value)" id="liveFetchBtn">
+          <i class="fas fa-satellite-dish"></i> Fetch Live Data
+        </button>
+        <div id="beneficiaryResult"></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-external-link-alt"></i><span class="sb-head-title" id="sbLinksTitle">Official Portals</span></div>
+      <a href="https://pmkisan.gov.in" target="_blank" class="qlink"><i class="fas fa-seedling"></i> PM-KISAN Portal</a>
+      <a href="https://pmfby.gov.in" target="_blank" class="qlink"><i class="fas fa-shield-alt"></i> PMFBY Portal</a>
+      <a href="https://fasalbeema.in" target="_blank" class="qlink"><i class="fas fa-leaf"></i> Crop Insurance</a>
+      <a href="https://tnagrisnet.tn.gov.in" target="_blank" class="qlink"><i class="fas fa-map-marker-alt"></i> TN Agriculture</a>
+      <a href="https://kisansuvidha.gov.in" target="_blank" class="qlink"><i class="fas fa-mobile-alt"></i> Kisan Suvidha</a>
+      <a href="https://mkisan.gov.in" target="_blank" class="qlink"><i class="fas fa-bell"></i> mKisan Portal</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// CONFIG — ALL JS UNCHANGED
+// ═══════════════════════════════════
+const DATA_GOV_KEY = '579b464db66ec23bdd000001b0e8dff2ca51449f4e005e73066946d3';
+const GROQ_KEY     = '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';
+const GROQ_URL     = 'https://api.groq.com/openai/v1/chat/completions';
+const DATA_RESOURCES = {
+  pmkisan_village: '9ef84268-d588-465a-a308-a864a43d0070',
+  crop_production:  '9a87c3b7-92b0-4f26-a91b-bebde07612ef',
+  agri_census:      '45f7eba8-c271-4de5-a7a9-d73c6d20e4e2',
+};
+async function fetchLiveStats() {
+  try {
+    const url = `https://api.data.gov.in/resource/${DATA_RESOURCES.pmkisan_village}?api-key=${DATA_GOV_KEY}&format=json&limit=10&filters[state_name]=Tamil+Nadu`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if(data.records && data.records.length > 0) { renderLiveStats(data); }
+  } catch(e) { console.log('Live stats fetch:', e.message); renderFallbackStats(); }
+}
+function renderLiveStats(data) {
+  const total = data.total || data.records?.length || 0;
+  const el = document.getElementById('liveStatsWrap');
+  if(!el) return;
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--primary-dk);background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:.35rem .75rem"><i class="fas fa-circle" style="font-size:.45rem;color:var(--primary)"></i>Live data from data.gov.in · ${total.toLocaleString('en-IN')} records loaded</div>`;
+}
+function renderFallbackStats() {
+  const el = document.getElementById('liveStatsWrap');
+  if(!el) return;
+  el.innerHTML = `<div style="font-size:.72rem;color:var(--gray-400)"><i class="fas fa-database"></i> Using verified scheme data</div>`;
+}
+async function fetchBeneficiaryData(state, district) {
+  const resultEl = document.getElementById('beneficiaryResult');
+  resultEl.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--gray-400)"><i class="fas fa-spinner fa-spin"></i> Fetching live data...</div>';
+  try {
+    let url = `https://api.data.gov.in/resource/${DATA_RESOURCES.pmkisan_village}?api-key=${DATA_GOV_KEY}&format=json&limit=20`;
+    if(state)    url += `&filters[state_name]=${encodeURIComponent(state)}`;
+    if(district) url += `&filters[district_name]=${encodeURIComponent(district)}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if(!data.records || !data.records.length) { resultEl.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--gray-400)">No data found. Try different state/district.</div>'; return; }
+    const total  = data.records.reduce((s,r) => s + (parseInt(r.total_beneficiaries || r.beneficiaries_count || 0)), 0);
+    const male   = data.records.reduce((s,r) => s + (parseInt(r.male_beneficiaries   || 0)), 0);
+    const female = data.records.reduce((s,r) => s + (parseInt(r.female_beneficiaries || 0)), 0);
+    const sample = data.records.slice(0,5);
+    resultEl.innerHTML = `<div style="margin-top:.75rem"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.75rem"><div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:.6rem;text-align:center"><div style="font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--primary-dk)">${(total||data.total||'—').toLocaleString?.('en-IN')||total}</div><div style="font-size:.65rem;color:var(--gray-600)">Total Beneficiaries</div></div><div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:.6rem;text-align:center"><div style="font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--primary)">${male?male.toLocaleString('en-IN'):'—'}</div><div style="font-size:.65rem;color:var(--gray-600)">Male</div></div><div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:8px;padding:.6rem;text-align:center"><div style="font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:#be185d">${female?female.toLocaleString('en-IN'):'—'}</div><div style="font-size:.65rem;color:var(--gray-600)">Female</div></div></div><div style="font-size:.72rem;font-weight:700;color:var(--gray-600);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px">Village-wise Data</div><div style="display:flex;flex-direction:column;gap:.3rem">${sample.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:.4rem .6rem;background:var(--green-50);border-radius:6px;font-size:.78rem"><span style="color:var(--gray-700)">${r.village_name||r.district_name||'—'}</span><span style="font-family:'Space Mono',monospace;font-weight:700;color:var(--primary-dk)">${parseInt(r.total_beneficiaries||r.beneficiaries_count||0).toLocaleString('en-IN')}</span></div>`).join('')}</div><div style="font-size:.68rem;color:var(--gray-400);margin-top:.5rem;text-align:right"><i class="fas fa-database"></i> Source: data.gov.in · Live data</div></div>`;
+  } catch(e) { resultEl.innerHTML = `<div style="color:var(--red);font-size:.8rem;padding:.5rem">Error fetching data. Please check your connection or try again.</div>`; }
+}
+const SCHEMES=[{id:'pmkisan',icon:'🌱',color:'#dcfce7',iconColor:'#16a34a',cat:'central',tags:['central'],name:{en:'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)',ta:'PM-KISAN (பிரதம மந்திரி கிசான் சம்மான் நிதி)',hi:'PM-KISAN (प्रधानमंत्री किसान सम्मान निधि)'},short:{en:'₹6,000/year direct income support in 3 installments of ₹2,000',ta:'₹6,000/ஆண்டு நேரடி வருமான ஆதரவு 3 தவணைகளில்',hi:'₹6,000/वर्ष प्रत्यक्ष आय सहायता 3 किश्तों में'},amount:'₹6,000/yr',eligibility:{en:['Land holding farmer family','Small & marginal farmers','Annual income below ₹2 lakh','Must have Aadhaar card','Linked bank account required'],ta:['நிலம் வைத்திருக்கும் விவசாய குடும்பம்','சிறு மற்றும் குறு விவசாயிகள்','ஆண்டு வருமானம் ₹2 லட்சத்திற்கு கீழ்','ஆதார் கார்டு அவசியம்','வங்கி கணக்கு இணைக்கப்பட்டிருக்க வேண்டும்'],hi:['भूमि धारक किसान परिवार','लघु एवं सीमांत किसान','वार्षिक आय ₹2 लाख से कम','आधार कार्ड अनिवार्य','लिंक्ड बैंक खाता आवश्यक']},notEligible:{en:['Government employees','Income tax payers','Professionals (doctors, lawyers)'],ta:['அரசு ஊழியர்கள்','வரி செலுத்துவோர்','தொழில் வல்லுனர்கள்'],hi:['सरकारी कर्मचारी','आयकर दाता','पेशेवर (डॉक्टर, वकील)']},applySteps:{en:[{t:'Visit PM-KISAN Portal',d:'Go to pmkisan.gov.in or nearest CSC center'},{t:'Register / Check Status',d:'Click "Farmer Corner" → New Farmer Registration'},{t:'Fill Details',d:'Enter Aadhaar, bank account, land details'},{t:'Submit & Verify',d:'OTP verification via Aadhaar linked mobile'},{t:'Receive Benefits',d:'₹2,000 credited every 4 months to your bank account'}],ta:[{t:'PM-KISAN போர்ட்டல் செல்லுங்கள்',d:'pmkisan.gov.in அல்லது அருகிலுள்ள CSC மையம்'},{t:'பதிவு செய்யுங்கள்',d:'"Farmer Corner" → புதிய விவசாயி பதிவு'},{t:'விவரங்கள் நிரப்புங்கள்',d:'ஆதார், வங்கி கணக்கு, நில விவரங்கள்'},{t:'சமர்ப்பித்து சரிபாருங்கள்',d:'ஆதார் இணைக்கப்பட்ட மொபைல் மூலம் OTP'},{t:'நலன்கள் பெறுங்கள்',d:'ஒவ்வொரு 4 மாதத்திற்கும் ₹2,000 வங்கியில்'}],hi:[{t:'PM-KISAN पोर्टल जाएं',d:'pmkisan.gov.in या नजदीकी CSC केंद्र'},{t:'पंजीकरण करें',d:'"Farmer Corner" → नया किसान पंजीकरण'},{t:'विवरण भरें',d:'आधार, बैंक खाता, भूमि विवरण'},{t:'जमा करें और सत्यापित करें',d:'आधार से जुड़े मोबाइल पर OTP'},{t:'लाभ प्राप्त करें',d:'हर 4 महीने में ₹2,000 बैंक खाते में'}]},applyLink:'https://pmkisan.gov.in',calculator:{type:'installment'}},{id:'pmfby',icon:'🛡',color:'#fff7ed',iconColor:'#ea580c',cat:'insurance',tags:['central','insurance'],name:{en:'PMFBY – Pradhan Mantri Fasal Bima Yojana',ta:'PMFBY – பிரதம மந்திரி பயிர் காப்பீட்டு திட்டம்',hi:'PMFBY – प्रधानमंत्री फसल बीमा योजना'},short:{en:'Crop insurance against natural calamities, pests & diseases. Premium: 2% Kharif, 1.5% Rabi',ta:'இயற்கை பேரிடர், பூச்சி, நோய்களுக்கு எதிரான பயிர் காப்பீடு.',hi:'प्राकृतिक आपदाओं से फसल बीमा। प्रीमियम: 2% खरीफ, 1.5% रबी'},amount:'Up to ₹2 lakh',eligibility:{en:['All farmers growing notified crops','Both loanee and non-loanee farmers','Land records or lease agreement required'],ta:['அனைத்து விவசாயிகளும் பதிவு செய்யப்பட்ட பயிர்களுக்கு','கடன் மற்றும் கடனில்லா விவசாயிகள்','நில பதிவு அல்லது குத்தகை ஆவணம்'],hi:['अधिसूचित फसल उगाने वाले सभी किसान','कर्जदार और गैर-कर्जदार दोनों','भूमि रिकॉर्ड या पट्टा समझौता']},notEligible:{en:['Non-farming individuals'],ta:['விவசாயிகள் அல்லாதவர்கள்'],hi:['गैर-किसान व्यक्ति']},applySteps:{en:[{t:'Visit Bank/CSC/PACS',d:'Apply through bank, CSC or PACS before cutoff date'},{t:'Fill Proposal Form',d:'Crop details, survey number, bank account'},{t:'Pay Premium',d:'Pay farmer share premium (2% for Kharif)'},{t:'Get Policy Document',d:'Insurance certificate with policy number'},{t:'Claim if Loss Occurs',d:'Report within 72 hours of crop loss via app or call 14447'}],ta:[{t:'வங்கி/CSC செல்லுங்கள்',d:'கட்-ஆஃப் தேதிக்கு முன் விண்ணப்பிக்கவும்'},{t:'படிவம் நிரப்புங்கள்',d:'பயிர் விவரங்கள், சர்வே எண், வங்கி கணக்கு'},{t:'பீரியம் செலுத்துங்கள்',d:'2% விவசாயி பங்கு பீரியம் செலுத்துங்கள்'},{t:'பாலிசி ஆவணம் பெறுங்கள்',d:'பாலிசி எண் உள்ள காப்பீட்டு சான்றிதழ்'},{t:'இழப்பு ஏற்பட்டால் க்ளெய்ம் செய்யுங்கள்',d:'72 மணி நேரத்திற்குள் 14447 அழைக்கவும்'}],hi:[{t:'बैंक/CSC जाएं',d:'कटऑफ तारीख से पहले आवेदन करें'},{t:'प्रस्ताव फॉर्म भरें',d:'फसल विवरण, खसरा नंबर, बैंक खाता'},{t:'प्रीमियम भुगतान करें',d:'2% किसान हिस्सा प्रीमियम भरें'},{t:'पॉलिसी दस्तावेज लें',d:'पॉलिसी नंबर के साथ बीमा प्रमाण पत्र'},{t:'नुकसान होने पर दावा करें',d:'72 घंटे के भीतर 14447 पर कॉल करें'}]},applyLink:'https://pmfby.gov.in',calculator:{type:'premium'}},{id:'kcc',icon:'💳',color:'#faf5ff',iconColor:'#7c3aed',cat:'credit',tags:['central','credit'],name:{en:'Kisan Credit Card (KCC)',ta:'கிசான் கிரெடிட் கார்டு (KCC)',hi:'किसान क्रेडिट कार्ड (KCC)'},short:{en:'Short-term credit for crop cultivation at 4% interest rate. Up to ₹3 lakh without collateral',ta:'4% வட்டி விகிதத்தில் பயிர் சாகுபடிக்கு குறுகிய கால கடன். ₹3 லட்சம் வரை',hi:'4% ब्याज दर पर फसल के लिए अल्पकालिक ऋण। ₹3 लाख तक बिना गारंटी'},amount:'Up to ₹3 lakh @ 4%',eligibility:{en:['All farmers including tenant farmers','Sharecroppers and oral lessees','SHG members involved in farming','Age 18–75 years'],ta:['குத்தகை விவசாயிகள் உட்பட அனைவரும்','பங்குதாரர்கள் மற்றும் வாய்மொழி குத்தகைதாரர்கள்','18–75 வயது'],hi:['किराये के किसानों सहित सभी किसान','बटाईदार और मौखिक पट्टेदार','18–75 वर्ष आयु']},notEligible:{en:['Defaulters of previous loans'],ta:['முந்தைய கடன் நிலுவையாளர்கள்'],hi:['पिछले ऋण के चूककर्ता']},applySteps:{en:[{t:'Visit nearest bank',d:'Any nationalised bank, cooperative bank or RRB'},{t:'Fill KCC Application',d:'Land records, ID proof, passport photo required'},{t:'Land Verification',d:'Bank verifies land ownership/lease documents'},{t:'Credit Limit Set',d:'Based on crop area, scale of finance and land'},{t:'Card Issued',d:'Use card at ATM or bank for withdrawals up to limit'}],ta:[{t:'அருகிலுள்ள வங்கிக்கு செல்லுங்கள்',d:'தேசியமயமாக்கப்பட்ட வங்கி, கூட்டுறவு வங்கி'},{t:'KCC விண்ணப்பம் நிரப்புங்கள்',d:'நில பதிவு, அடையாளச் சான்று, புகைப்படம்'},{t:'நில சரிபார்ப்பு',d:'வங்கி நில ஆவணங்களை சரிபார்க்கும்'},{t:'கடன் வரம்பு நிர்ணயம்',d:'பயிர் பரப்பு மற்றும் நிதி அளவின் படி'},{t:'கார்டு வழங்கப்படும்',d:'ATM அல்லது வங்கியில் பயன்படுத்துங்கள்'}],hi:[{t:'नजदीकी बैंक जाएं',d:'राष्ट्रीयकृत बैंक, सहकारी बैंक या RRB'},{t:'KCC आवेदन भरें',d:'भूमि रिकॉर्ड, पहचान प्रमाण, फोटो'},{t:'भूमि सत्यापन',d:'बैंक भूमि दस्तावेज सत्यापित करेगा'},{t:'क्रेडिट सीमा निर्धारण',d:'फसल क्षेत्र और वित्त पैमाने के आधार पर'},{t:'कार्ड जारी',d:'ATM या बैंक से सीमा तक निकासी करें'}]},applyLink:'https://www.rbi.org.in',calculator:{type:'interest'}},{id:'pmksy',icon:'💧',color:'#eff6ff',iconColor:'#1d4ed8',cat:'subsidy',tags:['central','subsidy'],name:{en:'PMKSY – Pradhan Mantri Krishi Sinchayee Yojana',ta:'PMKSY – பிரதம மந்திரி கிருஷி சிஞ்சாயி யோஜனா',hi:'PMKSY – प्रधानमंत्री कृषि सिंचाई योजना'},short:{en:'55% subsidy on drip & sprinkler irrigation systems.',ta:'சொட்டு நீர் மற்றும் தெளிப்பு நீர்ப்பாசனத்திற்கு 55% மானியம்',hi:'ड्रिप और स्प्रिंकलर सिंचाई पर 55% सब्सिडी'},amount:'55% subsidy',eligibility:{en:['All farmers with land','Minimum 0.5 acre for drip','Water source available','SC/ST farmers get 10% extra subsidy'],ta:['நிலம் உள்ள அனைத்து விவசாயிகளும்','சொட்டு நீருக்கு குறைந்தது 0.5 ஏக்கர்','தண்ணீர் ஆதாரம் இருக்க வேண்டும்','SC/ST விவசாயிகளுக்கு 10% கூடுதல் மானியம்'],hi:['भूमि वाले सभी किसान','ड्रिप के लिए न्यूनतम 0.5 एकड़','जल स्रोत उपलब्ध हो','SC/ST किसानों को 10% अतिरिक्त सब्सिडी']},notEligible:{en:['Farmers without land ownership/lease'],ta:['நிலம் இல்லாதவர்கள்'],hi:['भूमिहीन किसान']},applySteps:{en:[{t:'Register on PMKSY Portal',d:'pmksy.gov.in or visit agriculture office'},{t:'Select Equipment',d:'Choose drip/sprinkler system from approved vendors'},{t:'Get Quotation',d:'Obtain quotation from PMKSY approved manufacturer'},{t:'Apply for Subsidy',d:'Submit application with land docs, quotation, bank details'},{t:'Installation & Verification',d:'Install system, officer verifies, subsidy credited'}],ta:[{t:'PMKSY போர்ட்டலில் பதிவு செய்யுங்கள்',d:'pmksy.gov.in அல்லது வேளாண்மை அலுவலகம்'},{t:'உபகரணம் தேர்ந்தெடுங்கள்',d:'அங்கீகரிக்கப்பட்ட விற்பனையாளரிடம் இருந்து'},{t:'விலை பட்டியல் பெறுங்கள்',d:'PMKSY அங்கீகரிக்கப்பட்ட உற்பத்தியாளரிடம்'},{t:'மானியத்திற்கு விண்ணப்பிக்கவும்',d:'நில ஆவணங்கள், விலை பட்டியல் சமர்ப்பிக்கவும்'},{t:'நிறுவல் மற்றும் சரிபார்ப்பு',d:'நிறுவலுக்கு பிறகு அதிகாரி சரிபார்க்கிறார்'}],hi:[{t:'PMKSY पोर्टल पर पंजीकरण',d:'pmksy.gov.in या कृषि कार्यालय जाएं'},{t:'उपकरण चुनें',d:'अनुमोदित विक्रेताओं से ड्रिप/स्प्रिंकलर'},{t:'कोटेशन लें',d:'PMKSY अनुमोदित निर्माता से कोटेशन'},{t:'सब्सिडी के लिए आवेदन',d:'भूमि दस्तावेज, कोटेशन, बैंक विवरण जमा करें'},{t:'स्थापना और सत्यापन',d:'सिस्टम स्थापित करें, अधिकारी सत्यापन करेगा'}]},applyLink:'https://pmksy.gov.in',calculator:{type:'subsidy'}},{id:'tnchief',icon:'🌾',color:'#f0fdf4',iconColor:'#15803d',cat:'state',tags:['state'],name:{en:'TN Chief Minister\'s Agriculture Fund',ta:'தமிழ்நாடு முதலமைச்சர் வேளாண்மை நிதி',hi:'TN मुख्यमंत्री कृषि निधि'},short:{en:'Free seeds, tools and equipment for small farmers. Zero interest crop loans up to ₹1 lakh',ta:'சிறு விவசாயிகளுக்கு இலவச விதைகள், கருவிகள். ₹1 லட்சம் வரை வட்டியில்லா கடன்',hi:'छोटे किसानों के लिए मुफ्त बीज और उपकरण। ₹1 लाख तक शून्य ब्याज ऋण'},amount:'₹1 lakh 0% loan',eligibility:{en:['Tamil Nadu resident farmers only','Small & marginal farmers (< 5 acres)','Valid Patta or Chitta document','Member of Primary Agricultural Society'],ta:['தமிழ்நாடு விவசாயிகள் மட்டும்','சிறு விவசாயிகள் (5 ஏக்கரிற்கும் குறைவானவர்)','வாலிட் பட்டா அல்லது சிட்டா ஆவணம்','முதன்மை வேளாண் சங்கம் உறுப்பினர்'],hi:['केवल तमिलनाडु के किसान','लघु किसान (5 एकड़ से कम)','वैध पट्टा या चित्ता दस्तावेज','प्राथमिक कृषि समिति के सदस्य']},notEligible:{en:['Non-TN residents','Large farmers > 5 acres'],ta:['TN அல்லாத மாநிலத்தவர்கள்'],hi:['गैर-TN निवासी']},applySteps:{en:[{t:'Visit Block Agriculture Office',d:'Nearest block or taluk agriculture office'},{t:'Submit Application',d:'Patta, Aadhaar, bank passbook, society membership'},{t:'Field Verification',d:'Agriculture officer visits farm for verification'},{t:'Approval & Disbursement',d:'Loan or benefit credited within 30 days'}],ta:[{t:'வட்டார வேளாண்மை அலுவலகம் செல்லுங்கள்',d:'அருகிலுள்ள வட்டார அலுவலகம்'},{t:'விண்ணப்பம் சமர்ப்பிக்கவும்',d:'பட்டா, ஆதார், வங்கி புத்தகம்'},{t:'வயல் சரிபார்ப்பு',d:'வேளாண்மை அதிகாரி வயலுக்கு வருவார்'},{t:'அனுமதி மற்றும் விரல்பாடு',d:'30 நாட்களில் கடன் வழங்கப்படும்'}],hi:[{t:'ब्लॉक कृषि कार्यालय जाएं',d:'नजदीकी ब्लॉक या तालुक कृषि कार्यालय'},{t:'आवेदन जमा करें',d:'पट्टा, आधार, बैंक पासबुक'},{t:'क्षेत्र सत्यापन',d:'कृषि अधिकारी खेत का दौरा करेंगे'},{t:'स्वीकृति और वितरण',d:'30 दिनों में ऋण या लाभ मिलेगा'}]},applyLink:'https://tnagrisnet.tn.gov.in',calculator:{type:'loan'}},{id:'nabard',icon:'🏦',color:'#fef9c3',iconColor:'#ca8a04',cat:'credit',tags:['central','credit'],name:{en:'NABARD Agricultural Loan Schemes',ta:'NABARD வேளாண் கடன் திட்டங்கள்',hi:'NABARD कृषि ऋण योजनाएं'},short:{en:'Refinance support for cooperative banks. Warehouse receipt loans, FPO financing, rural infrastructure',ta:'கூட்டுறவு வங்கிகளுக்கு மறுநிதியளிப்பு. கிடங்கு ரசீது கடன்',hi:'सहकारी बैंकों को पुनर्वित्त। गोदाम रसीद ऋण, FPO वित्तपोषण'},amount:'Variable rates',eligibility:{en:['Farmers, FPOs, SHGs','Rural artisans and craftsmen','Agricultural processing units','Rural infrastructure projects'],ta:['விவசாயிகள், FPO, SHG','கிராமப்புற கைவினைஞர்கள்','வேளாண் பதப்படுத்தும் அலகுகள்'],hi:['किसान, FPO, SHG','ग्रामीण कारीगर','कृषि प्रसंस्करण इकाइयां']},notEligible:{en:['Urban businesses'],ta:['நகர்ப்புற வணிகங்கள்'],hi:['शहरी व्यवसाय']},applySteps:{en:[{t:'Contact Cooperative Bank',d:'PACS, District Cooperative Bank or RRB'},{t:'Choose Loan Type',d:'Crop loan, term loan, or warehouse receipt loan'},{t:'Submit Documents',d:'Land records, crop details, identity proof'},{t:'Bank Applies to NABARD',d:'Your bank gets refinance from NABARD'},{t:'Receive Loan',d:'Loan at subsidized interest rate'}],ta:[{t:'கூட்டுறவு வங்கியை தொடர்பு கொள்ளுங்கள்',d:'PACS, மாவட்ட கூட்டுறவு வங்கி'},{t:'கடன் வகை தேர்வு செய்யுங்கள்',d:'பயிர் கடன், கால கடன்'},{t:'ஆவணங்கள் சமர்ப்பிக்கவும்',d:'நில பதிவு, பயிர் விவரங்கள்'},{t:'வங்கி NABARD-ஐ அணுகும்',d:'உங்கள் வங்கி NABARD-ல் இருந்து மறுநிதி பெறும்'},{t:'கடன் பெறுங்கள்',d:'மானிய வட்டி விகிதத்தில் கடன்'}],hi:[{t:'सहकारी बैंक से संपर्क करें',d:'PACS, जिला सहकारी बैंक या RRB'},{t:'ऋण प्रकार चुनें',d:'फसल ऋण, सावधि ऋण, गोदाम रसीद ऋण'},{t:'दस्तावेज जमा करें',d:'भूमि रिकॉर्ड, फसल विवरण, पहचान प्रमाण'},{t:'बैंक NABARD को आवेदन',d:'आपका बैंक NABARD से पुनर्वित्त लेगा'},{t:'ऋण प्राप्त करें',d:'सब्सिडी ब्याज दर पर ऋण'}]},applyLink:'https://www.nabard.org',calculator:{type:'interest'}}];
+const T={en:{heroTitle:'Government Schemes',heroSub:'Find, check eligibility and apply for central & state agriculture schemes',searchPlaceholder:'Search PM-KISAN, PMFBY, KCC...',searchBtn:'Search',ftAll:'🌐 All Schemes',ftCentral:'🏛 Central',ftState:'🌿 Tamil Nadu',ftInsurance:'🛡 Insurance',ftCredit:'💳 Credit',ftSubsidy:'💰 Subsidy',sbElig:'Eligibility Checker',sbAI:'AI Scheme Assistant',sbLinks:'Official Portals',eqLand:'Land Holding',eqCategory:'Category',eqState:'State',eqBtn:'✓ Check My Eligibility',dtElig:'Eligibility',dtApply:'How to Apply',dtCalc:'Calculator',eligible:'Eligible',notEligible:'Not eligible if:',noSchemes:'No schemes found',statTotalLbl:'Schemes',statFreeLbl:'Eligibility Check',aiWelcome:'Ask me anything about government schemes, eligibility, or how to apply! 🌾',calcBtn:'Calculate',visitPortal:'Visit Official Portal →',eligResults:'You may be eligible for:',noEligResults:'Please refine your answers to see eligible schemes.'},ta:{heroTitle:'அரசு திட்டங்கள்',heroSub:'மத்திய மற்றும் மாநில வேளாண் திட்டங்களை கண்டறிந்து விண்ணப்பிக்கவும்',searchPlaceholder:'PM-KISAN, PMFBY, KCC தேடுங்கள்...',searchBtn:'தேடு',ftAll:'🌐 அனைத்தும்',ftCentral:'🏛 மத்திய',ftState:'🌿 தமிழ்நாடு',ftInsurance:'🛡 காப்பீடு',ftCredit:'💳 கடன்',ftSubsidy:'💰 மானியம்',sbElig:'தகுதி சரிபார்ப்பு',sbAI:'AI திட்ட உதவியாளர்',sbLinks:'அதிகாரப்பூர்வ போர்ட்டல்கள்',eqLand:'நில அளவு',eqCategory:'வகை',eqState:'மாநிலம்',eqBtn:'✓ என் தகுதியை சரிபாரு',dtElig:'தகுதி',dtApply:'விண்ணப்பிக்கும் முறை',dtCalc:'கணக்கீடு',eligible:'தகுதியானவர்',notEligible:'தகுதியில்லாதவர்:',noSchemes:'திட்டங்கள் கிடைக்கவில்லை',statTotalLbl:'திட்டங்கள்',statFreeLbl:'தகுதி சரிபார்ப்பு',aiWelcome:'அரசு திட்டங்கள் பற்றி எதையும் கேளுங்கள்! 🌾',calcBtn:'கணக்கிடு',visitPortal:'அதிகாரப்பூர்வ போர்ட்டல் →',eligResults:'நீங்கள் இதற்கு தகுதியானவராக இருக்கலாம்:',noEligResults:'தகுதியான திட்டங்களை காண உங்கள் தகவல்களை சரிசெய்யுங்கள்.'},hi:{heroTitle:'सरकारी योजनाएं',heroSub:'केंद्र और राज्य कृषि योजनाएं खोजें और आवेदन करें',searchPlaceholder:'PM-KISAN, PMFBY, KCC खोजें...',searchBtn:'खोजें',ftAll:'🌐 सभी',ftCentral:'🏛 केंद्रीय',ftState:'🌿 तमिलनाडु',ftInsurance:'🛡 बीमा',ftCredit:'💳 ऋण',ftSubsidy:'💰 सब्सिडी',sbElig:'पात्रता जांच',sbAI:'AI योजना सहायक',sbLinks:'आधिकारिक पोर्टल',eqLand:'भूमि जोत',eqCategory:'श्रेणी',eqState:'राज्य',eqBtn:'✓ मेरी पात्रता जांचें',dtElig:'पात्रता',dtApply:'आवेदन कैसे करें',dtCalc:'कैलकुलेटर',eligible:'पात्र',notEligible:'अपात्र अगर:',noSchemes:'कोई योजना नहीं मिली',statTotalLbl:'योजनाएं',statFreeLbl:'पात्रता जांच',aiWelcome:'सरकारी योजनाओं के बारे में कुछ भी पूछें! 🌾',calcBtn:'गणना करें',visitPortal:'आधिकारिक पोर्टल →',eligResults:'आप इनके लिए पात्र हो सकते हैं:',noEligResults:'पात्र योजनाएं देखने के लिए अपनी जानकारी सुधारें।'}};
+let currentLang=localStorage.getItem('farm_schemes_lang')||'en';
+let currentFilter='all';
+let expandedId=null;
+let activeDetailTab={};
+function toggleLang(){document.getElementById('langDrop').classList.toggle('open');}
+function setLang(code,flag,label){currentLang=code;localStorage.setItem('farm_schemes_lang',code);document.getElementById('langFlag').textContent=flag;document.getElementById('langLabel').textContent=label;document.getElementById('langDrop').classList.remove('open');document.querySelectorAll('.lang-opt').forEach(el=>el.classList.toggle('active',el.textContent.includes(label)));applyUI();renderSchemes(getFiltered());}
+document.addEventListener('click',e=>{if(!document.getElementById('langWrap').contains(e.target))document.getElementById('langDrop').classList.remove('open');});
+function applyUI(){const L=T[currentLang];document.getElementById('heroTitle').textContent=L.heroTitle;document.getElementById('heroSub').textContent=L.heroSub;document.getElementById('searchInput').placeholder=L.searchPlaceholder;document.getElementById('searchBtn').textContent=L.searchBtn;document.getElementById('ftAll').textContent=L.ftAll;document.getElementById('ftCentral').textContent=L.ftCentral;document.getElementById('ftState').textContent=L.ftState;document.getElementById('ftInsurance').textContent=L.ftInsurance;document.getElementById('ftCredit').textContent=L.ftCredit;document.getElementById('ftSubsidy').textContent=L.ftSubsidy;document.getElementById('sbEligTitle').textContent=L.sbElig;document.getElementById('sbAITitle').textContent=L.sbAI;document.getElementById('sbLinksTitle').textContent=L.sbLinks;document.getElementById('eqLandLabel').textContent=L.eqLand;document.getElementById('eqCategoryLabel').textContent=L.eqCategory;document.getElementById('eqStateLabel').textContent=L.eqState;document.getElementById('eqBtn').textContent=L.eqBtn;document.getElementById('statTotalLbl').textContent=L.statTotalLbl;document.getElementById('statFreeLbl').textContent=L.statFreeLbl;document.getElementById('aiWelcome').textContent=L.aiWelcome;const lblState=document.getElementById('lblLiveState');const lblDistrict=document.getElementById('lblLiveDistrict');const liveBtn=document.getElementById('liveFetchBtn');const liveTitle=document.getElementById('sbLiveTitle');const liveLabels={en:{title:'Live PM-KISAN Data',state:'State',district:'District (optional)',btn:'Fetch Live Data'},ta:{title:'நேரடி PM-KISAN தரவு',state:'மாநிலம்',district:'மாவட்டம் (விருப்பம்)',btn:'நேரடி தரவு பெறு'},hi:{title:'लाइव PM-KISAN डेटा',state:'राज्य',district:'जिला (वैकल्पिक)',btn:'लाइव डेटा लाएं'}};const ll=liveLabels[currentLang]||liveLabels.en;if(lblState)lblState.textContent=ll.state;if(lblDistrict)lblDistrict.textContent=ll.district;if(liveBtn)liveBtn.innerHTML=`<i class="fas fa-satellite-dish"></i> ${ll.btn}`;if(liveTitle)liveTitle.textContent=ll.title;}
+function setFilter(f){currentFilter=f;document.querySelectorAll('.ftab').forEach(t=>t.classList.toggle('active',t.dataset.cat===f));expandedId=null;renderSchemes(getFiltered());}
+function filterSchemes(){renderSchemes(getFiltered());}
+function getFiltered(){const q=document.getElementById('searchInput').value.trim().toLowerCase();let list=currentFilter==='all'?SCHEMES:SCHEMES.filter(s=>s.tags.includes(currentFilter));if(q)list=list.filter(s=>s.name.en.toLowerCase().includes(q)||s.name[currentLang]?.toLowerCase().includes(q)||s.short.en.toLowerCase().includes(q));return list;}
+function renderSchemes(list){const L=T[currentLang];const grid=document.getElementById('schemesGrid');if(!list.length){grid.innerHTML=`<div style="text-align:center;padding:3rem;color:var(--gray-400)"><i class="fas fa-landmark" style="font-size:2.5rem;display:block;margin-bottom:.75rem"></i><p>${L.noSchemes}</p></div>`;return;}grid.innerHTML=list.map((s,i)=>{const expanded=expandedId===s.id;const name=s.name[currentLang]||s.name.en;const short=s.short[currentLang]||s.short.en;const tagHTML=s.tags.map(t=>`<span class="sc-tag tag-${t}">${t.toUpperCase()}</span>`).join('');const tab=activeDetailTab[s.id]||'elig';let detailHTML='';if(expanded){const elig=(s.eligibility[currentLang]||s.eligibility.en).map(e=>`<div class="elig-item"><i class="fas fa-check-circle"></i> ${e}</div>`).join('');const notElig=(s.notEligible[currentLang]||s.notEligible.en).map(e=>`<div class="elig-item no"><i class="fas fa-times-circle"></i> ${e}</div>`).join('');const steps=(s.applySteps[currentLang]||s.applySteps.en).map((st,i)=>`<div class="apply-step"><div class="step-num">${i+1}</div><div class="step-body"><div class="step-title">${st.t}</div><div class="step-desc">${st.d}</div></div></div>`).join('');const calcHTML=renderCalculator(s);detailHTML=`<div class="sc-details"><div class="detail-tabs"><button class="dtab${tab==='elig'?' active':''}" onclick="setDetailTab('${s.id}','elig')">${L.dtElig}</button><button class="dtab${tab==='apply'?' active':''}" onclick="setDetailTab('${s.id}','apply')">${L.dtApply}</button><button class="dtab${tab==='calc'?' active':''}" onclick="setDetailTab('${s.id}','calc')">${L.dtCalc}</button></div><div class="dtab-content${tab==='elig'?' active':''}"><div class="elig-list">${elig}</div><div style="margin-top:.75rem;font-size:.75rem;font-weight:700;color:var(--red);margin-bottom:.4rem">${L.notEligible}</div><div class="elig-list">${notElig}</div></div><div class="dtab-content${tab==='apply'?' active':''}"><div class="apply-steps">${steps}</div><a href="${s.applyLink}" target="_blank" class="apply-btn-link"><i class="fas fa-external-link-alt"></i> ${L.visitPortal}</a></div><div class="dtab-content${tab==='calc'?' active':''}">${calcHTML}</div></div>`;}return`<div class="scheme-card${expanded?' expanded':''}" id="sc-${s.id}" style="animation-delay:${i*50}ms"><div class="sc-header" onclick="toggleScheme('${s.id}')"><div class="sc-icon" style="background:${s.color};color:${s.iconColor}">${s.icon}</div><div class="sc-body"><div class="sc-name">${name}</div><div class="sc-short">${short}</div><div class="sc-tags">${tagHTML}</div></div><div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0"><div class="sc-amount">${s.amount}</div><i class="fas fa-chevron-down sc-toggle"></i></div></div>${detailHTML}</div>`;}).join('');}
+function toggleScheme(id){expandedId=expandedId===id?null:id;if(!activeDetailTab[id])activeDetailTab[id]='elig';renderSchemes(getFiltered());if(expandedId){setTimeout(()=>{document.getElementById('sc-'+id)?.scrollIntoView({behavior:'smooth',block:'nearest'});},100);}}
+function setDetailTab(schemeId,tab){activeDetailTab[schemeId]=tab;renderSchemes(getFiltered());}
+function renderCalculator(s){const L=T[currentLang];if(s.id==='pmkisan')return`<div class="calc-form"><p style="font-size:.82rem;color:var(--gray-600);line-height:1.5">PM-KISAN gives a fixed ₹6,000/year regardless of land size.</p><div class="calc-result"><div class="calc-result-val">₹6,000 / year</div><div class="calc-result-lbl">3 installments × ₹2,000 each (every 4 months)</div></div></div>`;if(s.id==='pmfby')return`<div class="calc-form"><div class="calc-row"><div class="calc-group"><label>Sum Insured (₹)</label><input type="number" class="calc-input" id="calcSumInsured" placeholder="e.g. 50000" value="50000"></div><div class="calc-group"><label>Season</label><select class="calc-input" id="calcSeason"><option value="2">Kharif (2%)</option><option value="1.5">Rabi (1.5%)</option><option value="5">Horticulture (5%)</option></select></div></div><button class="calc-btn" onclick="calcPMFBY()">${L.calcBtn}</button><div id="pmfbyResult"></div></div>`;if(s.id==='kcc'||s.id==='nabard')return`<div class="calc-form"><div class="calc-row"><div class="calc-group"><label>Loan Amount (₹)</label><input type="number" class="calc-input" id="calcLoan" placeholder="e.g. 100000" value="100000"></div><div class="calc-group"><label>Interest Rate (%)</label><input type="number" class="calc-input" id="calcRate" placeholder="4" value="4"></div></div><button class="calc-btn" onclick="calcInterest()">${L.calcBtn}</button><div id="interestResult"></div></div>`;if(s.id==='pmksy')return`<div class="calc-form"><div class="calc-row"><div class="calc-group"><label>Equipment Cost (₹)</label><input type="number" class="calc-input" id="calcEquip" placeholder="e.g. 100000" value="100000"></div><div class="calc-group"><label>Category</label><select class="calc-input" id="calcCat"><option value="55">General (55%)</option><option value="65">SC/ST (65%)</option><option value="45">Large Farmer (45%)</option></select></div></div><button class="calc-btn" onclick="calcSubsidy()">${L.calcBtn}</button><div id="subsidyResult"></div></div>`;return`<div style="font-size:.82rem;color:var(--gray-400);text-align:center;padding:1rem">Contact your nearest bank or agriculture office for calculations.</div>`;}
+function calcPMFBY(){const sum=parseFloat(document.getElementById('calcSumInsured').value)||50000;const rate=parseFloat(document.getElementById('calcSeason').value)||2;const premium=(sum*rate/100).toFixed(0);document.getElementById('pmfbyResult').innerHTML=`<div class="calc-result"><div class="calc-result-val">₹${Number(premium).toLocaleString('en-IN')} premium</div><div class="calc-result-lbl">You pay ₹${Number(premium).toLocaleString('en-IN')} — Government pays the rest</div></div>`;}
+function calcInterest(){const loan=parseFloat(document.getElementById('calcLoan').value)||100000;const rate=parseFloat(document.getElementById('calcRate').value)||4;const yearlyInt=(loan*rate/100).toFixed(0);const monthly=(yearlyInt/12).toFixed(0);document.getElementById('interestResult').innerHTML=`<div class="calc-result"><div class="calc-result-val">₹${Number(yearlyInt).toLocaleString('en-IN')}/yr</div><div class="calc-result-lbl">≈ ₹${Number(monthly).toLocaleString('en-IN')}/month interest • Total repay: ₹${(loan+Number(yearlyInt)).toLocaleString('en-IN')}</div></div>`;}
+function calcSubsidy(){const cost=parseFloat(document.getElementById('calcEquip').value)||100000;const subPct=parseFloat(document.getElementById('calcCat').value)||55;const subsidy=(cost*subPct/100).toFixed(0);const farmer=(cost-subsidy).toFixed(0);document.getElementById('subsidyResult').innerHTML=`<div class="calc-result"><div class="calc-result-val">₹${Number(subsidy).toLocaleString('en-IN')} subsidy</div><div class="calc-result-lbl">You pay only ₹${Number(farmer).toLocaleString('en-IN')} (${100-subPct}%) • Govt pays ₹${Number(subsidy).toLocaleString('en-IN')} (${subPct}%)</div></div>`;}
+function checkEligibility(){const land=document.getElementById('eqLand').value;const category=document.getElementById('eqCategory').value;const state=document.getElementById('eqState').value;const L=T[currentLang];const results=[];if(land==='small'||land==='medium')results.push('PM-KISAN – ₹6,000/year');results.push('PMFBY – Crop Insurance');results.push('KCC – Kisan Credit Card @ 4%');if(land==='small')results.push('PMKSY – 55% Drip Irrigation Subsidy');if(state==='tn')results.push('TN CM Agriculture Fund – ₹1 lakh 0% loan');if(category==='sc'||category==='obc')results.push('PMKSY – Extra 10% SC/ST Subsidy');results.push('NABARD – Rural Credit Schemes');const el=document.getElementById('eqResults');el.innerHTML=`<div style="font-size:.78rem;font-weight:700;color:var(--primary-dk);margin-bottom:.4rem">${L.eligResults}</div>`+results.map(r=>`<div class="eq-result-item"><i class="fas fa-check-circle"></i> ${r}</div>`).join('');showToast('✅ Found '+results.length+' eligible schemes!');}
+let aiHistory=[];
+async function askAI(){const input=document.getElementById('aiInput');const q=input.value.trim();if(!q)return;input.value='';const msgs=document.getElementById('aiMsgs');msgs.innerHTML+=`<div class="ai-msg user">${q}</div>`;msgs.innerHTML+=`<div class="ai-msg bot" id="aiTyping"><i class="fas fa-spinner fa-spin"></i></div>`;msgs.scrollTop=msgs.scrollHeight;const lang=currentLang==='ta'?'Tamil':currentLang==='hi'?'Hindi':'English';aiHistory.push({role:'user',content:q});try{const resp=await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:`You are a government scheme expert for Indian farmers. Answer ONLY in ${lang}. Be concise (2-3 sentences). Focus on Indian agriculture schemes: PM-KISAN, PMFBY, KCC, PMKSY, NABARD, state schemes. Always mention amounts, eligibility, and how to apply.`},...aiHistory],max_tokens:200,temperature:0.5})});const data=await resp.json();const reply=data.choices[0].message.content;aiHistory.push({role:'assistant',content:reply});if(aiHistory.length>10)aiHistory=aiHistory.slice(-10);document.getElementById('aiTyping').outerHTML=`<div class="ai-msg bot">${reply}</div>`;}catch(e){document.getElementById('aiTyping').outerHTML=`<div class="ai-msg bot">Sorry, try again.</div>`;}msgs.scrollTop=msgs.scrollHeight;}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+window.onload=()=>{const flags={en:'🇬🇧',ta:'🇮🇳',hi:'🇮🇳'};const labels={en:'English',ta:'தமிழ்',hi:'हिंदी'};document.getElementById('langFlag').textContent=flags[currentLang];document.getElementById('langLabel').textContent=labels[currentLang];document.querySelectorAll('.lang-opt').forEach(el=>el.classList.toggle('active',el.textContent.includes(labels[currentLang])));applyUI();renderSchemes(SCHEMES);fetchLiveStats();};
+</script>
+</body>
+</html>

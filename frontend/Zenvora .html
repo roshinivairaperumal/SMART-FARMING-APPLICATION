@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVORA — Where Agriculture Meets Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --cream:     #FAF7F2;
+  --cream2:    #F3EDE3;
+  --parchment: #EDE4D4;
+  --gold:      #C8930A;
+  --gold-lt:   #E8AC20;
+  --gold-pale: #F5E6B8;
+  --amber:     #D4600A;
+  --amber-lt:  #F0874A;
+  --brown:     #1C1108;
+  --brown-mid: #5C3D1E;
+  --brown-dim: #9C7A52;
+  --brown-mute:#C4A882;
+  --green:     #3A6344;
+  --green-lt:  #5A8C64;
+  --green-pale:#D4EBD8;
+  --border:    rgba(180,140,60,0.18);
+  --border2:   rgba(180,140,60,0.09);
+  --shadow:    0 4px 40px rgba(100,60,10,0.10);
+  --shadow-lg: 0 16px 64px rgba(100,60,10,0.16);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--cream);
+  color: var(--brown);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.5;
+}
+
+/* ── CURSOR ── */
+.cur { width:12px; height:12px; background:var(--gold); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9999; transition:transform .12s, background .3s; mix-blend-mode:multiply; }
+.cur-ring { width:38px; height:38px; border:1.5px solid var(--gold); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9998; transition:transform .38s cubic-bezier(.25,.1,.25,1), border-color .3s; opacity:.55; }
+body.hover-hub .cur, body.hover-hub .cur-ring { background:var(--green); border-color:var(--green); }
+body.hover-zyra .cur, body.hover-zyra .cur-ring { background:var(--gold); border-color:var(--gold); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:var(--cream2); }
+::-webkit-scrollbar-thumb { background:var(--gold); border-radius:2px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  padding: 20px 0;
+  transition: all .35s;
+}
+nav.scrolled {
+  background: rgba(250,247,242,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  box-shadow: 0 2px 24px rgba(100,60,10,.07);
+}
+.nav-wrap { max-width:1200px; margin:0 auto; padding:0 32px; display:flex; align-items:center; justify-content:space-between; }
+.nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.nav-logo-mark {
+  width:38px; height:38px;
+  background: linear-gradient(135deg, var(--gold), var(--amber));
+  border-radius:10px;
+  display:grid; place-items:center;
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700; font-size:20px; color:#fff;
+  box-shadow: 0 4px 16px rgba(200,147,10,.35);
+}
+.nav-logo-text { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:var(--brown); letter-spacing:2px; }
+.nav-logo-text span { color:var(--gold); }
+.nav-links { display:flex; gap:32px; }
+.nav-links a { color:var(--brown-dim); font-size:14px; font-weight:500; text-decoration:none; transition:color .2s; letter-spacing:.3px; }
+.nav-links a:hover { color:var(--gold); }
+.nav-btns { display:flex; gap:10px; }
+.btn-nav-outline {
+  padding:9px 22px; border-radius:50px; border:1.5px solid var(--border);
+  background:transparent; color:var(--brown-mid); font-size:13px; font-weight:600;
+  cursor:pointer; font-family:'Outfit',sans-serif; transition:all .2s; text-decoration:none;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.btn-nav-outline:hover { border-color:var(--gold); color:var(--gold); }
+.btn-nav-fill {
+  padding:9px 22px; border-radius:50px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  border:none; color:#fff; font-size:13px; font-weight:700;
+  cursor:pointer; font-family:'Outfit',sans-serif; transition:all .2s; text-decoration:none;
+  display:inline-flex; align-items:center; gap:6px;
+  box-shadow: 0 4px 16px rgba(200,147,10,.3);
+}
+.btn-nav-fill:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(200,147,10,.4); }
+.hamburger { display:none; background:none; border:none; color:var(--brown); font-size:20px; cursor:pointer; }
+
+/* ── HERO ── */
+.hero {
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding: 140px 32px 100px;
+  position:relative; overflow:hidden; text-align:center;
+}
+.hero-orb1 {
+  position:absolute; top:-180px; left:-120px;
+  width:700px; height:700px; border-radius:50%;
+  background: radial-gradient(circle, rgba(200,147,10,.08) 0%, transparent 65%);
+  pointer-events:none;
+}
+.hero-orb2 {
+  position:absolute; bottom:-200px; right:-150px;
+  width:600px; height:600px; border-radius:50%;
+  background: radial-gradient(circle, rgba(212,96,10,.07) 0%, transparent 65%);
+  pointer-events:none;
+}
+/* Decorative rings */
+.hero-ring {
+  position:absolute; border-radius:50%; border:1px solid var(--border2);
+  pointer-events:none; animation:slowSpin 30s linear infinite;
+}
+.ring1 { width:600px; height:600px; top:50%; left:50%; transform:translate(-50%,-50%); }
+.ring2 { width:900px; height:900px; top:50%; left:50%; transform:translate(-50%,-50%); animation-direction:reverse; animation-duration:50s; }
+.ring3 { width:1200px; height:1200px; top:50%; left:50%; transform:translate(-50%,-50%); animation-duration:80s; }
+@keyframes slowSpin { from{transform:translate(-50%,-50%) rotate(0deg)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+.hero-inner { position:relative; z-index:2; max-width:860px; }
+
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(200,147,10,.08); border:1px solid rgba(200,147,10,.2);
+  border-radius:50px; padding:7px 18px;
+  font-size:11px; font-weight:600; color:var(--gold); letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:28px;
+  opacity:0; animation:riseIn .8s .1s ease forwards;
+}
+.hero-eyebrow::before { content:''; width:6px; height:6px; background:var(--gold); border-radius:50%; animation:breathe 2.5s infinite; }
+@keyframes breathe { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(1.6)} }
+
+.hero-name {
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:clamp(72px,12vw,148px);
+  line-height:.9; letter-spacing:8px;
+  color:var(--brown);
+  opacity:0; animation:riseIn .9s .2s ease forwards;
+}
+.hero-name .gold-stroke {
+  -webkit-text-stroke:2px var(--gold);
+  color:transparent;
+}
+
+.hero-tagline {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(18px,2.5vw,28px);
+  font-style:italic; color:var(--brown-dim); letter-spacing:.5px;
+  margin-top:16px;
+  opacity:0; animation:riseIn .9s .35s ease forwards;
+}
+
+.hero-desc {
+  font-size:16px; color:var(--brown-mid); line-height:1.8; max-width:560px;
+  margin:24px auto 0;
+  opacity:0; animation:riseIn .9s .45s ease forwards;
+}
+
+.hero-cta {
+  display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+  margin-top:36px;
+  opacity:0; animation:riseIn .9s .55s ease forwards;
+}
+.btn-gold {
+  display:inline-flex; align-items:center; gap:8px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:#fff; padding:15px 32px; border-radius:50px;
+  font-weight:700; font-size:15px; text-decoration:none;
+  box-shadow:0 8px 32px rgba(200,147,10,.3); transition:all .25s;
+  font-family:'Outfit',sans-serif;
+}
+.btn-gold:hover { transform:translateY(-3px); box-shadow:0 16px 48px rgba(200,147,10,.42); }
+.btn-earthy {
+  display:inline-flex; align-items:center; gap:8px;
+  background:transparent; color:var(--brown-mid); padding:15px 32px; border-radius:50px;
+  border:1.5px solid var(--border); font-weight:500; font-size:15px; text-decoration:none;
+  transition:all .25s; font-family:'Outfit',sans-serif;
+}
+.btn-earthy:hover { border-color:var(--gold); color:var(--gold); background:rgba(200,147,10,.05); }
+
+.hero-scroll {
+  position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color:var(--brown-mute); font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+  animation:float 3s infinite;
+  opacity:0; animation:riseIn .8s 1s ease forwards, float 3s 2s infinite;
+}
+@keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+.scroll-line { width:1px; height:36px; background:linear-gradient(to bottom, var(--gold), transparent); }
+
+@keyframes riseIn { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  background:var(--parchment); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  padding:13px 0; overflow:hidden;
+}
+.mq-track { display:flex; gap:48px; animation:mscroll 28s linear infinite; width:max-content; }
+@keyframes mscroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.mq-item { display:flex; align-items:center; gap:10px; white-space:nowrap; font-size:12.5px; color:var(--brown-mid); font-weight:500; letter-spacing:.5px; }
+.mq-gem { color:var(--gold); font-size:8px; }
+
+/* ── MISSION ── */
+.mission {
+  padding:110px 32px;
+  text-align:center; position:relative; overflow:hidden;
+  background:var(--cream2);
+}
+.mission::before {
+  content:'"'; position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+  font-family:'Cormorant Garamond',serif; font-size:320px; color:rgba(200,147,10,.04);
+  line-height:1; pointer-events:none; font-style:italic;
+}
+.mission-inner { max-width:780px; margin:0 auto; position:relative; z-index:1; }
+.mission-label { font-size:11px; font-weight:600; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:10px; }
+.mission-label::before,.mission-label::after { content:''; width:32px; height:1px; background:var(--gold); }
+.mission-text {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,3.5vw,44px);
+  font-weight:600; line-height:1.35; color:var(--brown); letter-spacing:-.5px;
+}
+.mission-text em { font-style:italic; color:var(--gold); }
+.mission-sub { margin-top:20px; font-size:16px; color:var(--brown-dim); line-height:1.75; }
+
+/* ── PRODUCTS ── */
+.products { padding:110px 32px; background:var(--cream); }
+.products-inner { max-width:1200px; margin:0 auto; }
+.prod-header { text-align:center; margin-bottom:64px; }
+.section-eyebrow { font-size:11px; font-weight:600; color:var(--gold); letter-spacing:2px; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
+.section-eyebrow::before,.section-eyebrow::after { content:''; width:24px; height:1px; background:var(--gold); }
+.prod-header h2 { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(36px,4vw,56px); color:var(--brown); line-height:1.1; letter-spacing:-.5px; }
+.prod-header h2 em { font-style:italic; color:var(--amber); }
+.prod-header p { font-size:16px; color:var(--brown-dim); margin-top:12px; }
+
+/* Split cards */
+.prod-split { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+
+.prod-card {
+  border-radius:28px; padding:48px 40px;
+  position:relative; overflow:hidden;
+  border:1.5px solid var(--border);
+  transition:all .45s cubic-bezier(.25,.1,.25,1);
+  cursor:pointer; text-decoration:none;
+  display:block;
+  background:var(--cream2);
+}
+.prod-card:hover { transform:translateY(-8px); box-shadow:var(--shadow-lg); }
+
+/* Hub card */
+.prod-card.hub { }
+.prod-card.hub::before {
+  content:''; position:absolute; inset:0; border-radius:28px;
+  background:linear-gradient(135deg, rgba(58,99,68,.07) 0%, rgba(90,140,100,.04) 100%);
+  opacity:0; transition:opacity .4s;
+}
+.prod-card.hub:hover::before { opacity:1; }
+.prod-card.hub:hover { border-color:rgba(58,99,68,.35); }
+
+/* Zyra card */
+.prod-card.zyra { }
+.prod-card.zyra::before {
+  content:''; position:absolute; inset:0; border-radius:28px;
+  background:linear-gradient(135deg, rgba(200,147,10,.09) 0%, rgba(212,96,10,.06) 100%);
+  opacity:0; transition:opacity .4s;
+}
+.prod-card.zyra:hover::before { opacity:1; }
+.prod-card.zyra:hover { border-color:rgba(200,147,10,.4); }
+
+/* Card contents */
+.pc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:28px; }
+.pc-icon {
+  width:58px; height:58px; border-radius:16px;
+  display:grid; place-items:center; font-size:24px;
+  flex-shrink:0;
+}
+.hub .pc-icon { background:rgba(58,99,68,.1); color:var(--green); }
+.zyra .pc-icon { background:rgba(200,147,10,.12); color:var(--gold); }
+.pc-badge {
+  font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+  padding:5px 12px; border-radius:50px; border:1px solid;
+}
+.hub .pc-badge { color:var(--green); border-color:rgba(58,99,68,.25); background:rgba(58,99,68,.07); }
+.zyra .pc-badge { color:var(--gold); border-color:rgba(200,147,10,.25); background:rgba(200,147,10,.07); }
+
+.pc-name {
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700; font-size:42px; color:var(--brown);
+  line-height:1; letter-spacing:-.5px; margin-bottom:6px;
+}
+.pc-sub {
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic; font-size:18px; color:var(--brown-dim); margin-bottom:20px;
+}
+.pc-desc { font-size:15px; color:var(--brown-mid); line-height:1.75; margin-bottom:28px; }
+
+.pc-pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
+.pc-pill {
+  padding:6px 14px; border-radius:50px; font-size:12px; font-weight:600;
+  border:1px solid var(--border); color:var(--brown-dim); background:var(--cream);
+  display:flex; align-items:center; gap:5px;
+}
+.pc-pill i { font-size:10px; }
+
+.pc-cta {
+  display:inline-flex; align-items:center; gap:10px;
+  font-weight:700; font-size:15px; text-decoration:none;
+  padding:14px 28px; border-radius:50px; transition:all .25s;
+  font-family:'Outfit',sans-serif;
+}
+.hub .pc-cta {
+  background:var(--green); color:#fff;
+  box-shadow:0 6px 24px rgba(58,99,68,.25);
+}
+.hub .pc-cta:hover { background:var(--green-lt); transform:translateX(4px); box-shadow:0 10px 36px rgba(58,99,68,.35); }
+.zyra .pc-cta {
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:#fff;
+  box-shadow:0 6px 24px rgba(200,147,10,.3);
+}
+.zyra .pc-cta:hover { transform:translateX(4px); box-shadow:0 10px 36px rgba(200,147,10,.45); }
+
+/* Card decoration */
+.pc-deco {
+  position:absolute; bottom:-40px; right:-40px;
+  width:180px; height:180px; border-radius:50%;
+  opacity:.06; transition:opacity .4s, transform .4s;
+}
+.hub .pc-deco { background:var(--green); }
+.zyra .pc-deco { background:var(--gold); }
+.prod-card:hover .pc-deco { opacity:.14; transform:scale(1.2); }
+
+.pc-divider { width:100%; height:1px; background:var(--border); margin:28px 0; }
+
+.pc-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+.pcs { text-align:center; border-right:1px solid var(--border2); }
+.pcs:last-child { border-right:none; }
+.pcs strong { display:block; font-family:'Cormorant Garamond',serif; font-weight:700; font-size:28px; color:var(--brown); }
+.hub .pcs strong { color:var(--green); }
+.zyra .pcs strong { color:var(--gold); }
+.pcs span { font-size:11px; color:var(--brown-mute); letter-spacing:.3px; }
+
+/* ── STATS STRIP ── */
+.stats-strip { background:var(--parchment); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:72px 32px; }
+.stats-inner { max-width:900px; margin:0 auto; }
+.stats-label { text-align:center; font-size:11px; font-weight:600; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:40px; display:flex; align-items:center; justify-content:center; gap:10px; }
+.stats-label::before,.stats-label::after { content:''; flex:1; max-width:80px; height:1px; background:var(--border); }
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+.stat-box { text-align:center; padding:0 24px; border-right:1px solid var(--border); }
+.stat-box:last-child { border-right:none; }
+.stat-n { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:52px; color:var(--gold); line-height:1; letter-spacing:-1px; }
+.stat-l { font-size:13px; color:var(--brown-dim); margin-top:6px; letter-spacing:.3px; }
+
+/* ── ABOUT ── */
+.about { padding:110px 32px; background:var(--cream2); }
+.about-inner { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about-img-wrap { position:relative; }
+.about-img-frame {
+  border-radius:24px; overflow:hidden;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-lg);
+}
+.about-img { width:100%; display:block; filter:saturate(.7) brightness(.9) sepia(.15); }
+.about-stamp {
+  position:absolute; bottom:-20px; right:-20px;
+  width:110px; height:110px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  color:#fff; box-shadow:0 8px 32px rgba(200,147,10,.4);
+  text-align:center;
+}
+.about-stamp strong { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:28px; line-height:1; }
+.about-stamp span { font-size:10px; letter-spacing:.5px; opacity:.85; }
+
+.about-text .section-eyebrow { justify-content:flex-start; }
+.about-text .section-eyebrow::after { display:none; }
+.about-h2 { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(32px,3.5vw,48px); color:var(--brown); line-height:1.1; letter-spacing:-.5px; margin-bottom:16px; }
+.about-h2 em { font-style:italic; color:var(--amber); }
+.about-p { font-size:15.5px; color:var(--brown-mid); line-height:1.8; margin-bottom:16px; }
+
+.about-vals { display:flex; flex-direction:column; gap:14px; margin-top:24px; }
+.aval { display:flex; align-items:center; gap:14px; padding:14px 16px; background:var(--cream); border:1px solid var(--border2); border-radius:12px; transition:all .2s; }
+.aval:hover { border-color:var(--border); background:rgba(200,147,10,.04); }
+.aval-icon { width:36px; height:36px; border-radius:9px; background:rgba(200,147,10,.1); display:grid; place-items:center; color:var(--gold); font-size:14px; flex-shrink:0; }
+.aval-text { font-size:14px; color:var(--brown-mid); font-weight:500; }
+
+/* ── CONTACT / FOOTER CTA ── */
+.footer-cta { padding:100px 32px; background:var(--brown); position:relative; overflow:hidden; text-align:center; }
+.footer-cta::before {
+  content:''; position:absolute; top:-200px; left:50%; transform:translateX(-50%);
+  width:700px; height:500px;
+  background:radial-gradient(ellipse, rgba(200,147,10,.15) 0%, transparent 65%);
+  pointer-events:none;
+}
+.footer-cta-inner { max-width:640px; margin:0 auto; position:relative; z-index:1; }
+.fcta-eyebrow { font-size:11px; font-weight:600; color:var(--gold-lt); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:10px; }
+.fcta-eyebrow::before,.fcta-eyebrow::after { content:''; width:24px; height:1px; background:var(--gold); }
+.fcta-h2 { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(36px,4.5vw,58px); color:var(--cream); line-height:1.1; letter-spacing:-.5px; margin-bottom:16px; }
+.fcta-h2 em { font-style:italic; color:var(--gold-lt); }
+.fcta-sub { font-size:16px; color:rgba(250,247,242,.55); line-height:1.7; margin-bottom:36px; }
+.fcta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.btn-cream { display:inline-flex; align-items:center; gap:8px; background:var(--cream); color:var(--brown); padding:14px 30px; border-radius:50px; font-weight:700; font-size:14.5px; text-decoration:none; transition:all .25s; font-family:'Outfit',sans-serif; }
+.btn-cream:hover { background:#fff; transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,.2); }
+.btn-ghost-cream { display:inline-flex; align-items:center; gap:8px; background:transparent; color:rgba(250,247,242,.7); padding:14px 30px; border-radius:50px; border:1.5px solid rgba(250,247,242,.2); font-weight:500; font-size:14.5px; text-decoration:none; transition:all .25s; font-family:'Outfit',sans-serif; }
+.btn-ghost-cream:hover { border-color:rgba(250,247,242,.5); color:var(--cream); }
+
+/* ── FOOTER ── */
+footer { background:var(--brown); border-top:1px solid rgba(255,255,255,.06); padding:40px 32px 28px; }
+.footer-wrap { max-width:1200px; margin:0 auto; }
+.footer-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; }
+.footer-logo-wrap { display:flex; align-items:center; gap:10px; }
+.footer-logo-mark { width:32px; height:32px; background:linear-gradient(135deg,var(--gold),var(--amber)); border-radius:8px; display:grid; place-items:center; font-family:'Cormorant Garamond',serif; font-weight:700; font-size:16px; color:#fff; }
+.footer-logo-name { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:18px; color:var(--cream); letter-spacing:2px; }
+.footer-links { display:flex; gap:24px; flex-wrap:wrap; }
+.footer-links a { color:rgba(250,247,242,.45); font-size:13px; text-decoration:none; transition:color .2s; }
+.footer-links a:hover { color:var(--gold-lt); }
+.footer-socials { display:flex; gap:10px; }
+.fsoc { width:34px; height:34px; border-radius:8px; border:1px solid rgba(255,255,255,.1); display:grid; place-items:center; color:rgba(250,247,242,.45); font-size:14px; text-decoration:none; transition:all .2s; }
+.fsoc:hover { border-color:var(--gold); color:var(--gold-lt); }
+.footer-bottom { margin-top:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,.06); text-align:center; }
+.footer-bottom p { font-size:12px; color:rgba(250,247,242,.3); letter-spacing:.3px; }
+
+/* ── REVEAL ANIMATION ── */
+.reveal { opacity:0; transform:translateY(28px); transition:all .7s cubic-bezier(.25,.1,.25,1); }
+.reveal.up { opacity:1; transform:translateY(0); }
+
+/* ── MOBILE ── */
+@media(max-width:900px) {
+  .nav-links { display:none; }
+  .hamburger { display:block; }
+  .prod-split { grid-template-columns:1fr; }
+  .about-inner { grid-template-columns:1fr; gap:40px; }
+  .stats-row { grid-template-columns:1fr 1fr; gap:32px; }
+  .stat-box { border-right:none; border-bottom:1px solid var(--border); padding-bottom:24px; }
+  .stat-box:last-child { border-bottom:none; }
+  .hero-name { letter-spacing:3px; }
+  .pc-stats { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:540px) {
+  .hero-cta { flex-direction:column; align-items:center; }
+  .fcta-btns { flex-direction:column; align-items:center; }
+  .footer-row { flex-direction:column; align-items:flex-start; }
+  .pc-name { font-size:36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <div class="nav-wrap">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-mark">Z</div>
+      <span class="nav-logo-text">ZEN<span>VORA</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#products">Products</a>
+      <a href="#mission">Mission</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-btns">
+      <a href="#products" class="btn-nav-outline"><i class="fas fa-th-large"></i> Our Products</a>
+      <a href="#contact" class="btn-nav-fill"><i class="fas fa-paper-plane"></i> Get in Touch</a>
+    </div>
+    <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-ring ring1"></div>
+  <div class="hero-ring ring2"></div>
+  <div class="hero-ring ring3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <i class="fas fa-seedling"></i>
+      AgriTech · Smart Farming · AI Robotics
+    </div>
+    <h1 class="hero-name">ZEN<span class="gold-stroke">VORA</span></h1>
+    <p class="hero-tagline">Where Agriculture Meets Intelligence</p>
+    <p class="hero-desc">
+      We build intelligent agricultural technology that empowers every farmer — from AI-driven learning platforms to autonomous field robotics. Two products, one mission: a smarter harvest.
+    </p>
+    <div class="hero-cta">
+      <a href="#products" class="btn-gold"><i class="fas fa-compass"></i> Explore Products</a>
+      <a href="#mission" class="btn-earthy"><i class="fas fa-leaf"></i> Our Mission</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-wrap">
+  <div class="mq-track">
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Farming Hub</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Zyra Smart Rover</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> AI Disease Detection</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Autonomous Field Monitoring</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Real-time Market Prices</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Smart Irrigation</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Tamil Nadu, India</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> 10,000+ Farmers</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Government Schemes</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Farmer Community</div>
+    <!-- duplicate -->
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Farming Hub</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Zyra Smart Rover</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> AI Disease Detection</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Autonomous Field Monitoring</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Real-time Market Prices</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Smart Irrigation</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Tamil Nadu, India</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> 10,000+ Farmers</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Government Schemes</div>
+    <div class="mq-item"><i class="fas fa-diamond mq-gem"></i> Farmer Community</div>
+  </div>
+</div>
+
+<!-- ── MISSION ── -->
+<section class="mission reveal" id="mission">
+  <div class="mission-inner">
+    <div class="mission-label">Our Mission</div>
+    <p class="mission-text">
+      We believe every farmer deserves <em>intelligence</em> at their fingertips — not just data, but <em>wisdom</em> that grows with the soil.
+    </p>
+    <p class="mission-sub">
+      ZENVORA is an AgriTech startup from Tamil Nadu building the future of Indian agriculture through AI, IoT robotics, and community-driven knowledge. Two distinct products, each solving a real problem, working better together.
+    </p>
+  </div>
+</section>
+
+<!-- ── PRODUCTS ── -->
+<section class="products" id="products">
+  <div class="products-inner">
+    <div class="prod-header reveal">
+      <div class="section-eyebrow">Choose Your Platform</div>
+      <h2>Two products.<br><em>One ecosystem.</em></h2>
+      <p>Select the platform built for your needs — or use both together for the complete ZENVORA experience.</p>
+    </div>
+
+    <div class="prod-split">
+
+      <!-- FARMING HUB -->
+      <a href="index.html" class="prod-card hub reveal"
+         onmouseenter="document.body.classList.add('hover-hub')"
+         onmouseleave="document.body.classList.remove('hover-hub')">
+        <div class="pc-deco"></div>
+        <div class="pc-top">
+          <div class="pc-icon"><i class="fas fa-seedling"></i></div>
+          <div class="pc-badge">Agri Learning Platform</div>
+        </div>
+        <div class="pc-name">Farming Hub</div>
+        <div class="pc-sub">Cultivating Farming's Future</div>
+        <p class="pc-desc">
+          A complete smart agriculture platform for farmers. AI disease detection, real-time weather, live market prices, government schemes, community forum, and expert video learning — all in one app.
+        </p>
+        <div class="pc-pills">
+          <div class="pc-pill"><i class="fas fa-microscope"></i> AI Disease Detection</div>
+          <div class="pc-pill"><i class="fas fa-cloud-sun"></i> Weather</div>
+          <div class="pc-pill"><i class="fas fa-rupee-sign"></i> Market Prices</div>
+          <div class="pc-pill"><i class="fas fa-landmark"></i> Govt Schemes</div>
+          <div class="pc-pill"><i class="fas fa-users"></i> Community</div>
+        </div>
+        <div class="pc-divider"></div>
+        <div class="pc-stats">
+          <div class="pcs"><strong>10K+</strong><span>Farmers</span></div>
+          <div class="pcs"><strong>95%</strong><span>Accuracy</span></div>
+          <div class="pcs"><strong>12</strong><span>Features</span></div>
+        </div>
+        <div class="pc-divider"></div>
+        <div class="pc-cta">Enter Farming Hub <i class="fas fa-arrow-right"></i></div>
+      </a>
+
+      <!-- ZYRA -->
+      <a href="zyra/disease.html" class="prod-card zyra reveal"
+         onmouseenter="document.body.classList.add('hover-zyra')"
+         onmouseleave="document.body.classList.remove('hover-zyra')">
+        <div class="pc-deco"></div>
+        <div class="pc-top">
+          <div class="pc-icon"><i class="fas fa-robot"></i></div>
+          <div class="pc-badge">Smart Rover System</div>
+        </div>
+        <div class="pc-name">Zyra</div>
+        <div class="pc-sub">Your Autonomous Field Intelligence</div>
+        <p class="pc-desc">
+          An intelligent autonomous rover that scans your entire farm, collects real-time soil data, captures crop images, and transmits live field intelligence straight to your phone. Your farm never sleeps.
+        </p>
+        <div class="pc-pills">
+          <div class="pc-pill"><i class="fas fa-tractor"></i> Autonomous Navigation</div>
+          <div class="pc-pill"><i class="fas fa-flask"></i> Soil NPK & pH</div>
+          <div class="pc-pill"><i class="fas fa-camera"></i> Crop Imaging</div>
+          <div class="pc-pill"><i class="fas fa-wifi"></i> Live Streaming</div>
+          <div class="pc-pill"><i class="fas fa-bell"></i> Instant Alerts</div>
+        </div>
+        <div class="pc-divider"></div>
+        <div class="pc-stats">
+          <div class="pcs"><strong>24/7</strong><span>Monitoring</span></div>
+          <div class="pcs"><strong>50K+</strong><span>Acres</span></div>
+          <div class="pcs"><strong>40%</strong><span>Water Saved</span></div>
+        </div>
+        <div class="pc-divider"></div>
+        <div class="pc-cta">Enter Zyra <i class="fas fa-arrow-right"></i></div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stats-label">ZENVORA by the Numbers</div>
+    <div class="stats-row">
+      <div class="stat-box reveal"><div class="stat-n" data-target="10000">0</div><div class="stat-l">Active Farmers</div></div>
+      <div class="stat-box reveal"><div class="stat-n" data-target="50000">0</div><div class="stat-l">Acres Monitored</div></div>
+      <div class="stat-box reveal"><div class="stat-n" data-target="95">0</div><div class="stat-l">% Detection Accuracy</div></div>
+      <div class="stat-box reveal"><div class="stat-n" data-target="2">0</div><div class="stat-l">Products · One Vision</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-img-wrap reveal">
+      <div class="about-img-frame">
+        <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=700&h=560&fit=crop" alt="ZENVORA - Smart Farming" class="about-img">
+      </div>
+      <div class="about-stamp">
+        <strong>2026</strong>
+        <span>Founded</span>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <div class="section-eyebrow">About ZENVORA</div>
+      <h2 class="about-h2">Born from the <em>soil</em> of Tamil Nadu</h2>
+      <p class="about-p">ZENVORA is an AgriTech startup that believes precision agriculture should be accessible to every farmer — not just large corporations. We combine AI, IoT, and autonomous robotics into tools that are simple, affordable, and built for Indian farms.</p>
+      <p class="about-p">Our two platforms — Farming Hub and Zyra — work as a complete ecosystem, bringing digital intelligence from the classroom to the field.</p>
+      <div class="about-vals">
+        <div class="aval">
+          <div class="aval-icon"><i class="fas fa-hand-holding-heart"></i></div>
+          <div class="aval-text">Farmer-first design — built with real feedback from real farmers</div>
+        </div>
+        <div class="aval">
+          <div class="aval-icon"><i class="fas fa-globe-asia"></i></div>
+          <div class="aval-text">Proudly built in Tamil Nadu, serving farmers across India</div>
+        </div>
+        <div class="aval">
+          <div class="aval-icon"><i class="fas fa-language"></i></div>
+          <div class="aval-text">Available in Tamil, Hindi, Telugu, Kannada & English</div>
+        </div>
+        <div class="aval">
+          <div class="aval-icon"><i class="fas fa-leaf"></i></div>
+          <div class="aval-text">Committed to sustainable, resource-efficient farming</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER CTA ── -->
+<section class="footer-cta" id="contact">
+  <div class="footer-cta-inner reveal">
+    <div class="fcta-eyebrow">Get Started Today</div>
+    <h2 class="fcta-h2">Ready to grow <em>smarter</em>?</h2>
+    <p class="fcta-sub">Join thousands of farmers already using ZENVORA's ecosystem. Choose your platform and start your journey today — completely free.</p>
+    <div class="fcta-btns">
+      <a href="index.html" class="btn-cream"><i class="fas fa-seedling"></i> Enter Farming Hub</a>
+      <a href="zyra/disease.html" class="btn-gold" style="border:1.5px solid rgba(255,255,255,.2)"><i class="fas fa-robot"></i> Explore Zyra</a>
+      <a href="mailto:farminghub05@gmail.com" class="btn-ghost-cream"><i class="fas fa-envelope"></i> Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-row">
+      <div class="footer-logo-wrap">
+        <div class="footer-logo-mark">Z</div>
+        <span class="footer-logo-name">ZENVORA</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Farming Hub</a>
+        <a href="zyra/disease.html">Zyra</a>
+        <a href="#mission">Mission</a>
+        <a href="#about">About</a>
+        <a href="mailto:farminghub05@gmail.com">Contact</a>
+        <a href="https://www.instagram.com/farminghub05/" target="_blank">Instagram</a>
+        <a href="https://www.youtube.com/@FarmingHub-05" target="_blank">YouTube</a>
+      </div>
+      <div class="footer-socials">
+        <a href="https://www.youtube.com/@FarmingHub-05" target="_blank" class="fsoc"><i class="fab fa-youtube"></i></a>
+        <a href="https://www.instagram.com/farminghub05/" target="_blank" class="fsoc"><i class="fab fa-instagram"></i></a>
+        <a href="mailto:farminghub05@gmail.com" class="fsoc"><i class="fas fa-envelope"></i></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ZENVORA. All rights reserved. Farming Hub & Zyra are products of ZENVORA · Built with ❤️ in Tamil Nadu, India</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Cursor
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cur.style.transform = `translate(${mx-6}px,${my-6}px)`;
+});
+(function animateRing(){
+  rx += (mx-rx)*0.1; ry += (my-ry)*0.1;
+  curRing.style.transform = `translate(${rx-19}px,${ry-19}px)`;
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.transform+=` scale(2)`; curRing.style.opacity='.8'; });
+  el.addEventListener('mouseleave',()=>{ curRing.style.opacity='.55'; });
+});
+
+// ── Nav scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY>50);
+});
+
+// ── Reveal on scroll
+const revEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('up');
+  });
+},{threshold:0.12});
+revEls.forEach(el=>obs.observe(el));
+
+// ── Staggered prod cards
+document.querySelectorAll('.prod-card').forEach((c,i)=>{
+  c.style.transitionDelay = `${i*120}ms`;
+});
+
+// ── Counter animation
+function countUp(el, target){
+  let count=0, step=target/70;
+  const t = setInterval(()=>{
+    count = Math.min(count+step, target);
+    const val = Math.floor(count);
+    if(target>=1000) el.textContent = (val/1000).toFixed(val>=10000?0:0)+'K+';
+    else if(target===95) el.textContent = val+'%';
+    else el.textContent = val;
+    if(count>=target) clearInterval(t);
+  },20);
+}
+const statObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('[data-target]').forEach(el=>{
+        countUp(el, parseInt(el.dataset.target));
+      });
+      statObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.4});
+document.querySelectorAll('.stats-strip').forEach(s=>statObs.observe(s));
+
+// ── Mobile nav
+document.getElementById('hamburger').addEventListener('click',()=>{
+  const nl = document.querySelector('.nav-links');
+  if(nl.style.display==='flex'){
+    nl.style.display='none';
+  } else {
+    nl.style.cssText='display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:rgba(250,247,242,.98);backdrop-filter:blur(16px);padding:24px 32px;gap:18px;border-bottom:1px solid var(--border);z-index:100';
+  }
+});
+
+// ── Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}
+  });
+});
+
+// ── Parallax rings
+window.addEventListener('scroll',()=>{
+  const y = window.scrollY;
+  document.querySelectorAll('.hero-ring').forEach((r,i)=>{
+    r.style.transform = `translate(-50%,-50%) rotate(${y*0.02*(i+1)}deg)`;
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming Hub – Live Market</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0a1628; --navy-mid:#162035; --slate:#1e293b; --slate-mid:#475569;
+  --slate-light:#94a3b8; --teal:#00b894; --teal-light:#00d4aa;
+  --teal-bg:#f0fdf9; --teal-50:#e6faf5; --teal-100:#ccf5eb;
+  --border:#e2e8f0; --border-teal:rgba(0,184,148,0.2); --white:#ffffff;
+  --amber:#f59e0b; --red:#ef4444; --green-up:#10b981; --red-down:#ef4444;
+  --shadow-sm:0 1px 4px rgba(0,184,148,0.07),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,184,148,0.12),0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 32px rgba(0,184,148,0.15),0 4px 12px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--teal-bg);color:var(--slate);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(0,184,148,0.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
+
+/* NAVBAR */
+.navbar{position:sticky;top:0;z-index:200;background:var(--navy);height:62px;display:flex;align-items:center;padding:0 2rem;box-shadow:0 2px 20px rgba(0,0,0,0.28)}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-icon-wrap{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 10px rgba(0,212,170,0.4)}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:.3px}
+.logo-text span{color:var(--teal-light)}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:.82rem;font-weight:600;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:rgba(255,255,255,0.8);text-decoration:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.nav-btn:hover{background:rgba(255,255,255,0.14);color:#fff}
+.nav-btn.active-lang{background:rgba(0,212,170,0.2);border-color:rgba(0,212,170,0.4);color:var(--teal-light)}
+.badge-live{display:flex;align-items:center;gap:6px;background:rgba(0,184,148,0.15);border:1px solid rgba(0,212,170,0.3);border-radius:20px;padding:5px 12px;color:var(--teal-light);font-size:.78rem;font-weight:700}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal-light);box-shadow:0 0 6px var(--teal-light);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* HERO */
+.hero-strip{position:relative;z-index:1;background:linear-gradient(135deg,var(--navy) 0%,#0f2040 50%,#0d3332 100%);padding:2rem 2rem 1.75rem;overflow:hidden}
+.hero-strip::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,170,0.12) 0%,transparent 70%);pointer-events:none}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative}
+.hero-top-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.25);border-radius:20px;padding:4px 12px;color:var(--teal-light);font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.hero-title{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;margin-bottom:4px}
+.hero-sub{color:rgba(255,255,255,.5);font-size:.82rem}
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-btn{display:flex;align-items:center;gap:7px;border:none;border-radius:10px;padding:10px 18px;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.btn-refresh{background:linear-gradient(135deg,var(--teal),var(--teal-light));box-shadow:0 2px 12px rgba(0,184,148,0.35)}
+.btn-refresh:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,184,148,0.45)}
+.btn-refresh.loading i{animation:spin .8s linear infinite}
+.btn-voice{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)}
+.btn-voice:hover{background:rgba(255,255,255,0.18)}
+.btn-voice.recording{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.4);animation:recPulse 1s infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Hero meta cards */
+.hero-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.h-stat{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px}
+.h-stat-lbl{font-size:.68rem;color:rgba(255,255,255,.4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.h-stat-val{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:#fff}
+.h-stat-sub{font-size:.7rem;color:rgba(255,255,255,.4);margin-top:2px}
+
+/* MSP ALERT BANNER */
+.msp-alert-banner{position:relative;z-index:1;background:rgba(239,68,68,0.12);border-bottom:1px solid rgba(239,68,68,0.25);padding:10px 2rem;display:none;align-items:center;gap:12px}
+.msp-alert-banner.show{display:flex}
+.msp-alert-banner .alert-crops{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.msp-crop-tag{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:20px;padding:3px 10px;font-size:.75rem;color:#ef4444;font-weight:700;cursor:pointer;transition:all .2s}
+.msp-crop-tag:hover{background:rgba(239,68,68,0.25)}
+.msp-banner-title{font-size:.82rem;font-weight:700;color:#ef4444;white-space:nowrap}
+.msp-banner-link{font-size:.75rem;color:var(--teal);font-weight:700;text-decoration:none;white-space:nowrap;margin-left:auto}
+.msp-banner-link:hover{text-decoration:underline}
+
+/* VOICE BAR */
+.voice-bar{display:none;align-items:center;gap:10px;padding:9px 2rem;background:rgba(239,68,68,0.08);border-bottom:1px solid rgba(239,68,68,0.2);font-size:.875rem;color:var(--slate-mid);position:relative;z-index:1}
+.voice-bar.show{display:flex}
+.voice-waves{display:flex;gap:3px;align-items:center;height:16px}
+.wave{width:3px;background:var(--red);border-radius:2px;animation:wv .8s ease infinite}
+.wave:nth-child(1){height:5px;animation-delay:0s}.wave:nth-child(2){height:11px;animation-delay:.12s}.wave:nth-child(3){height:16px;animation-delay:.24s}.wave:nth-child(4){height:10px;animation-delay:.36s}.wave:nth-child(5){height:5px;animation-delay:.48s}
+@keyframes wv{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.stop-voice-btn{background:var(--red);border:none;border-radius:6px;color:#fff;padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+
+/* TICKER */
+.ticker-wrap{background:var(--navy-mid);border-bottom:1px solid rgba(255,255,255,0.07);overflow:hidden;height:38px;display:flex;align-items:center;position:relative;z-index:1}
+.ticker-label{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:0 16px;height:100%;display:flex;align-items:center;flex-shrink:0;white-space:nowrap;z-index:2}
+.ticker-track{display:flex;overflow:hidden;flex:1}
+.ticker-inner{display:flex;animation:ticker 50s linear infinite;white-space:nowrap}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 20px;color:rgba(255,255,255,0.75);font-size:.78rem;border-right:1px solid rgba(255,255,255,0.08)}
+.ticker-item .t-name{color:rgba(255,255,255,0.45);font-size:.68rem}
+.ticker-item .t-price{font-weight:700;color:#fff}
+.ticker-item .t-up{color:var(--green-up)}
+.ticker-item .t-down{color:var(--red-down)}
+.ticker-item .t-flat{color:var(--slate-light)}
+
+/* FILTER TABS */
+.filter-wrap{background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:100;box-shadow:var(--shadow-sm)}
+.filter-inner{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:6px;overflow-x:auto;height:52px}
+.filter-inner::-webkit-scrollbar{display:none}
+.filter-tab{display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--slate-mid);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.filter-tab:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-50)}
+.filter-tab.active{background:linear-gradient(135deg,var(--teal),var(--teal-light));border-color:transparent;color:#fff;box-shadow:0 2px 8px rgba(0,184,148,0.3)}
+
+/* AI SELL PANEL */
+.sell-panel{position:relative;z-index:1;max-width:1200px;margin:1.25rem auto 0;padding:0 2rem}
+.sell-card{background:var(--white);border:1.5px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-md);overflow:hidden;position:relative}
+.sell-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,var(--teal),var(--teal-light))}
+.sell-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.sell-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.sell-crop-select{display:flex;gap:6px;flex-wrap:wrap}
+.crop-pill{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--slate-mid);font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.crop-pill.active{background:var(--teal-50);border-color:var(--teal);color:var(--teal)}
+.crop-pill:hover{border-color:var(--teal);color:var(--teal)}
+.sell-result{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--teal-bg);border:1px solid var(--border-teal);border-radius:12px;padding:16px}
+.sell-verdict{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sell-verdict-icon{font-size:2.2rem}
+.sell-verdict-label{font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.sell-verdict-label.sell{color:var(--green-up)}
+.sell-verdict-label.hold{color:var(--amber)}
+.sell-verdict-label.wait{color:var(--red)}
+.sell-reason{font-size:.84rem;color:var(--slate);line-height:1.6}
+.sell-reason b{color:var(--navy)}
+.sell-profit-box{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-align:center;min-width:120px}
+.sell-profit-lbl{font-size:.68rem;color:var(--slate-light);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.sell-profit-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--teal)}
+
+/* MAIN GRID */
+.main{max-width:1200px;margin:1.25rem auto;padding:0 2rem 3rem;display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;position:relative;z-index:1}
+
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.sec-title{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate-light);white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* PRICE CARDS */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:1.5rem}
+.price-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:18px;transition:all .25s;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;cursor:pointer;animation:cardIn .35s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.price-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.price-card.up::before{background:linear-gradient(90deg,var(--green-up),transparent 70%)}
+.price-card.down::before{background:linear-gradient(90deg,var(--red-down),transparent 70%)}
+.price-card.flat::before{background:linear-gradient(90deg,var(--slate-light),transparent 70%)}
+.price-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--border-teal)}
+.price-card.below-msp{border-color:rgba(239,68,68,0.35);box-shadow:0 2px 12px rgba(239,68,68,0.1)}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pc-emoji{font-size:1.9rem}
+.pc-change{display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:20px}
+.pc-change.up{background:rgba(16,185,129,0.1);color:var(--green-up)}
+.pc-change.down{background:rgba(239,68,68,0.1);color:var(--red-down)}
+.pc-change.flat{background:var(--teal-50);color:var(--slate-mid)}
+.pc-name{font-size:.72rem;color:var(--slate-mid);font-weight:700;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
+.pc-price{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--slate);line-height:1}
+.pc-unit{font-size:.7rem;color:var(--slate-light);margin-left:2px}
+.pc-msp-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pc-msp{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:var(--slate-mid);background:var(--teal-50);border:1px solid var(--border-teal);border-radius:6px;padding:2px 7px}
+.pc-msp b{color:var(--teal)}
+.pc-msp-diff.pos{color:var(--green-up);font-size:.7rem;font-weight:700}
+.pc-msp-diff.neg{color:var(--red-down);font-size:.7rem;font-weight:700;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:4px;padding:1px 5px}
+.pc-state{font-size:.7rem;color:var(--slate-light);margin-top:4px;display:flex;align-items:center;gap:4px}
+.pc-spark{margin-top:10px}
+canvas.sparkline{width:100%;height:34px;display:block}
+
+/* PRICE TABLE */
+.market-table-wrap{background:var(--white);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.table-head{display:grid;grid-template-columns:2fr 1.1fr 1.1fr 1fr .9fr;padding:10px 18px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal-light)}
+.table-row{display:grid;grid-template-columns:2fr 1.1fr 1.1fr 1fr .9fr;padding:12px 18px;border-bottom:1px solid var(--border);font-size:.82rem;align-items:center;transition:.15s;cursor:pointer}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:var(--teal-50)}
+.tr-crop{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--slate)}
+.tr-crop span{font-size:1.15rem}
+.tr-price{font-family:'Syne',sans-serif;font-weight:700;color:var(--slate)}
+.tr-msp{color:var(--teal);font-weight:600}
+.tr-diff{font-weight:700;font-size:.78rem}
+.tr-diff.pos{color:var(--green-up)}
+.tr-diff.neg{color:var(--red-down);background:rgba(239,68,68,0.08);border-radius:4px;padding:1px 6px}
+.tr-diff.zero{color:var(--slate-light)}
+.tr-state{font-size:.73rem;color:var(--slate-mid)}
+
+/* 30-DAY CHART */
+.chart-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.chart-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--navy)}
+.chart-crop-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.chart-tab{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--slate-mid);font-size:.72rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.chart-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+#priceChart{width:100%;height:180px;display:block}
+
+/* NET PROFIT CALCULATOR */
+.calc-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.calc-head{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.calc-field label{font-size:.72rem;font-weight:700;color:var(--slate-light);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+.calc-field input,.calc-field select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;color:var(--slate);background:var(--teal-bg);outline:none;transition:all .2s}
+.calc-field input:focus,.calc-field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,184,148,0.1)}
+.calc-btn{width:100%;padding:11px;background:linear-gradient(135deg,var(--teal),var(--teal-light));border:none;border-radius:10px;color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 2px 10px rgba(0,184,148,0.3);transition:all .2s;margin-bottom:12px}
+.calc-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,184,148,0.4)}
+.calc-result{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calc-res-item{background:var(--teal-bg);border:1px solid var(--border-teal);border-radius:10px;padding:10px;text-align:center}
+.calc-res-lbl{font-size:.65rem;color:var(--slate-light);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.calc-res-val{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:var(--teal)}
+.calc-res-item.profit .calc-res-val{color:var(--green-up)}
+.calc-res-item.loss .calc-res-val{color:var(--red-down)}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.sb-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.sb-head{padding:10px 14px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));display:flex;align-items:center;gap:8px}
+.sb-head-title{font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal-light)}
+.sb-head i{color:var(--teal-light);font-size:.82rem}
+
+/* MSP list */
+.msp-item{padding:9px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:.82rem;transition:.15s;cursor:pointer}
+.msp-item:last-child{border-bottom:none}
+.msp-item:hover{background:var(--teal-50)}
+.msp-crop{display:flex;align-items:center;gap:7px;color:var(--slate-mid);font-weight:500;font-size:.8rem}
+.msp-val{font-family:'Syne',sans-serif;font-weight:700;color:var(--teal);font-size:.88rem}
+.msp-unit{font-size:.65rem;color:var(--slate-light)}
+
+/* Alerts */
+.alert-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:.78rem}
+.alert-item:last-child{border-bottom:none}
+.alert-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.alert-crop{font-weight:600;color:var(--slate);display:flex;align-items:center;gap:5px;font-size:.8rem}
+.alert-tag{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:10px}
+.alert-tag.high{background:rgba(16,185,129,0.1);color:var(--green-up);border:1px solid rgba(16,185,129,0.2)}
+.alert-tag.low{background:rgba(239,68,68,0.1);color:var(--red-down);border:1px solid rgba(239,68,68,0.2)}
+.alert-msg{font-size:.72rem;color:var(--slate-light);line-height:1.4}
+
+/* Forecast */
+.forecast-item{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.15s}
+.forecast-item:last-child{border-bottom:none}
+.forecast-item:hover{background:var(--teal-50)}
+.fc-crop{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--slate);font-weight:600}
+.fc-pred{text-align:right}
+.fc-pred-val{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800}
+.fc-pred-val.up{color:var(--green-up)}
+.fc-pred-val.down{color:var(--red-down)}
+.fc-pred-sub{font-size:.65rem;color:var(--slate-light)}
+
+/* Tips */
+.tip-item{padding:11px 14px;border-bottom:1px solid var(--border);font-size:.78rem;cursor:pointer;transition:.15s}
+.tip-item:last-child{border-bottom:none}
+.tip-item:hover{background:var(--teal-50)}
+.tip-head{font-weight:700;color:var(--slate);margin-bottom:3px;font-size:.8rem}
+.tip-sub{color:var(--slate-light);font-size:.72rem;line-height:1.4}
+
+/* Mandi finder */
+.mandi-form{padding:14px}
+.mandi-input-row{display:flex;gap:8px;margin-bottom:10px}
+.mandi-input{flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;color:var(--slate);background:var(--teal-bg);outline:none;transition:all .2s}
+.mandi-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,184,148,0.1)}
+.mandi-search-btn{padding:8px 14px;background:linear-gradient(135deg,var(--teal),var(--teal-light));border:none;border-radius:8px;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:all .2s}
+.mandi-search-btn:hover{transform:scale(1.03)}
+.mandi-result{background:var(--teal-50);border:1px solid var(--border-teal);border-radius:10px;padding:12px;font-size:.8rem;color:var(--slate);line-height:1.7}
+.mandi-result b{color:var(--navy)}
+.mandi-result.empty{color:var(--slate-light);text-align:center;padding:16px}
+
+/* Skeleton */
+.skeleton{background:linear-gradient(90deg,var(--teal-50) 25%,var(--teal-100) 50%,var(--teal-50) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--slate);color:#fff;padding:.7rem 1.25rem;border-radius:12px;font-size:.82rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:.5rem;border:1px solid rgba(0,212,170,0.2);box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Responsive */
+@media(max-width:1050px){.main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,1fr)}.hero-stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.price-grid{grid-template-columns:repeat(2,1fr)}.table-head,.table-row{grid-template-columns:2fr 1fr 1fr}.table-head>*:nth-child(4),.table-head>*:nth-child(5),.table-row>*:nth-child(4),.table-row>*:nth-child(5){display:none}.main{padding:0 1rem 2rem}.sell-panel{padding:0 1rem}.calc-grid{grid-template-columns:1fr}.hero-stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.price-grid{grid-template-columns:1fr}.hero-stats-row{grid-template-columns:1fr 1fr}.sidebar{grid-template-columns:1fr}.navbar{padding:0 1rem}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="index.html" class="logo">
+      <div class="logo-icon-wrap">🌿</div>
+      <span class="logo-text">Farming<span>Hub</span></span>
+    </a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn active-lang" id="langEnBtn" onclick="setLang('en')">EN</button>
+    <button class="nav-btn" id="langTaBtn" onclick="setLang('ta')">த</button>
+    <button class="nav-btn" id="langHiBtn" onclick="setLang('hi')">हि</button>
+    <div class="badge-live"><div class="live-dot"></div> <span id="liveText">Live Prices</span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <div class="hero-inner">
+    <div class="hero-top-row">
+      <div>
+        <div class="hero-kicker"><i class="fas fa-chart-line"></i> <span id="kickerText">AI-Powered Market Intelligence</span></div>
+        <div class="hero-title" id="heroTitle">📊 Live Agri Market</div>
+        <div class="hero-sub" id="heroSub">Real-time commodity prices, MSP comparison & insights for Indian farmers</div>
+      </div>
+      <div class="hero-actions">
+        <button class="hero-btn btn-voice" id="voiceBtn" onclick="toggleVoice()">
+          <i class="fas fa-microphone" id="voiceIcon"></i> <span id="voiceBtnText">Ask Price</span>
+        </button>
+        <select id="locationSelect" onchange="onLocationChange()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:10px 14px;color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;outline:none">
+          <option value="">📍 All India (Avg)</option>
+          <option value="Punjab">📍 Punjab</option>
+          <option value="Maharashtra">📍 Maharashtra</option>
+          <option value="Tamil Nadu">📍 Tamil Nadu</option>
+          <option value="Gujarat">📍 Gujarat</option>
+          <option value="Uttar Pradesh">📍 Uttar Pradesh</option>
+          <option value="Karnataka">📍 Karnataka</option>
+          <option value="Rajasthan">📍 Rajasthan</option>
+          <option value="Madhya Pradesh">📍 Madhya Pradesh</option>
+          <option value="Haryana">📍 Haryana</option>
+          <option value="Andhra Pradesh">📍 Andhra Pradesh</option>
+        </select>
+        <button class="hero-btn btn-refresh" id="refreshBtn" onclick="loadMarket(true)">
+          <i class="fas fa-rotate-right"></i> <span id="refreshText">Refresh</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero-stats-row">
+      <div class="h-stat"><div class="h-stat-lbl" id="lbl-commodities">Commodities</div><div class="h-stat-val" id="metaCommodities">—</div><div class="h-stat-sub" id="sub-tracked">being tracked</div></div>
+      <div class="h-stat"><div class="h-stat-lbl" id="lbl-above-msp">Above MSP</div><div class="h-stat-val" id="metaAboveMsp">—</div><div class="h-stat-sub" id="sub-crops">crops</div></div>
+      <div class="h-stat"><div class="h-stat-lbl" id="lbl-avg-msp">Avg vs MSP</div><div class="h-stat-val" id="metaAvgMsp">—</div><div class="h-stat-sub" id="sub-avg">vs government rate</div></div>
+      <div class="h-stat"><div class="h-stat-lbl" id="lbl-updated">Last Updated</div><div class="h-stat-val" id="metaUpdated">—</div><div class="h-stat-sub" id="sub-auto">auto-refreshes every 5 min</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MSP ALERT BANNER -->
+<div class="msp-alert-banner" id="mspBanner">
+  <i class="fas fa-triangle-exclamation" style="color:#ef4444;font-size:1rem;flex-shrink:0"></i>
+  <span class="msp-banner-title" id="bannerTitle">⚠️ Below MSP Alert:</span>
+  <div class="alert-crops" id="bannerCrops"></div>
+  <a href="https://pmkisan.gov.in" target="_blank" class="msp-banner-link">→ Sell via Govt Procurement</a>
+</div>
+
+<!-- VOICE BAR -->
+<div class="voice-bar" id="voiceBar">
+  <div class="voice-waves"><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div></div>
+  <span id="voiceStatus">Listening...</span>
+  <button class="stop-voice-btn" onclick="stopVoice()">Stop</button>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">📈 LIVE</div>
+  <div class="ticker-track"><div class="ticker-inner" id="tickerInner"><div class="ticker-item"><span style="color:rgba(255,255,255,0.4)">Loading market data...</span></div></div></div>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-wrap">
+  <div class="filter-inner">
+    <button class="filter-tab active" onclick="setFilter('all',this)" id="ftab-all">🌐 All</button>
+    <button class="filter-tab" onclick="setFilter('kharif',this)" id="ftab-kharif">☀️ Kharif</button>
+    <button class="filter-tab" onclick="setFilter('rabi',this)" id="ftab-rabi">❄️ Rabi</button>
+    <button class="filter-tab" onclick="setFilter('vegetable',this)" id="ftab-vegetable">🥬 Vegetables</button>
+    <button class="filter-tab" onclick="setFilter('pulse',this)" id="ftab-pulse">🫘 Pulses</button>
+    <button class="filter-tab" onclick="setFilter('oilseed',this)" id="ftab-oilseed">🌻 Oilseeds</button>
+    <button class="filter-tab" onclick="setFilter('spice',this)" id="ftab-spice">🌶 Spices</button>
+  </div>
+</div>
+
+<!-- AI SELL DECISION PANEL -->
+<div class="sell-panel">
+  <div class="sell-card">
+    <div class="sell-top">
+      <div class="sell-title"><i class="fas fa-robot" style="color:var(--teal)"></i> <span id="sellTitle">Should I sell today?</span></div>
+      <div class="sell-crop-select" id="sellCropBtns"></div>
+    </div>
+    <div class="sell-result" id="sellResult">
+      <div class="sell-verdict">
+        <div class="sell-verdict-icon" id="sellIcon">🤔</div>
+        <div class="sell-verdict-label" id="sellLabel">Loading</div>
+      </div>
+      <div class="sell-reason" id="sellReason">Analyzing market conditions...</div>
+      <div class="sell-profit-box">
+        <div class="sell-profit-lbl" id="netProfitLbl">Net/Qtl</div>
+        <div class="sell-profit-val" id="sellNetProfit">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div id="mainLeft">
+    <!-- PRICE CARDS -->
+    <div class="sec-head"><div class="sec-title" id="sec-commodities">📦 Commodity Prices</div><div class="sec-line"></div></div>
+    <div class="price-grid" id="priceGrid">
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+      <div class="price-card"><div class="skeleton" style="height:145px"></div></div>
+    </div>
+
+    <!-- 30-DAY PRICE CHART -->
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title" id="chartTitle">📈 30-Day Price Trend</div>
+        <div class="chart-crop-tabs" id="chartCropTabs"></div>
+      </div>
+      <canvas id="priceChart"></canvas>
+    </div>
+
+    <!-- NET PROFIT CALCULATOR -->
+    <div class="calc-card">
+      <div class="calc-head"><i class="fas fa-calculator" style="color:var(--teal)"></i> <span id="calcTitle">Net Profit Calculator</span></div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label id="calc-crop-lbl">Select Crop</label>
+          <select id="calcCrop"></select>
+        </div>
+        <div class="calc-field">
+          <label id="calc-qty-lbl">Quantity (quintals)</label>
+          <input type="number" id="calcQty" value="10" min="1" placeholder="10">
+        </div>
+        <div class="calc-field">
+          <label id="calc-dist-lbl">Distance to mandi (km)</label>
+          <input type="number" id="calcDist" value="25" min="1" placeholder="25">
+        </div>
+        <div class="calc-field">
+          <label id="calc-transport-lbl">Transport cost/trip (₹)</label>
+          <input type="number" id="calcTransport" value="800" min="0" placeholder="800">
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcProfit()" id="calcBtnEl"><i class="fas fa-rupee-sign"></i> <span id="calcBtnText">Calculate Net Profit</span></button>
+      <div class="calc-result" id="calcResult">
+        <div class="calc-res-item"><div class="calc-res-lbl" id="cr-gross">Gross Revenue</div><div class="calc-res-val" id="crGross">₹—</div></div>
+        <div class="calc-res-item"><div class="calc-res-lbl" id="cr-cost">Total Cost</div><div class="calc-res-val" id="crCost">₹—</div></div>
+        <div class="calc-res-item profit" id="crProfitBox"><div class="calc-res-lbl" id="cr-profit">Net Profit</div><div class="calc-res-val" id="crProfit">₹—</div></div>
+      </div>
+    </div>
+
+    <!-- DETAIL TABLE -->
+    <div class="sec-head"><div class="sec-title" id="sec-table">📋 Detailed Price Table</div><div class="sec-line"></div></div>
+    <div class="market-table-wrap">
+      <div class="table-head">
+        <div id="th-commodity">Commodity</div>
+        <div id="th-market">Market Price</div>
+        <div id="th-msp">MSP 2024-25</div>
+        <div id="th-diff">vs MSP</div>
+        <div id="th-state">State</div>
+      </div>
+      <div id="priceTable">
+        <div class="table-row"><div class="skeleton" style="height:18px;grid-column:1/-1"></div></div>
+        <div class="table-row"><div class="skeleton" style="height:18px;grid-column:1/-1"></div></div>
+        <div class="table-row"><div class="skeleton" style="height:18px;grid-column:1/-1"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- MANDI FINDER -->
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-location-dot"></i><span class="sb-head-title" id="sb-mandi">Nearest Mandi Finder</span></div>
+      <div class="mandi-form">
+        <div class="mandi-input-row">
+          <input type="text" class="mandi-input" id="mandiInput" placeholder="Enter your district..." onkeydown="if(event.key==='Enter')findMandi()">
+          <button class="mandi-search-btn" onclick="findMandi()"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="mandi-result empty" id="mandiResult">Enter your district to find nearest APMCs with today's prices</div>
+      </div>
+    </div>
+
+    <!-- MSP REFERENCE -->
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-landmark"></i><span class="sb-head-title" id="sb-msp">MSP 2024-25</span></div>
+      <div id="mspList"><div class="msp-item"><div class="skeleton" style="height:14px;width:100%"></div></div></div>
+    </div>
+
+    <!-- SEASONAL FORECAST -->
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-chart-line"></i><span class="sb-head-title" id="sb-forecast">30-Day Forecast</span></div>
+      <div id="forecastList"><div class="forecast-item"><div class="skeleton" style="height:30px;width:100%"></div></div></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-bell"></i><span class="sb-head-title" id="sb-alerts">Price Alerts</span></div>
+      <div id="alertList"><div class="alert-item"><div class="skeleton" style="height:40px"></div></div></div>
+    </div>
+
+    <!-- MARKET TIPS -->
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-lightbulb"></i><span class="sb-head-title" id="sb-tips">Market Tips</span></div>
+      <div id="tipsList"><div class="tip-item"><div class="skeleton" style="height:40px"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ═══════════════════════════════════════
+   CONFIG & CONSTANTS
+═══════════════════════════════════════ */
+/* ── API KEYS ── */
+const GROQ_KEY   = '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';
+const GROQ_URL   = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+/* ── DATA.GOV.IN AGMARKNET API KEYS (use key1, fallback key2) ── */
+const AGMARK_KEY1 = '579b464db66ec23bdd000001b0e8dff2ca51449f4e005e73066946d3';
+const AGMARK_KEY2 = '579b464db66ec23bdd000001b0e8dff2ca51449f4e005e73066946d3';
+const AGMARK_BASE = 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070';
+
+/* ── AGMARKNET CROP NAME MAP (our names → API names) ── */
+const AGMARK_NAMES = {
+  'Paddy/Rice':'Rice','Wheat':'Wheat','Cotton':'Cotton(Lint)',
+  'Maize':'Maize','Sugarcane':'Sugarcane','Onion':'Onion',
+  'Tomato':'Tomato','Potato':'Potato','Brinjal':'Brinjal',
+  'Cabbage':'Cabbage','Cauliflower':'Cauliflower','Carrot':'Carrot',
+  'Green Chilli':'Green Chilli','Bitter Gourd':'Bitter Gourd',
+  'Cucumber':'Cucumber','Pumpkin':'Pumpkin','Drumstick':'Drum Stick',
+  'Banana':'Banana','Mango':'Mango','Coconut':'Coconut',
+  'Beetroot':'Beetroot','Tur Dal (Arhar)':'Arhar (Tur/Red Gram)(Whole)',
+  'Moong Dal':'Moong (Whole)','Urad Dal':'Black Gram (Urd Beans)(Whole)',
+  'Chana Dal':'Bengal Gram(Whole)','Masoor Dal':'Lentil',
+  'Groundnut':'Groundnut','Soybean':'Soyabean','Sunflower':'Sunflower Seed',
+  'Sesame':'Sesamum(Sesame/ Til)','Mustard':'Mustard',
+  'Turmeric':'Turmeric','Ginger':'Ginger(Dry)',
+  'Garlic':'Garlic','Coriander':'Coriander(Leaves)',
+  'Jowar':'Jowar(Sorghum)','Bajra':'Bajra(Pearl Millet/Cumbu)',
+  'Ragi':'Ragi (Finger Millet/Mandal)','Barley':'Barley (Jau)',
+  'Castor':'Castor Seed'
+};
+
+const MSP_DATA = {
+  'Paddy':2183,'Wheat':2275,'Maize':2225,'Cotton':7121,'Groundnut':6783,
+  'Sunflower':7280,'Soybean':4892,'Tur Dal':7550,'Moong Dal':8682,
+  'Urad Dal':7400,'Jowar':3371,'Bajra':2625,'Ragi':4290,'Sugarcane':340
+};
+
+const LANGUAGES = {
+  en:{
+    liveText:'Live Prices', kickerText:'AI-Powered Market Intelligence',
+    heroTitle:'📊 Live Agri Market', heroSub:'Real-time commodity prices, MSP comparison & insights for Indian farmers',
+    voiceBtnText:'Ask Price', refreshText:'Refresh', refreshingText:'Updating...',
+    sellTitle:'Should I sell today?', chartTitle:'📈 30-Day Price Trend',
+    calcTitle:'Net Profit Calculator', calcBtnText:'Calculate Net Profit',
+    netProfitLbl:'Net/Qtl', secCommodities:'📦 Commodity Prices', secTable:'📋 Detailed Price Table',
+    sbMandi:'Nearest Mandi Finder', sbMsp:'MSP 2024-25', sbForecast:'30-Day Forecast',
+    sbAlerts:'Price Alerts', sbTips:'Market Tips',
+    lblCommodities:'Commodities', lblAboveMsp:'Above MSP', lblAvgMsp:'Avg vs MSP', lblUpdated:'Last Updated',
+    subTracked:'being tracked', subCrops:'crops', subAvg:'vs government rate', subAuto:'auto-refreshes every 5 min',
+    thCommodity:'Commodity', thMarket:'Market Price', thMsp:'MSP 2024-25', thDiff:'vs MSP', thState:'State',
+    calcCropLbl:'Select Crop', calcQtyLbl:'Quantity (quintals)', calcDistLbl:'Distance to mandi (km)', calcTransportLbl:'Transport cost/trip (₹)',
+    crGross:'Gross Revenue', crCost:'Total Cost', crProfit:'Net Profit',
+    voiceListening:'🎤 Listening... ask about any crop price',
+    mandiPlaceholder:'Enter your district...',
+    mandiEmpty:'Enter your district to find nearest APMCs with today\'s prices',
+    sellSell:'SELL NOW', sellHold:'HOLD', sellWait:'WAIT',
+    ftabAll:'🌐 All', ftabKharif:'☀️ Kharif', ftabRabi:'❄️ Rabi',
+    ftabVeg:'🥬 Vegetables', ftabPulse:'🫘 Pulses', ftabOil:'🌻 Oilseeds',
+    bannerTitle:'⚠️ Below MSP Alert:'
+  },
+  ta:{
+    liveText:'நேரடி விலைகள்', kickerText:'AI சந்தை அறிவுத்திறன்',
+    heroTitle:'📊 நேரடி விவசாய சந்தை', heroSub:'இந்திய விவசாயிகளுக்கான நேரடி சரக்கு விலைகள், MSP ஒப்பீடு',
+    voiceBtnText:'விலை கேளுங்கள்', refreshText:'புதுப்பி', refreshingText:'புதுப்பிக்கிறது...',
+    sellTitle:'இன்று விற்கலாமா?', chartTitle:'📈 30 நாள் விலை போக்கு',
+    calcTitle:'நிகர லாப கணிப்பு', calcBtnText:'நிகர லாபம் கணி',
+    netProfitLbl:'நிகர/குவிண்டால்', secCommodities:'📦 சரக்கு விலைகள்', secTable:'📋 விரிவான விலை அட்டவணை',
+    sbMandi:'அருகிலுள்ள மண்டி', sbMsp:'MSP 2024-25', sbForecast:'30 நாள் முன்னறிவிப்பு',
+    sbAlerts:'விலை எச்சரிக்கைகள்', sbTips:'சந்தை குறிப்புகள்',
+    lblCommodities:'சரக்குகள்', lblAboveMsp:'MSP மேல்', lblAvgMsp:'சராசரி vs MSP', lblUpdated:'கடைசி புதுப்பிப்பு',
+    subTracked:'கண்காணிக்கப்படுகின்றன', subCrops:'பயிர்கள்', subAvg:'அரசு விலைக்கு எதிராக', subAuto:'5 நிமிடத்திற்கு ஒருமுறை புதுப்பிக்கப்படும்',
+    thCommodity:'சரக்கு', thMarket:'சந்தை விலை', thMsp:'MSP 2024-25', thDiff:'MSP vs', thState:'மாநிலம்',
+    calcCropLbl:'பயிர் தேர்ந்தெடு', calcQtyLbl:'அளவு (குவிண்டால்)', calcDistLbl:'மண்டி தூரம் (கி.மீ)', calcTransportLbl:'போக்குவரத்து செலவு (₹)',
+    crGross:'மொத்த வருமானம்', crCost:'மொத்த செலவு', crProfit:'நிகர லாபம்',
+    voiceListening:'🎤 கேட்கிறேன்... எந்த பயிரின் விலை வேண்டும்?',
+    mandiPlaceholder:'உங்கள் மாவட்டம் உள்ளிடுங்கள்...',
+    mandiEmpty:'அருகிலுள்ள APMC மண்டிகளின் இன்றைய விலைகளை அறிய மாவட்டம் உள்ளிடுங்கள்',
+    sellSell:'இப்போது விற்கவும்', sellHold:'காத்திருங்கள்', sellWait:'தாமதிக்கவும்',
+    ftabAll:'🌐 அனைத்தும்', ftabKharif:'☀️ கரீஃப்', ftabRabi:'❄️ ரபி',
+    ftabVeg:'🥬 காய்கறிகள்', ftabPulse:'🫘 பருப்பு', ftabOil:'🌻 எண்ணெய் வித்துகள்',
+    bannerTitle:'⚠️ MSP கீழ் எச்சரிக்கை:'
+  },
+  hi:{
+    liveText:'लाइव कीमतें', kickerText:'AI बाजार विश्लेषण',
+    heroTitle:'📊 लाइव कृषि बाजार', heroSub:'भारतीय किसानों के लिए रियल-टाइम कमोडिटी कीमतें और MSP तुलना',
+    voiceBtnText:'कीमत पूछें', refreshText:'ताज़ा करें', refreshingText:'अपडेट हो रहा है...',
+    sellTitle:'क्या आज बेचना चाहिए?', chartTitle:'📈 30 दिन का मूल्य रुझान',
+    calcTitle:'शुद्ध लाभ कैलकुलेटर', calcBtnText:'शुद्ध लाभ निकालें',
+    netProfitLbl:'शुद्ध/क्विंटल', secCommodities:'📦 कमोडिटी कीमतें', secTable:'📋 विस्तृत मूल्य तालिका',
+    sbMandi:'नजदीकी मंडी खोजें', sbMsp:'MSP 2024-25', sbForecast:'30 दिन का पूर्वानुमान',
+    sbAlerts:'मूल्य अलर्ट', sbTips:'बाजार टिप्स',
+    lblCommodities:'कमोडिटीज', lblAboveMsp:'MSP से ऊपर', lblAvgMsp:'औसत vs MSP', lblUpdated:'अंतिम अपडेट',
+    subTracked:'ट्रैक हो रहे हैं', subCrops:'फसलें', subAvg:'सरकारी दर से', subAuto:'हर 5 मिनट में अपडेट',
+    thCommodity:'कमोडिटी', thMarket:'बाजार भाव', thMsp:'MSP 2024-25', thDiff:'MSP से', thState:'राज्य',
+    calcCropLbl:'फसल चुनें', calcQtyLbl:'मात्रा (क्विंटल)', calcDistLbl:'मंडी दूरी (किमी)', calcTransportLbl:'ट्रांसपोर्ट खर्च (₹)',
+    crGross:'सकल आय', crCost:'कुल लागत', crProfit:'शुद्ध लाभ',
+    voiceListening:'🎤 सुन रहा हूं... कोई भी फसल की कीमत पूछें',
+    mandiPlaceholder:'अपना जिला दर्ज करें...',
+    mandiEmpty:'नजदीकी APMC मंडियों की आज की कीमत जानने के लिए जिला दर्ज करें',
+    sellSell:'अभी बेचें', sellHold:'रुकें', sellWait:'प्रतीक्षा करें',
+    ftabAll:'🌐 सभी', ftabKharif:'☀️ खरीफ', ftabRabi:'❄️ रबी',
+    ftabVeg:'🥬 सब्जियां', ftabPulse:'🫘 दालें', ftabOil:'🌻 तिलहन',
+    bannerTitle:'⚠️ MSP से नीचे अलर्ट:'
+  }
+};
+
+let currentLang = 'en';
+let allData     = [];
+let activeFilter= 'all';
+let activeSellCrop = 0;
+let activeChartCrop= 0;
+let recognition = null;
+let chartCtx    = null;
+let selectedLocation = ''; // '' = national average
+
+function onLocationChange(){
+  selectedLocation = document.getElementById('locationSelect').value;
+  if(allData.length) renderAll();
+  showToast(`📍 Prices for: ${selectedLocation || 'All India (Average)'}`);
+}
+
+// Returns location-adjusted price for a commodity
+function getPrice(d){
+  if(selectedLocation && d.locations && d.locations[selectedLocation]){
+    return parseInt(d.locations[selectedLocation]) || d.price;
+  }
+  return d.price;
+}
+
+/* ═══════════════════════════════════════
+   LANGUAGE
+═══════════════════════════════════════ */
+function L(){ return LANGUAGES[currentLang]; }
+
+function setLang(lang){
+  currentLang = lang;
+  ['En','Ta','Hi'].forEach(l=>{
+    const btn = document.getElementById('lang'+l+'Btn');
+    if(btn) btn.classList.toggle('active-lang', l.toLowerCase()===lang);
+  });
+  applyLangUI();
+  if(allData.length) renderAll();
+}
+
+function applyLangUI(){
+  const l = L();
+  const ids = {
+    liveText:'liveText', kickerText:'kickerText', heroTitle:'heroTitle', heroSub:'heroSub',
+    voiceBtnText:'voiceBtnText', refreshText:'refreshText', sellTitle:'sellTitle',
+    chartTitle:'chartTitle', calcTitle:'calcTitle', calcBtnText:'calcBtnText',
+    netProfitLbl:'netProfitLbl', secCommodities:'sec-commodities', secTable:'sec-table',
+    sbMandi:'sb-mandi', sbMsp:'sb-msp', sbForecast:'sb-forecast', sbAlerts:'sb-alerts', sbTips:'sb-tips',
+    lblCommodities:'lbl-commodities', lblAboveMsp:'lbl-above-msp', lblAvgMsp:'lbl-avg-msp', lblUpdated:'lbl-updated',
+    subTracked:'sub-tracked', subCrops:'sub-crops', subAvg:'sub-avg', subAuto:'sub-auto',
+    thCommodity:'th-commodity', thMarket:'th-market', thMsp:'th-msp', thDiff:'th-diff', thState:'th-state',
+    calcCropLbl:'calc-crop-lbl', calcQtyLbl:'calc-qty-lbl', calcDistLbl:'calc-dist-lbl', calcTransportLbl:'calc-transport-lbl',
+    crGross:'cr-gross', crCost:'cr-cost', crProfit:'cr-profit', bannerTitle:'bannerTitle'
+  };
+  for(const[key,id] of Object.entries(ids)){
+    const el = document.getElementById(id);
+    if(el && l[key]) el.textContent = l[key];
+  }
+  const mi = document.getElementById('mandiInput');
+  if(mi) mi.placeholder = l.mandiPlaceholder;
+  const mr = document.getElementById('mandiResult');
+  if(mr && mr.classList.contains('empty')) mr.textContent = l.mandiEmpty;
+  // filter tabs
+  const tabs = {ftabAll:'ftab-all',ftabKharif:'ftab-kharif',ftabRabi:'ftab-rabi',ftabVeg:'ftab-vegetable',ftabPulse:'ftab-pulse',ftabOil:'ftab-oilseed'};
+  for(const[key,id] of Object.entries(tabs)){
+    const el=document.getElementById(id); if(el&&l[key]) el.textContent=l[key];
+  }
+}
+
+/* ═══════════════════════════════════════
+   CROP CONSTANTS
+═══════════════════════════════════════ */
+const BATCH1 = ['Paddy/Rice','Wheat','Cotton','Maize','Sugarcane','Onion','Tomato','Potato','Brinjal','Cabbage','Cauliflower','Carrot','Green Chilli','Bitter Gourd','Cucumber','Drumstick','Banana','Mango','Coconut','Pumpkin'];
+const BATCH2 = ['Tur Dal (Arhar)','Moong Dal','Urad Dal','Chana Dal','Masoor Dal','Groundnut','Soybean','Sunflower','Sesame','Mustard','Turmeric','Ginger','Garlic','Coriander','Jowar','Bajra','Ragi','Barley','Castor','Beetroot'];
+
+const EMOJI_MAP = {
+  'Paddy/Rice':'🌾','Wheat':'🌾','Cotton':'🏵','Maize':'🌽','Sugarcane':'🎋',
+  'Onion':'🧅','Tomato':'🍅','Potato':'🥔','Brinjal':'🍆','Cabbage':'🥬',
+  'Cauliflower':'🥦','Carrot':'🥕','Beetroot':'🔴','Green Chilli':'🌶','Bitter Gourd':'🥒',
+  'Cucumber':'🥒','Pumpkin':'🎃','Drumstick':'🌿','Banana':'🍌','Mango':'🥭',
+  'Tur Dal (Arhar)':'🫘','Moong Dal':'🫘','Urad Dal':'🫘','Chana Dal':'🫘','Masoor Dal':'🫘',
+  'Groundnut':'🥜','Soybean':'🫘','Sunflower':'🌻','Sesame':'🌰','Mustard':'🌼',
+  'Coconut':'🥥','Turmeric':'🟡','Ginger':'🟤','Garlic':'🧄','Coriander':'🌿',
+  'Jowar':'🌾','Bajra':'🌾','Ragi':'🌾','Barley':'🌾','Castor':'🌰'
+};
+
+const CATEGORY_MAP = {
+  'Paddy/Rice':'kharif','Wheat':'rabi','Cotton':'kharif','Maize':'kharif','Sugarcane':'kharif',
+  'Onion':'vegetable','Tomato':'vegetable','Potato':'vegetable','Brinjal':'vegetable','Cabbage':'vegetable',
+  'Cauliflower':'vegetable','Carrot':'vegetable','Beetroot':'vegetable','Green Chilli':'vegetable','Bitter Gourd':'vegetable',
+  'Cucumber':'vegetable','Pumpkin':'vegetable','Drumstick':'vegetable','Banana':'vegetable','Mango':'vegetable',
+  'Tur Dal (Arhar)':'pulse','Moong Dal':'pulse','Urad Dal':'pulse','Chana Dal':'pulse','Masoor Dal':'pulse',
+  'Groundnut':'oilseed','Soybean':'oilseed','Sunflower':'oilseed','Sesame':'oilseed','Mustard':'rabi',
+  'Coconut':'vegetable','Turmeric':'spice','Ginger':'spice','Garlic':'spice','Coriander':'spice',
+  'Jowar':'kharif','Bajra':'kharif','Ragi':'kharif','Barley':'rabi','Castor':'oilseed'
+};
+
+/* ═══════════════════════════════════════
+   SMART LOAD — instant data, silent refresh
+   Strategy:
+   1. Show fallback data INSTANTLY (0ms)
+   2. Check localStorage cache (< 30 min old)
+      → if fresh: use cache, skip API
+   3. If stale/empty: fetch API in background
+      → update silently when done
+═══════════════════════════════════════ */
+const CACHE_KEY = 'fh_market_cache';
+const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+
+function loadMarket(forceRefresh = false){
+  const btn = document.getElementById('refreshBtn');
+
+  // ── STEP 1: Show fallback instantly so page feels fast ──
+  if(!allData.length){
+    allData = getFallbackData();
+    renderAll();
+  }
+
+  // ── STEP 2: Check cache ──
+  if(!forceRefresh){
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if(cached && cached.ts && (Date.now() - cached.ts) < CACHE_TTL && cached.data?.length >= 30){
+        allData = cached.data;
+        renderAll();
+        const mins = Math.round((Date.now()-cached.ts)/60000);
+        showToast(`📦 ${allData.length} crops loaded (cached ${mins}m ago)`);
+        document.getElementById('metaUpdated').textContent =
+          new Date(cached.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+        return; // cache is fresh — no API call needed
+      }
+    } catch(e){ /* bad cache, ignore */ }
+  }
+
+  // ── STEP 3: Fetch API in background ──
+  btn.classList.add('loading');
+  document.getElementById('refreshText').textContent = L().refreshingText;
+  showToast('🔄 Updating prices...', 8000);
+
+  fetchAllInBackground().then(fresh => {
+    if(fresh && fresh.length >= 20){
+      allData = fresh;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: fresh}));
+      } catch(e){}
+      renderAll();
+      showToast(`✅ ${fresh.length} live prices updated!`);
+    }
+  }).catch(()=>{
+    showToast('📦 Showing offline data — check connection');
+  }).finally(()=>{
+    btn.classList.remove('loading');
+    document.getElementById('refreshText').textContent = L().refreshText;
+  });
+}
+
+/* ═══════════════════════════════════════
+   AGMARKNET REAL PRICE FETCHER
+   Fetches actual APMC prices from data.gov.in
+   Falls back to Groq AI if API unavailable
+═══════════════════════════════════════ */
+
+// Fetch real prices for one crop from Agmarknet API
+async function fetchAgmarkCrop(cropName, apiKey){
+  const apiName = AGMARK_NAMES[cropName] || cropName;
+  const url = `${AGMARK_BASE}?api-key=${apiKey}&format=json&limit=50` +
+    `&filters[commodity]=${encodeURIComponent(apiName)}`;
+  const resp = await fetch(url);
+  if(!resp.ok) throw new Error(`Agmarknet ${resp.status}`);
+  const json = await resp.json();
+  return json.records || [];
+}
+
+// Parse Agmarknet records into our price format
+function parseAgmarkRecords(records, cropName){
+  if(!records.length) return null;
+
+  // Group by state
+  const byState = {};
+  records.forEach(r => {
+    const state = r.state || r.State || '';
+    const modal = parseInt(r.modal_price || r['Modal Price'] || r.modal || 0);
+    const min   = parseInt(r.min_price  || r['Min Price']   || r.min   || 0);
+    const max   = parseInt(r.max_price  || r['Max Price']   || r.max   || 0);
+    if(!modal) return;
+    if(!byState[state]) byState[state] = [];
+    byState[state].push({ modal, min, max,
+      market: r.market || r.Market || '',
+      district: r.district || r.District || '' });
+  });
+
+  const states = Object.keys(byState);
+  if(!states.length) return null;
+
+  // National average from all records
+  const allModals = records
+    .map(r => parseInt(r.modal_price || r['Modal Price'] || 0))
+    .filter(v => v > 0);
+  const avgPrice = Math.round(allModals.reduce((s,v)=>s+v,0) / allModals.length);
+
+  // Build locations object — one price per state (median modal)
+  const locations = {};
+  states.forEach(state => {
+    const modals = byState[state].map(r=>r.modal).sort((a,b)=>a-b);
+    locations[state] = modals[Math.floor(modals.length/2)]; // median
+  });
+
+  // Top state = one with most records
+  const topState = states.sort((a,b)=>byState[b].length - byState[a].length)[0];
+
+  // Build 7-day history from what we have (pad with fallback trend)
+  const fallback = getFallbackForCrop(cropName);
+  const history  = fallback?.history || Array.from({length:30},(_,i)=>Math.round(avgPrice*(0.97+i*0.001)));
+
+  return {
+    name:      cropName,
+    emoji:     EMOJI_MAP[cropName]    || '🌱',
+    category:  CATEGORY_MAP[cropName] || 'kharif',
+    price:     avgPrice,
+    msp:       MSP_DATA[cropName.split('(')[0].trim()] || MSP_DATA[cropName] || 0,
+    change:    fallback?.change    || 0,
+    change_pct:fallback?.change_pct || 0,
+    state:     topState,
+    history,
+    forecast_30d:    fallback?.forecast_30d    || Math.round(avgPrice * 1.03),
+    forecast_reason: fallback?.forecast_reason || 'Based on seasonal APMC trends.',
+    locations,
+    source: '🟢 Live — Agmarknet APMC data',
+    records_count: records.length
+  };
+}
+
+// Get fallback object for a single crop (from our static data)
+function getFallbackForCrop(name){
+  return getFallbackData().find(d => d.name === name) || null;
+}
+
+// Main background fetch — tries Agmarknet, falls back to Groq
+async function fetchAllInBackground(){
+  const allCropNames = [...BATCH1, ...BATCH2];
+
+  // ── Try Agmarknet API ──
+  try {
+    showToast('🌐 Fetching real APMC prices...', 10000);
+
+    // Fetch 15 key crops in parallel (most requested crops)
+    const priorityCrops = [
+      'Paddy/Rice','Wheat','Onion','Tomato','Potato','Cotton',
+      'Tur Dal (Arhar)','Moong Dal','Groundnut','Mustard',
+      'Maize','Garlic','Turmeric','Banana','Sugarcane'
+    ];
+
+    // Use key1, fallback key2 on 403
+    let activeKey = AGMARK_KEY1;
+    const testResp = await fetch(`${AGMARK_BASE}?api-key=${AGMARK_KEY1}&format=json&limit=1`);
+    if(testResp.status === 403 || testResp.status === 401){
+      activeKey = AGMARK_KEY2;
+    }
+
+    // Fetch priority crops in parallel (max 5 at a time to avoid rate limit)
+    const results = {};
+    for(let i = 0; i < priorityCrops.length; i += 5){
+      const batch = priorityCrops.slice(i, i+5);
+      const fetched = await Promise.allSettled(
+        batch.map(crop => fetchAgmarkCrop(crop, activeKey))
+      );
+      fetched.forEach((res, idx) => {
+        if(res.status === 'fulfilled' && res.value?.length){
+          results[batch[idx]] = res.value;
+        }
+      });
+      if(i + 5 < priorityCrops.length) await sleep(300); // small pause between batches
+    }
+
+    const successCount = Object.keys(results).length;
+
+    if(successCount < 3){
+      throw new Error(`Only ${successCount} crops fetched from Agmarknet`);
+    }
+
+    // Build final dataset: real prices where available, fallback for rest
+    const fallbackAll = getFallbackData();
+    const merged = allCropNames.map(name => {
+      const records = results[name];
+      if(records && records.length > 0){
+        const parsed = parseAgmarkRecords(records, name);
+        if(parsed) return parsed;
+      }
+      // Use fallback data for crops not in Agmarknet results
+      const fb = fallbackAll.find(d => d.name === name);
+      return fb ? {...fb, source:'🟡 Estimated — not in today\'s APMC data'} : null;
+    }).filter(Boolean);
+
+    showToast(`✅ ${successCount} crops: real APMC prices | rest: estimated`);
+    return merged;
+
+  } catch(agmarkErr) {
+    console.warn('Agmarknet API failed:', agmarkErr.message, '— switching to Groq AI');
+    showToast('⚠️ Agmarknet unavailable — using AI estimates', 4000);
+
+    // ── Groq AI fallback ──
+    return await fetchFromGroq();
+  }
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function fetchFromGroq(){
+  const today = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const allCrops = [...BATCH1, ...BATCH2];
+  const prompt = `Indian agri market prices ${today}. Return ONLY JSON array, no markdown.
+Each item: {"name","emoji","category","price","msp","change","change_pct","state","history","forecast_30d","forecast_reason","locations"}
+price=₹/qtl integer. msp=official 2024-25(Paddy=2183,Wheat=2275,Cotton=7121,Maize=2225,Groundnut=6783,TurDal=7550,MoongDal=8682,UradDal=7400,ChanaDal=5440,Soybean=4892,Sunflower=7280,Sesame=9267,Mustard=5950,Jowar=3371,Bajra=2625,Ragi=4290,Barley=1735 — others 0).
+history=[30 ints]. locations={"Punjab":int,"Maharashtra":int,"Tamil Nadu":int,"Gujarat":int,"Uttar Pradesh":int}.
+Crops: ${allCrops.join(',')}`;
+
+  const resp = await fetch(GROQ_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},
+    body: JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:prompt}],max_tokens:6000,temperature:0.25})
+  });
+  if(!resp.ok) throw new Error(`Groq ${resp.status}`);
+  const data = await resp.json();
+  const raw  = data.choices[0].message.content.replace(/```json|```/g,'').trim();
+  const match = raw.match(/\[[\s\S]*\]/);
+  if(!match) throw new Error('No JSON');
+  return JSON.parse(match[0]).map(d=>({
+    ...d,
+    emoji:    EMOJI_MAP[d.name]    || d.emoji    || '🌱',
+    category: CATEGORY_MAP[d.name] || d.category || 'kharif',
+    locations: d.locations || {},
+    source: '🤖 AI Estimated — Groq LLaMA'
+  })).sort((a,b)=>{
+    const o={kharif:0,rabi:1,vegetable:2,pulse:3,oilseed:4,spice:5};
+    return (o[a.category]??6)-(o[b.category]??6);
+  });
+}
+
+/* ═══════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════ */
+function renderAll(){
+  const filtered = activeFilter==='all' ? allData : allData.filter(d=>d.category===activeFilter);
+  renderTicker(allData);
+  renderCards(filtered);
+  renderTable(filtered);
+  renderSellPanel(allData);
+  renderChart(allData, activeChartCrop);
+  renderMSP();
+  renderForecast(allData);
+  renderAlerts(allData);
+  renderTips(allData);
+  updateHeroMeta(allData);
+  checkMspBanner(allData);
+  populateCalcCrops(allData);
+}
+
+/* TICKER */
+function renderTicker(data){
+  const items = data.map(d=>{
+    const dir = d.change>0?'up':d.change<0?'down':'flat';
+    const arrow = d.change>0?'▲':d.change<0?'▼':'—';
+    return `<div class="ticker-item">${d.emoji} <span class="t-name">${d.name}</span> <span class="t-price">₹${d.price.toLocaleString('en-IN')}</span> <span class="t-${dir}">${arrow}${Math.abs(d.change_pct)}%</span></div>`;
+  }).join('');
+  const inner = document.getElementById('tickerInner');
+  inner.innerHTML = items+items;
+}
+
+/* PRICE CARDS */
+function renderCards(data){
+  if(!data.length){document.getElementById('priceGrid').innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--slate-light);padding:2rem">No items in this category</p>';return;}
+  document.getElementById('priceGrid').innerHTML = data.map((d,i)=>{
+    const locPrice = getPrice(d);
+    const dir   = d.change>0?'up':d.change<0?'down':'flat';
+    const arrow = d.change>0?'▲':d.change<0?'▼':'—';
+    const belowMsp = d.msp>0 && locPrice<d.msp;
+    const diff  = d.msp>0 ? locPrice-d.msp : null;
+    const locLabel = selectedLocation ? `<span style="color:var(--teal);font-size:.65rem;font-weight:700">📍${selectedLocation}</span>` : '';
+    const mspHtml = d.msp>0
+      ? `<div class="pc-msp-row">
+          <span class="pc-msp">MSP <b>₹${d.msp.toLocaleString('en-IN')}</b></span>
+          <span class="pc-msp-diff ${diff>=0?'pos':'neg'}">${diff>=0?'+':''}₹${Math.abs(diff).toLocaleString('en-IN')}</span>
+         </div>`
+      : '';
+    return `<div class="price-card ${dir}${belowMsp?' below-msp':''}" style="animation-delay:${i*40}ms" onclick="switchSellCrop(${allData.indexOf(d)})">
+      <div class="pc-top"><div class="pc-emoji">${d.emoji}</div><div class="pc-change ${dir}">${arrow} ${Math.abs(d.change_pct)}%</div></div>
+      <div class="pc-name">${d.name}</div>
+      <div class="pc-price">₹${locPrice.toLocaleString('en-IN')}<span class="pc-unit">/qtl</span></div>
+      ${mspHtml}
+      <div class="pc-state"><i class="fas fa-map-marker-alt" style="color:var(--teal);font-size:.6rem"></i>${selectedLocation || d.state} ${locLabel}</div>
+      ${d.source ? `<div style="font-size:.62rem;margin-top:3px;opacity:.7">${d.source}</div>` : ''}
+      <div class="pc-spark"><canvas class="sparkline" id="spark-${i}"></canvas></div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{data.forEach((d,i)=>{const c=document.getElementById(`spark-${i}`);if(c&&d.history?.length>1)drawSparkline(c,d.history.slice(-10),d.change>=0?'#10b981':'#ef4444');});},120);
+}
+
+/* TABLE */
+function renderTable(data){
+  if(!data.length){document.getElementById('priceTable').innerHTML='';return;}
+  document.getElementById('priceTable').innerHTML = data.map(d=>{
+    const locPrice = getPrice(d);
+    const diff = d.msp>0 ? locPrice-d.msp : null;
+    const cls  = diff===null?'zero':diff>=0?'pos':'neg';
+    const txt  = diff===null?'—':diff>=0?`+₹${diff.toLocaleString('en-IN')}`:`-₹${Math.abs(diff).toLocaleString('en-IN')}`;
+    const locBadge = selectedLocation && d.locations?.[selectedLocation] && d.locations[selectedLocation]!==d.price
+      ? `<span style="font-size:.65rem;color:var(--teal);margin-left:4px">📍</span>` : '';
+    return `<div class="table-row" onclick="switchSellCrop(${allData.indexOf(d)})">
+      <div class="tr-crop"><span>${d.emoji}</span>${d.name}</div>
+      <div class="tr-price">₹${locPrice.toLocaleString('en-IN')}${locBadge}</div>
+      <div class="tr-msp">${d.msp>0?'₹'+d.msp.toLocaleString('en-IN'):'—'}</div>
+      <div class="tr-diff ${cls}">${txt}</div>
+      <div class="tr-state">${selectedLocation||d.state}</div>
+    </div>`;
+  }).join('');
+}
+
+/* SELL DECISION PANEL */
+function renderSellPanel(data){
+  const withMsp = data.filter(d=>d.msp>0);
+  // pills
+  document.getElementById('sellCropBtns').innerHTML = withMsp.slice(0,6).map((d,i)=>
+    `<button class="crop-pill${i===0?' active':''}" onclick="switchSellCrop(${allData.indexOf(d)})" id="sellPill-${allData.indexOf(d)}">${d.emoji} ${d.name}</button>`
+  ).join('');
+  if(withMsp.length) updateSellDecision(allData.indexOf(withMsp[0]));
+}
+
+function switchSellCrop(idx){
+  activeSellCrop = idx;
+  document.querySelectorAll('.crop-pill').forEach(p=>p.classList.remove('active'));
+  const pill = document.getElementById(`sellPill-${idx}`);
+  if(pill) pill.classList.add('active');
+  updateSellDecision(idx);
+  switchChartCrop(idx);
+}
+
+function updateSellDecision(idx){
+  const d = allData[idx];
+  if(!d) return;
+  const diff    = d.msp>0 ? d.price-d.msp : 0;
+  const diffPct = d.msp>0 ? ((diff/d.msp)*100).toFixed(1) : 0;
+  const trend7  = d.history?.length>=7 ? d.history.slice(-7) : [];
+  const rising  = trend7.length>=2 && trend7[trend7.length-1]>trend7[0];
+  const forecast= d.forecast_30d || d.price;
+  const forecastUp = forecast > d.price*1.03;
+
+  let icon,label,reason,netProfit;
+  const l = L();
+
+  if(diff>0 && diff/d.msp>0.12 && !rising){
+    icon='🟢'; label=l.sellSell; reason=`<b>${d.emoji} ${d.name}</b> is ₹${diff.toLocaleString('en-IN')} (+${diffPct}%) above MSP. Price trend is flat/falling — this is a good time to sell before prices drop further.${d.forecast_30d?` 30-day forecast: ₹${d.forecast_30d.toLocaleString('en-IN')}.`:''}`;
+  } else if(forecastUp && diff<d.msp*0.05){
+    icon='🟡'; label=l.sellHold; reason=`<b>${d.emoji} ${d.name}</b> current price is close to MSP. Forecast suggests prices may rise to ₹${forecast.toLocaleString('en-IN')} in 30 days. Consider holding if storage is available.${d.forecast_reason?' '+d.forecast_reason:''}`;
+  } else if(diff<0){
+    icon='🔴'; label=l.sellWait; reason=`<b>${d.emoji} ${d.name}</b> is ₹${Math.abs(diff).toLocaleString('en-IN')} BELOW MSP. Do NOT sell at this price — contact your nearest APMC or register for PM-KISAN procurement to get fair value.`;
+  } else {
+    icon='🟢'; label=l.sellSell; reason=`<b>${d.emoji} ${d.name}</b> is ₹${diff>0?diff.toLocaleString('en-IN'):0} above MSP. Market conditions are stable. Selling now is a reasonable decision.`;
+  }
+  netProfit = d.msp>0 ? (d.price-d.msp) : '—';
+
+  document.getElementById('sellIcon').textContent = icon;
+  document.getElementById('sellLabel').textContent = label;
+  document.getElementById('sellLabel').className = `sell-verdict-label ${label===l.sellSell?'sell':label===l.sellHold?'hold':'wait'}`;
+  document.getElementById('sellReason').innerHTML = reason;
+  document.getElementById('sellNetProfit').textContent = typeof netProfit==='number' ? (netProfit>=0?'+':'')+'₹'+netProfit.toLocaleString('en-IN') : '—';
+}
+
+/* CHART */
+function renderChart(data, idx){
+  const d = data[idx] || data[0];
+  if(!d||!d.history) return;
+  // populate tabs (first 6 crops)
+  document.getElementById('chartCropTabs').innerHTML = data.slice(0,6).map((c,i)=>
+    `<button class="chart-tab${i===idx?' active':''}" onclick="switchChartCrop(${i})">${c.emoji} ${c.name}</button>`
+  ).join('');
+  drawMainChart(d);
+}
+
+function switchChartCrop(idx){
+  activeChartCrop = idx;
+  document.querySelectorAll('.chart-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  drawMainChart(allData[idx]);
+}
+
+function drawMainChart(d){
+  const canvas = document.getElementById('priceChart');
+  if(!canvas||!d?.history) return;
+  const dpr = window.devicePixelRatio||1;
+  canvas.width  = canvas.offsetWidth*dpr;
+  canvas.height = 180*dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const W=canvas.offsetWidth, H=180;
+  ctx.clearRect(0,0,W,H);
+  const data = d.history;
+  const color = d.change>=0?'#10b981':'#ef4444';
+  const pad={t:10,r:12,b:28,l:54};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  const mn=Math.min(...data), mx=Math.max(...data), rng=mx-mn||1;
+
+  // Grid
+  ctx.strokeStyle='rgba(226,232,240,0.8)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+cH*(i/4);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cW,y);ctx.stroke();
+    ctx.fillStyle='rgba(148,163,184,0.8)';ctx.font=`10px Plus Jakarta Sans,sans-serif`;ctx.textAlign='right';
+    ctx.fillText('₹'+Math.round(mx-rng*(i/4)).toLocaleString('en-IN'),pad.l-5,y+4);
+  }
+
+  // MSP line
+  if(d.msp>0 && d.msp>=mn && d.msp<=mx+rng*0.2){
+    const mspY = pad.t+cH-((d.msp-mn)/rng)*cH;
+    ctx.beginPath();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(245,158,11,0.7)';ctx.lineWidth=1.5;
+    ctx.moveTo(pad.l,mspY);ctx.lineTo(pad.l+cW,mspY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(245,158,11,0.9)';ctx.textAlign='right';ctx.font='9px Plus Jakarta Sans,sans-serif';
+    ctx.fillText('MSP',pad.l-5,mspY+4);
+  }
+
+  // X labels (every 5 days)
+  ctx.fillStyle='rgba(148,163,184,0.7)';ctx.textAlign='center';ctx.font='9px Plus Jakarta Sans,sans-serif';
+  data.forEach((v,i)=>{
+    if(i%5===0){const x=pad.l+(i/(data.length-1))*cW;ctx.fillText(`D${i+1}`,x,H-8);}
+  });
+
+  // Area
+  const pts = data.map((v,i)=>({x:pad.l+(i/(data.length-1))*cW,y:pad.t+cH-((v-mn)/rng)*cH}));
+  const g=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+  g.addColorStop(0,color+'33');g.addColorStop(1,color+'05');
+  ctx.beginPath();ctx.moveTo(pts[0].x,pad.t+cH);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,pad.t+cH);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+
+  // Line
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++){const mx2=(pts[i-1].x+pts[i].x)/2;ctx.bezierCurveTo(mx2,pts[i-1].y,mx2,pts[i].y,pts[i].x,pts[i].y);}
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+
+  // Dots at key points
+  [0,Math.floor(pts.length/2),pts.length-1].forEach(i=>{
+    if(pts[i]){ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+  });
+
+  // Forecast dot
+  if(d.forecast_30d){
+    const fcY = pad.t+cH-((d.forecast_30d-mn)/Math.max(rng,d.forecast_30d-mn+100))*cH;
+    ctx.beginPath();ctx.setLineDash([3,3]);ctx.strokeStyle=color+'88';ctx.lineWidth=1.5;
+    ctx.moveTo(pts[pts.length-1].x,pts[pts.length-1].y);ctx.lineTo(pad.l+cW,Math.max(pad.t+5,fcY));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=color;ctx.font='bold 9px Plus Jakarta Sans,sans-serif';ctx.textAlign='right';
+    ctx.fillText('↗ 30d: ₹'+d.forecast_30d.toLocaleString('en-IN'),pad.l+cW,Math.max(pad.t+14,fcY-4));
+  }
+}
+
+/* SPARKLINE */
+function drawSparkline(canvas,data,color){
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr;canvas.height=34*dpr;
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const W=canvas.offsetWidth,H=34;
+  ctx.clearRect(0,0,W,H);
+  const mn=Math.min(...data),mx=Math.max(...data),rng=mx-mn||1;
+  const pts=data.map((v,i)=>({x:i/(data.length-1)*W,y:H-((v-mn)/rng)*(H-4)-2}));
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,color+'44');g.addColorStop(1,color+'00');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,H);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();
+}
+
+/* MSP SIDEBAR */
+function renderMSP(){
+  const entries = Object.entries(MSP_DATA).slice(0,10);
+  document.getElementById('mspList').innerHTML = entries.map(([crop,msp])=>{
+    const live = allData.find(d=>d.name.toLowerCase().includes(crop.toLowerCase().split(' ')[0]));
+    const diff = live ? live.price-msp : null;
+    return `<div class="msp-item" onclick="showToast('${crop}: MSP ₹${msp}/qtl')">
+      <div class="msp-crop">${getMspEmoji(crop)} ${crop}</div>
+      <div style="text-align:right">
+        <div><span class="msp-val">₹${msp.toLocaleString('en-IN')}</span><span class="msp-unit">/qtl</span></div>
+        ${diff!==null?`<div style="font-size:.65rem;color:${diff>=0?'var(--green-up)':'var(--red-down)'};">${diff>=0?'+':''}₹${diff.toLocaleString('en-IN')} market</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getMspEmoji(name){
+  const m={'Paddy':'🌾','Wheat':'🌾','Maize':'🌽','Cotton':'🏵','Groundnut':'🥜','Sunflower':'🌻','Soybean':'🫘','Tur':'🫘','Moong':'🫘','Urad':'🫘','Jowar':'🌾','Bajra':'🌾','Ragi':'🌾','Sugarcane':'🎋'};
+  for(const[k,v] of Object.entries(m)) if(name.includes(k)) return v;
+  return '🌱';
+}
+
+/* SEASONAL FORECAST */
+function renderForecast(data){
+  const items = data.filter(d=>d.forecast_30d).slice(0,6);
+  document.getElementById('forecastList').innerHTML = items.map(d=>{
+    const chg = d.forecast_30d - d.price;
+    const pct = ((chg/d.price)*100).toFixed(1);
+    const dir = chg>=0?'up':'down';
+    return `<div class="forecast-item" onclick="switchChartCrop(${allData.indexOf(d)})">
+      <div class="fc-crop">${d.emoji} ${d.name}</div>
+      <div class="fc-pred">
+        <div class="fc-pred-val ${dir}">₹${d.forecast_30d.toLocaleString('en-IN')}</div>
+        <div class="fc-pred-sub">${chg>=0?'↑':' ↓'} ${Math.abs(pct)}% in 30d</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ALERTS */
+function renderAlerts(data){
+  const alerts=[];
+  data.forEach(d=>{
+    if(d.msp>0){
+      const diff=d.price-d.msp,pct=((diff/d.msp)*100).toFixed(1);
+      if(diff>d.msp*0.12) alerts.push({e:d.emoji,n:d.name,tag:'high',msg:`+${pct}% above MSP — great time to sell!`});
+      else if(diff<0) alerts.push({e:d.emoji,n:d.name,tag:'low',msg:`₹${Math.abs(diff).toLocaleString('en-IN')} below MSP — sell via govt procurement`});
+    }
+    if(Math.abs(d.change_pct)>4) alerts.push({e:d.emoji,n:d.name,tag:d.change>0?'high':'low',msg:`${d.change>0?'📈 Surged':'📉 Dropped'} ${Math.abs(d.change_pct)}% today — volatile`});
+  });
+  if(!alerts.length){document.getElementById('alertList').innerHTML='<div class="alert-item" style="color:var(--slate-light);font-size:.8rem;padding:14px">✅ No major price alerts today</div>';return;}
+  document.getElementById('alertList').innerHTML = alerts.slice(0,5).map(a=>`
+    <div class="alert-item">
+      <div class="alert-row"><div class="alert-crop">${a.e} ${a.n}</div><span class="alert-tag ${a.tag}">${a.tag==='high'?'↑ HIGH':'↓ LOW'}</span></div>
+      <div class="alert-msg">${a.msg}</div>
+    </div>`).join('');
+}
+
+/* MSP BANNER */
+function checkMspBanner(data){
+  const below = data.filter(d=>d.msp>0&&d.price<d.msp);
+  const banner = document.getElementById('mspBanner');
+  if(!below.length){banner.classList.remove('show');return;}
+  banner.classList.add('show');
+  document.getElementById('bannerCrops').innerHTML = below.map(d=>
+    `<span class="msp-crop-tag" onclick="switchSellCrop(${allData.indexOf(d)})">${d.emoji} ${d.name} ₹${d.price.toLocaleString('en-IN')}</span>`
+  ).join('');
+}
+
+/* TIPS */
+function renderTips(data){
+  const tips=[];
+  const best=[...data].filter(d=>d.msp>0).sort((a,b)=>((b.price-b.msp)/b.msp)-((a.price-a.msp)/a.msp))[0];
+  const worst=[...data].filter(d=>d.msp>0).sort((a,b)=>((a.price-a.msp)/a.msp)-((b.price-b.msp)/b.msp))[0];
+  if(best) tips.push({head:`🏆 Best to sell: ${best.emoji} ${best.name}`,sub:`₹${(best.price-best.msp).toLocaleString('en-IN')}/qtl above MSP. Strong demand in ${best.state}.`});
+  if(worst&&worst.price<worst.msp) tips.push({head:`⚠️ Hold: ${worst.emoji} ${worst.name}`,sub:`Below MSP by ₹${(worst.msp-worst.price).toLocaleString('en-IN')}/qtl. Register on eNAM for better rates.`});
+  const seasonal = data.find(d=>d.forecast_30d&&d.forecast_30d>d.price*1.05);
+  if(seasonal) tips.push({head:`📈 Price rising: ${seasonal.emoji} ${seasonal.name}`,sub:`Expected to reach ₹${seasonal.forecast_30d.toLocaleString('en-IN')} in 30 days. ${seasonal.forecast_reason||''}`});
+  tips.push({head:'📱 Register on eNAM',sub:'Access 1000+ mandis online. Better prices, faster payment. enam.gov.in'});
+  tips.push({head:'🏛 PM-KISAN procurement',sub:'Sell directly to govt at MSP. Visit your nearest APMC or CSC center.'});
+  document.getElementById('tipsList').innerHTML = tips.map(t=>`<div class="tip-item"><div class="tip-head">${t.head}</div><div class="tip-sub">${t.sub}</div></div>`).join('');
+}
+
+/* HERO META */
+function updateHeroMeta(data){
+  document.getElementById('metaCommodities').textContent = data.length;
+  const wm = data.filter(d=>d.msp>0);
+  const above = wm.filter(d=>d.price>d.msp).length;
+  document.getElementById('metaAboveMsp').textContent = `${above}/${wm.length}`;
+  if(wm.length){
+    const avg = (wm.reduce((s,d)=>s+((d.price-d.msp)/d.msp*100),0)/wm.length).toFixed(1);
+    document.getElementById('metaAvgMsp').textContent = (avg>=0?'+':'')+avg+'%';
+  }
+  document.getElementById('metaUpdated').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  // Show how many are real vs estimated
+  const liveCount = data.filter(d=>d.source && d.source.includes('🟢')).length;
+  const estCount  = data.length - liveCount;
+  if(liveCount > 0){
+    const sub = document.getElementById('sub-auto');
+    if(sub) sub.textContent = `${liveCount} live APMC · ${estCount} estimated`;
+  }
+}
+
+/* NET PROFIT CALCULATOR */
+function populateCalcCrops(data){
+  const sel = document.getElementById('calcCrop');
+  sel.innerHTML = data.map(d=>`<option value="${d.price}" data-name="${d.name}">${d.emoji} ${d.name} — ₹${d.price.toLocaleString('en-IN')}/qtl</option>`).join('');
+}
+
+function calcProfit(){
+  const price     = parseFloat(document.getElementById('calcCrop').value)||0;
+  const qty       = parseFloat(document.getElementById('calcQty').value)||0;
+  const dist      = parseFloat(document.getElementById('calcDist').value)||0;
+  const transport = parseFloat(document.getElementById('calcTransport').value)||0;
+  const gross     = price*qty;
+  const mandiCom  = gross*0.02; // 2% commission
+  const loadUnload= qty*30;     // ₹30/qtl
+  const total     = transport+mandiCom+loadUnload;
+  const net       = gross-total;
+  document.getElementById('crGross').textContent = '₹'+gross.toLocaleString('en-IN');
+  document.getElementById('crCost').textContent  = '₹'+Math.round(total).toLocaleString('en-IN');
+  document.getElementById('crProfit').textContent= (net>=0?'₹':'-₹')+Math.abs(Math.round(net)).toLocaleString('en-IN');
+  const box = document.getElementById('crProfitBox');
+  box.classList.toggle('profit',net>=0); box.classList.toggle('loss',net<0);
+  showToast(`Net profit: ${net>=0?'+':''}₹${Math.round(net).toLocaleString('en-IN')} for ${qty} qtl`);
+}
+
+/* MANDI FINDER */
+async function findMandi(){
+  const district = document.getElementById('mandiInput').value.trim();
+  if(!district) return;
+  const resultEl = document.getElementById('mandiResult');
+  resultEl.classList.remove('empty');
+  resultEl.textContent = '🔍 Finding nearest mandis...';
+
+  const prompt = `List 3 real APMC mandis nearest to ${district}, India.
+Return ONLY a JSON array of 3 objects: [{name,distance_km,top_crop,price_qtl,state}]
+Use realistic mandi names and today's approximate prices. No markdown.`;
+
+  try {
+    const resp = await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:prompt}],max_tokens:400,temperature:0.4})});
+    const data = await resp.json();
+    const raw  = data.choices[0].message.content.replace(/```json|```/g,'').trim();
+    const mandis = JSON.parse(raw);
+    resultEl.innerHTML = mandis.map(m=>`<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--border-teal)"><b>${m.name}</b> — ${m.distance_km}km away<br><span style="color:var(--slate-mid);font-size:.73rem">${m.top_crop}: ₹${(m.price_qtl||0).toLocaleString('en-IN')}/qtl · ${m.state}</span></div>`).join('')
+      + `<div style="font-size:.7rem;color:var(--slate-light);margin-top:4px">AI-estimated — verify with local APMC</div>`;
+  } catch(e){
+    resultEl.innerHTML = `<div style="color:var(--slate-mid)">Could not fetch mandi data. Try: <b>Azadpur (Delhi), Vashi (Mumbai), Koyambedu (Chennai)</b></div>`;
+  }
+}
+
+/* FILTER */
+function setFilter(filter,el){
+  activeFilter=filter;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = activeFilter==='all'?allData:allData.filter(d=>d.category===activeFilter);
+  renderCards(filtered);
+  renderTable(filtered);
+}
+
+/* VOICE */
+function toggleVoice(){
+  const SpeechAPI = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechAPI){showToast('⚠️ Voice needs Chrome/Edge browser');return;}
+  const btn = document.getElementById('voiceBtn');
+  if(btn.classList.contains('recording')){stopVoice();return;}
+  btn.classList.add('recording');
+  document.getElementById('voiceIcon').className='fas fa-stop';
+  document.getElementById('voiceBar').classList.add('show');
+  document.getElementById('voiceStatus').textContent = L().voiceListening;
+  recognition = new SpeechAPI();
+  recognition.lang = currentLang==='ta'?'ta-IN':currentLang==='hi'?'hi-IN':'en-IN';
+  recognition.interimResults=false;
+  recognition.onresult = e=>{
+    const text = e.results[0][0].transcript;
+    stopVoice();
+    answerVoiceQuery(text);
+  };
+  recognition.onerror=()=>stopVoice();
+  recognition.onend=()=>stopVoice();
+  try{recognition.start();}catch(e){stopVoice();}
+}
+
+function stopVoice(){
+  if(recognition){try{recognition.abort();}catch(e){}recognition=null;}
+  document.getElementById('voiceBtn').classList.remove('recording');
+  document.getElementById('voiceIcon').className='fas fa-microphone';
+  document.getElementById('voiceBar').classList.remove('show');
+}
+
+async function answerVoiceQuery(query){
+  showToast(`🎤 "${query}"`);
+  const lower = query.toLowerCase();
+  // Match crop name
+  const match = allData.find(d=>lower.includes(d.name.toLowerCase())||lower.includes(d.name.toLowerCase().split('/')[0]));
+  if(match){
+    const diff = match.msp>0?match.price-match.msp:null;
+    const msg  = `${match.emoji} ${match.name}: ₹${match.price.toLocaleString('en-IN')}/qtl in ${match.state}${diff!==null?` (${diff>=0?'+':''}₹${diff.toLocaleString('en-IN')} vs MSP)`:''}.`;
+    showToast(msg,4000);
+    switchSellCrop(allData.indexOf(match));
+    // Speak
+    const utt=new SpeechSynthesisUtterance(msg.replace(/[₹]/g,'rupees ').replace(/[🌾🏵🌽🍅🥜🫘🎋🥔]/g,''));
+    utt.lang=currentLang==='ta'?'ta-IN':currentLang==='hi'?'hi-IN':'en-IN';
+    window.speechSynthesis.cancel();window.speechSynthesis.speak(utt);
+  } else {
+    showToast('Could not find that crop. Please try again.',3000);
+  }
+}
+
+/* UTILS */
+function showToast(msg, dur=2500){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* FALLBACK DATA — 40 crops with location prices */
+function getFallbackData(){
+  const base = [
+    // KHARIF
+    {name:'Paddy/Rice', emoji:'🌾',cat:'kharif',  price:2340,msp:2183,ch:45,  cp:1.9,  st:'Punjab',         h30:[2200,2210,2220,2235,2245,2255,2260,2270,2280,2285,2290,2295,2300,2308,2315,2320,2325,2328,2332,2335,2338,2340,2340,2340,2340,2338,2340,2342,2340,2340],f:2420,fr:'Summer procurement push.',locs:{'Punjab':2285,'Maharashtra':2390,'Tamil Nadu':2310,'Gujarat':2360,'Uttar Pradesh':2270}},
+    {name:'Cotton',     emoji:'🏵',cat:'kharif',  price:6850,msp:7121,ch:120, cp:1.8,  st:'Gujarat',        h30:[6500,6520,6540,6565,6580,6600,6625,6640,6655,6665,6680,6695,6705,6715,6725,6735,6745,6755,6765,6775,6785,6800,6815,6825,6835,6840,6845,6848,6850,6850],f:7200,fr:'Textile sector demand rising.',locs:{'Punjab':6900,'Maharashtra':6780,'Tamil Nadu':6950,'Gujarat':6720,'Uttar Pradesh':6880}},
+    {name:'Maize',      emoji:'🌽',cat:'kharif',  price:2180,msp:2225,ch:-15, cp:-0.7, st:'Karnataka',      h30:[2220,2218,2215,2212,2210,2208,2205,2203,2200,2198,2195,2193,2190,2188,2186,2185,2184,2183,2182,2181,2181,2180,2180,2180,2180,2180,2180,2180,2180,2180],f:2250,fr:'Feed industry demand in April.',locs:{'Punjab':2200,'Maharashtra':2165,'Tamil Nadu':2195,'Gujarat':2175,'Uttar Pradesh':2160}},
+    {name:'Sugarcane',  emoji:'🎋',cat:'kharif',  price:385, msp:340, ch:5,   cp:1.3,  st:'UP',             h30:[360,362,364,366,368,370,372,374,376,378,380,380,381,381,382,382,383,383,384,384,384,385,385,385,385,385,385,385,385,385],f:395,fr:'Crushing season premium continues.',locs:{'Punjab':395,'Maharashtra':380,'Tamil Nadu':375,'Gujarat':372,'Uttar Pradesh':365}},
+    {name:'Jowar',      emoji:'🌾',cat:'kharif',  price:3450,msp:3371,ch:30,  cp:0.9,  st:'Maharashtra',    h30:[3300,3310,3320,3330,3340,3345,3350,3360,3370,3375,3380,3390,3400,3405,3410,3415,3420,3425,3430,3435,3440,3442,3445,3447,3449,3450,3450,3450,3450,3450],f:3500,fr:'Demand from feed mills increasing.',locs:{'Punjab':3480,'Maharashtra':3420,'Tamil Nadu':3460,'Gujarat':3440,'Uttar Pradesh':3430}},
+    {name:'Bajra',      emoji:'🌾',cat:'kharif',  price:2680,msp:2625,ch:20,  cp:0.7,  st:'Rajasthan',      h30:[2580,2590,2600,2605,2610,2615,2620,2625,2630,2635,2640,2645,2650,2655,2658,2660,2663,2665,2668,2670,2672,2675,2677,2679,2680,2680,2680,2680,2680,2680],f:2720,fr:'Kharif harvest demand steady.',locs:{'Punjab':2700,'Maharashtra':2660,'Tamil Nadu':2690,'Gujarat':2650,'Uttar Pradesh':2640}},
+    {name:'Ragi',       emoji:'🌾',cat:'kharif',  price:4350,msp:4290,ch:25,  cp:0.6,  st:'Karnataka',      h30:[4200,4210,4220,4230,4240,4250,4260,4268,4275,4280,4285,4288,4292,4296,4300,4308,4315,4320,4325,4330,4336,4340,4343,4346,4348,4350,4350,4350,4350,4350],f:4400,fr:'Health food trend driving demand.',locs:{'Punjab':4380,'Maharashtra':4320,'Tamil Nadu':4300,'Gujarat':4340,'Uttar Pradesh':4360}},
+    // RABI
+    {name:'Wheat',      emoji:'🌾',cat:'rabi',    price:2310,msp:2275,ch:-20, cp:-0.9, st:'Haryana',        h30:[2380,2375,2370,2368,2365,2360,2355,2350,2345,2340,2335,2333,2330,2328,2325,2322,2320,2318,2315,2313,2312,2312,2311,2311,2310,2310,2311,2310,2310,2310],f:2280,fr:'Post-harvest surplus lowers price.',locs:{'Punjab':2265,'Maharashtra':2340,'Tamil Nadu':2360,'Gujarat':2325,'Uttar Pradesh':2280}},
+    {name:'Mustard',    emoji:'🌼',cat:'rabi',    price:5850,msp:5950,ch:-40, cp:-0.7, st:'Rajasthan',      h30:[6050,6030,6010,5995,5980,5965,5950,5940,5930,5920,5910,5905,5900,5895,5890,5885,5880,5875,5870,5865,5862,5860,5858,5856,5854,5852,5850,5850,5850,5850],f:5750,fr:'Edible oil import pressure.',locs:{'Punjab':5820,'Maharashtra':5880,'Tamil Nadu':5920,'Gujarat':5800,'Uttar Pradesh':5810}},
+    {name:'Barley',     emoji:'🌾',cat:'rabi',    price:1820,msp:1735,ch:15,  cp:0.8,  st:'Rajasthan',      h30:[1760,1765,1770,1775,1778,1782,1785,1788,1791,1794,1797,1800,1803,1806,1808,1810,1812,1813,1815,1816,1817,1818,1819,1820,1820,1820,1820,1820,1820,1820],f:1860,fr:'Beer industry demand growing.',locs:{'Punjab':1810,'Maharashtra':1840,'Tamil Nadu':1850,'Gujarat':1825,'Uttar Pradesh':1800}},
+    // VEGETABLES
+    {name:'Onion',      emoji:'🧅',cat:'vegetable',price:1850,msp:0,  ch:220, cp:13.5, st:'Maharashtra',   h30:[800,850,900,950,1000,1050,1100,1150,1200,1250,1300,1350,1380,1400,1430,1450,1470,1490,1510,1530,1560,1600,1650,1700,1720,1750,1780,1810,1830,1850],f:2100,fr:'Pre-summer demand surge.',locs:{'Punjab':1920,'Maharashtra':1620,'Tamil Nadu':2050,'Gujarat':1750,'Uttar Pradesh':1800}},
+    {name:'Tomato',     emoji:'🍅',cat:'vegetable',price:2400,msp:0,  ch:-300,cp:-11.1,st:'Andhra Pradesh',h30:[4000,3900,3800,3750,3700,3650,3600,3550,3500,3450,3400,3350,3300,3250,3200,3150,3100,3050,3000,2950,2900,2850,2800,2750,2700,2650,2600,2550,2500,2400],f:1800,fr:'Summer flush crashes prices.',locs:{'Punjab':2600,'Maharashtra':2200,'Tamil Nadu':2800,'Gujarat':2350,'Uttar Pradesh':2300}},
+    {name:'Potato',     emoji:'🥔',cat:'vegetable',price:1100,msp:0,  ch:-50, cp:-4.3, st:'UP',            h30:[1600,1580,1560,1540,1520,1500,1480,1460,1440,1420,1400,1380,1360,1340,1320,1300,1280,1260,1240,1220,1200,1180,1160,1140,1120,1110,1105,1102,1100,1100],f:900,fr:'Storage release floods market.',locs:{'Punjab':1080,'Maharashtra':1200,'Tamil Nadu':1250,'Gujarat':1150,'Uttar Pradesh':980}},
+    {name:'Brinjal',    emoji:'🍆',cat:'vegetable',price:1200,msp:0,  ch:60,  cp:5.3,  st:'Andhra Pradesh',h30:[950,960,970,985,998,1010,1025,1040,1055,1065,1075,1085,1095,1105,1115,1120,1130,1140,1150,1158,1165,1172,1178,1183,1188,1192,1195,1198,1200,1200],f:1350,fr:'Summer demand for curries.',locs:{'Punjab':1250,'Maharashtra':1180,'Tamil Nadu':1150,'Gujarat':1220,'Uttar Pradesh':1170}},
+    {name:'Cabbage',    emoji:'🥬',cat:'vegetable',price:800, msp:0,  ch:-30, cp:-3.6, st:'Karnataka',     h30:[950,940,930,920,910,905,900,895,890,885,882,878,875,872,868,864,860,857,853,849,845,840,835,830,825,820,815,810,805,800],f:700,fr:'Winter supply ending, prices fall.',locs:{'Punjab':820,'Maharashtra':780,'Tamil Nadu':850,'Gujarat':790,'Uttar Pradesh':775}},
+    {name:'Cauliflower',emoji:'🥦',cat:'vegetable',price:900, msp:0,  ch:-25, cp:-2.7, st:'Bihar',         h30:[1100,1090,1080,1070,1060,1050,1040,1030,1020,1010,1000,995,990,985,978,970,963,955,948,940,932,925,918,912,907,904,903,902,901,900],f:800,fr:'Seasonal surplus in March.',locs:{'Punjab':920,'Maharashtra':890,'Tamil Nadu':950,'Gujarat':880,'Uttar Pradesh':875}},
+    {name:'Carrot',     emoji:'🥕',cat:'vegetable',price:1050,msp:0,  ch:40,  cp:4.0,  st:'Punjab',        h30:[900,910,920,930,940,950,960,968,975,980,988,993,998,1003,1008,1013,1018,1023,1028,1033,1037,1040,1043,1046,1048,1050,1050,1050,1050,1050],f:1100,fr:'Summer demand for juicing.',locs:{'Punjab':1010,'Maharashtra':1080,'Tamil Nadu':1120,'Gujarat':1060,'Uttar Pradesh':1020}},
+    {name:'Green Chilli',emoji:'🌶',cat:'vegetable',price:3500,msp:0, ch:250, cp:7.7,  st:'Andhra Pradesh',h30:[2500,2550,2600,2650,2700,2750,2800,2850,2900,2950,3000,3050,3080,3100,3130,3160,3190,3220,3260,3290,3310,3340,3360,3380,3400,3430,3450,3470,3485,3500],f:3800,fr:'High demand for pickle season.',locs:{'Punjab':3800,'Maharashtra':3400,'Tamil Nadu':3200,'Gujarat':3550,'Uttar Pradesh':3650}},
+    {name:'Bitter Gourd',emoji:'🥒',cat:'vegetable',price:2200,msp:0,ch:80,  cp:3.8,  st:'Kerala',        h30:[1800,1820,1840,1860,1880,1900,1920,1940,1958,1968,1980,1990,2000,2010,2020,2030,2050,2065,2080,2095,2110,2130,2145,2160,2172,2182,2190,2195,2198,2200],f:2400,fr:'Monsoon season demand building.',locs:{'Punjab':2300,'Maharashtra':2150,'Tamil Nadu':2100,'Gujarat':2180,'Uttar Pradesh':2220}},
+    {name:'Cucumber',   emoji:'🥒',cat:'vegetable',price:750, msp:0,  ch:30,  cp:4.2,  st:'Karnataka',     h30:[580,590,600,610,620,635,645,658,665,672,680,688,695,700,708,715,720,726,731,735,739,742,745,747,749,750,750,750,750,750],f:850,fr:'Summer salad demand peak.',locs:{'Punjab':780,'Maharashtra':730,'Tamil Nadu':700,'Gujarat':745,'Uttar Pradesh':720}},
+    {name:'Drumstick',  emoji:'🌿',cat:'vegetable',price:2800,msp:0,  ch:120, cp:4.5,  st:'Tamil Nadu',    h30:[2200,2220,2240,2260,2280,2300,2320,2340,2360,2385,2400,2420,2440,2460,2480,2500,2520,2545,2565,2585,2610,2635,2655,2675,2695,2720,2745,2765,2783,2800],f:3100,fr:'High export demand from TN.',locs:{'Punjab':3200,'Maharashtra':2750,'Tamil Nadu':2500,'Gujarat':2900,'Uttar Pradesh':3000}},
+    {name:'Banana',     emoji:'🍌',cat:'vegetable',price:1800,msp:0,  ch:50,  cp:2.9,  st:'Tamil Nadu',    h30:[1550,1570,1590,1605,1620,1635,1648,1660,1672,1680,1692,1700,1712,1720,1730,1740,1750,1758,1764,1771,1778,1784,1789,1793,1796,1798,1800,1800,1800,1800],f:1950,fr:'Festival demand rising in March.',locs:{'Punjab':2000,'Maharashtra':1850,'Tamil Nadu':1600,'Gujarat':1900,'Uttar Pradesh':1920}},
+    {name:'Mango',      emoji:'🥭',cat:'vegetable',price:4500,msp:0,  ch:300, cp:7.1,  st:'Andhra Pradesh',h30:[2000,2100,2200,2350,2500,2700,2900,3100,3250,3400,3500,3600,3700,3800,3900,3980,4050,4120,4180,4230,4280,4320,4360,4390,4420,4450,4470,4485,4495,4500],f:5500,fr:'Peak mango season arriving.',locs:{'Punjab':5000,'Maharashtra':4200,'Tamil Nadu':4000,'Gujarat':4600,'Uttar Pradesh':4800}},
+    // PULSES
+    {name:'Tur Dal',    emoji:'🫘',cat:'pulse',    price:8200,msp:7550,ch:80, cp:1.0,  st:'Maharashtra',   h30:[7800,7820,7840,7860,7880,7900,7920,7940,7960,7980,8000,8010,8020,8030,8040,8050,8060,8070,8080,8090,8100,8110,8120,8130,8140,8150,8160,8170,8180,8200],f:8500,fr:'Import restrictions boost dal prices.',locs:{'Punjab':8400,'Maharashtra':7980,'Tamil Nadu':8350,'Gujarat':8180,'Uttar Pradesh':8100}},
+    {name:'Moong Dal',  emoji:'🫘',cat:'pulse',    price:9100,msp:8682,ch:50, cp:0.6,  st:'Rajasthan',     h30:[8800,8820,8840,8860,8880,8900,8920,8940,8960,8980,9000,9005,9010,9015,9020,9025,9030,9035,9040,9045,9050,9055,9060,9065,9070,9075,9080,9085,9090,9100],f:9300,fr:'Wedding season demand peaks.',locs:{'Punjab':9300,'Maharashtra':8980,'Tamil Nadu':9250,'Gujarat':9050,'Uttar Pradesh':8950}},
+    {name:'Urad Dal',   emoji:'🫘',cat:'pulse',    price:8500,msp:7400,ch:60, cp:0.7,  st:'MP',            h30:[8200,8220,8240,8260,8280,8295,8310,8325,8338,8348,8358,8365,8372,8378,8384,8389,8393,8397,8400,8403,8430,8450,8465,8475,8483,8489,8494,8497,8499,8500],f:8700,fr:'Idli/dosa demand from South India.',locs:{'Punjab':8700,'Maharashtra':8400,'Tamil Nadu':8300,'Gujarat':8550,'Uttar Pradesh':8450}},
+    {name:'Chana Dal',  emoji:'🫘',cat:'pulse',    price:5800,msp:5440,ch:30, cp:0.5,  st:'MP',            h30:[5600,5610,5620,5630,5640,5650,5655,5660,5665,5670,5673,5677,5680,5684,5687,5690,5693,5696,5699,5702,5740,5755,5765,5775,5783,5789,5794,5797,5799,5800],f:5950,fr:'Consistent snack industry demand.',locs:{'Punjab':5900,'Maharashtra':5720,'Tamil Nadu':5860,'Gujarat':5750,'Uttar Pradesh':5700}},
+    {name:'Masoor Dal', emoji:'🫘',cat:'pulse',    price:6600,msp:6425,ch:40, cp:0.6,  st:'UP',            h30:[6380,6395,6408,6420,6432,6443,6453,6462,6470,6478,6485,6491,6496,6501,6506,6510,6514,6518,6521,6540,6555,6565,6573,6580,6586,6591,6595,6598,6600,6600],f:6750,fr:'Winter staple demand continues.',locs:{'Punjab':6700,'Maharashtra':6550,'Tamil Nadu':6680,'Gujarat':6580,'Uttar Pradesh':6500}},
+    // OILSEEDS
+    {name:'Groundnut',  emoji:'🥜',cat:'oilseed',  price:6920,msp:6783,ch:30, cp:0.4,  st:'Gujarat',       h30:[6750,6760,6770,6775,6780,6785,6790,6795,6800,6805,6810,6815,6820,6825,6830,6835,6840,6845,6850,6855,6860,6865,6870,6875,6880,6890,6895,6900,6910,6920],f:7100,fr:'Oil extraction demand steady.',locs:{'Punjab':7050,'Maharashtra':6880,'Tamil Nadu':7020,'Gujarat':6650,'Uttar Pradesh':6980}},
+    {name:'Soybean',    emoji:'🫘',cat:'oilseed',  price:4750,msp:4892,ch:-40,cp:-0.8, st:'MP',            h30:[4900,4890,4880,4875,4870,4865,4860,4855,4850,4845,4840,4835,4830,4825,4820,4815,4810,4805,4800,4795,4790,4785,4780,4775,4770,4765,4760,4755,4750,4750],f:4650,fr:'Global surplus pressure.',locs:{'Punjab':4800,'Maharashtra':4720,'Tamil Nadu':4820,'Gujarat':4740,'Uttar Pradesh':4710}},
+    {name:'Sunflower',  emoji:'🌻',cat:'oilseed',  price:5900,msp:7280,ch:-80,cp:-1.3, st:'Karnataka',     h30:[6200,6180,6160,6145,6130,6115,6100,6085,6072,6060,6048,6038,6028,6018,6010,6002,5995,5988,5982,5977,5972,5967,5962,5958,5954,5950,5948,5946,5944,5900],f:5800,fr:'Import pressure on edible oils.',locs:{'Punjab':5950,'Maharashtra':5870,'Tamil Nadu':5920,'Gujarat':5840,'Uttar Pradesh':5880}},
+    {name:'Sesame',     emoji:'🌰',cat:'oilseed',  price:9800,msp:9267,ch:120,cp:1.2,  st:'Gujarat',       h30:[9200,9220,9240,9258,9275,9290,9305,9318,9330,9342,9352,9360,9368,9375,9382,9588,9596,9603,9609,9614,9618,9622,9625,9750,9770,9780,9786,9791,9795,9800],f:10200,fr:'Export demand from Middle East.',locs:{'Punjab':9900,'Maharashtra':9750,'Tamil Nadu':9700,'Gujarat':9600,'Uttar Pradesh':9850}},
+    {name:'Castor',     emoji:'🌰',cat:'oilseed',  price:5600,msp:0,   ch:50, cp:0.9,  st:'Gujarat',       h30:[5200,5220,5240,5255,5270,5285,5300,5312,5324,5335,5345,5355,5362,5370,5377,5383,5389,5394,5399,5403,5450,5468,5479,5488,5495,5501,5550,5562,5578,5600],f:5800,fr:'Industrial lubricant demand rising.',locs:{'Punjab':5700,'Maharashtra':5580,'Tamil Nadu':5650,'Gujarat':5450,'Uttar Pradesh':5620}},
+    // SPICES
+    {name:'Turmeric',   emoji:'🟡',cat:'spice',    price:13500,msp:0,  ch:500,cp:3.8,  st:'Andhra Pradesh',h30:[10500,10700,10900,11100,11300,11500,11700,11850,12000,12150,12300,12400,12500,12600,12700,12780,12850,12920,12980,13030,13080,13130,13180,13250,13320,13380,13420,13450,13480,13500],f:15000,fr:'Export demand pushing record prices.',locs:{'Punjab':14500,'Maharashtra':13200,'Tamil Nadu':13000,'Gujarat':13800,'Uttar Pradesh':14000}},
+    {name:'Ginger',     emoji:'🟤',cat:'spice',    price:8500, msp:0,  ch:300,cp:3.7,  st:'Kerala',        h30:[6500,6600,6720,6850,7000,7150,7300,7420,7540,7620,7700,7780,7850,7920,7980,8020,8060,8100,8150,8200,8260,8310,8350,8390,8420,8445,8465,8480,8492,8500],f:9500,fr:'Monsoon preparation demand.',locs:{'Punjab':9200,'Maharashtra':8400,'Tamil Nadu':8200,'Gujarat':8700,'Uttar Pradesh':9000}},
+    {name:'Garlic',     emoji:'🧄',cat:'spice',    price:7200, msp:0,  ch:180,cp:2.6,  st:'MP',            h30:[5800,5900,6000,6100,6200,6300,6380,6450,6520,6580,6640,6690,6730,6770,6800,6830,6860,6885,6910,6930,6950,6970,6990,7010,7050,7090,7120,7145,7168,7200],f:8000,fr:'Post-harvest gap creates shortage.',locs:{'Punjab':7500,'Maharashtra':7100,'Tamil Nadu':7400,'Gujarat':6900,'Uttar Pradesh':7050}},
+    {name:'Coriander',  emoji:'🌿',cat:'spice',    price:6800, msp:0,  ch:200,cp:3.0,  st:'Rajasthan',     h30:[5500,5550,5600,5650,5700,5750,5800,5860,5920,5970,6010,6060,6100,6150,6200,6250,6300,6360,6410,6460,6510,6560,6610,6650,6690,6720,6750,6770,6785,6800],f:7200,fr:'Rabi harvest approaching end.',locs:{'Punjab':7000,'Maharashtra':6700,'Tamil Nadu':6900,'Gujarat':6650,'Uttar Pradesh':6750}},
+    // COCONUT
+    {name:'Coconut',    emoji:'🥥',cat:'vegetable',price:2800, msp:0,  ch:80, cp:2.9,  st:'Kerala',        h30:[2400,2420,2440,2455,2470,2490,2505,2520,2535,2548,2560,2572,2582,2592,2602,2612,2620,2630,2640,2650,2663,2675,2690,2705,2720,2740,2758,2772,2785,2800],f:3000,fr:'Summer beverage demand surge.',locs:{'Punjab':3200,'Maharashtra':2900,'Tamil Nadu':2500,'Gujarat':3000,'Uttar Pradesh':3100}},
+  ];
+
+  return base.map(d=>({
+    name:d.name, emoji:d.emoji, category:d.cat,
+    price:d.price, msp:d.msp, change:d.ch, change_pct:d.cp,
+    state:d.st, history:d.h30, forecast_30d:d.f, forecast_reason:d.fr,
+    locations:d.locs
+  }));
+}
+
+/* INIT */
+window.addEventListener('load',()=>{
+  applyLangUI();
+  loadMarket(false); // smart load — instant fallback + background refresh
+  setInterval(()=> loadMarket(false), 30*60*1000); // background check every 30 min
+});
+
+window.addEventListener('resize',()=>{
+  if(allData.length) drawMainChart(allData[activeChartCrop]||allData[0]);
+  const filtered=activeFilter==='all'?allData:allData.filter(d=>d.category===activeFilter);
+  filtered.forEach((d,i)=>{const c=document.getElementById(`spark-${i}`);if(c&&d.history)drawSparkline(c,d.history.slice(-10),d.change>=0?'#10b981':'#ef4444');});
+});
+</script>
+</body>
+</html>

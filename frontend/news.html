@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming Hub – Agri News</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1628;--navy-mid:#162035;--slate:#1e293b;--slate-mid:#475569;--slate-light:#94a3b8;
+  --teal:#00b894;--teal-light:#00d4aa;--teal-bg:#f0fdf9;--teal-50:#e6faf5;--teal-100:#ccf5eb;
+  --border:#e2e8f0;--border-teal:rgba(0,184,148,0.2);--white:#ffffff;--amber:#f59e0b;--red:#ef4444;
+  --shadow-sm:0 1px 4px rgba(0,184,148,0.07),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,184,148,0.12),0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 32px rgba(0,184,148,0.15),0 4px 12px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--teal-bg);color:var(--slate);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(0,184,148,0.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+
+/* NAVBAR */
+.navbar{position:sticky;top:0;z-index:200;background:var(--navy);height:62px;display:flex;align-items:center;padding:0 2rem;box-shadow:0 2px 20px rgba(0,0,0,0.28);}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;width:100%;}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.btn-back{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:.82rem;font-weight:600;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:rgba(255,255,255,0.75);text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.btn-back:hover{background:rgba(255,255,255,0.14);color:#fff;}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-icon-wrap{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 10px rgba(0,212,170,0.4);}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:var(--white);}
+.logo-text span{color:var(--teal-light);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.lang-wrap{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:rgba(255,255,255,0.8);font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.lang-btn:hover{background:rgba(255,255,255,0.14);border-color:rgba(0,212,170,0.4);}
+.lang-drop{position:absolute;top:calc(100% + 7px);right:0;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;z-index:300;min-width:168px;display:none;box-shadow:var(--shadow-lg);}
+.lang-drop.open{display:block;animation:dropIn .15s ease;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.lang-opt{padding:10px 14px;cursor:pointer;color:var(--slate-mid);font-size:.875rem;transition:.15s;display:flex;align-items:center;gap:8px;}
+.lang-opt:hover{background:var(--teal-50);color:var(--teal);}
+.lang-opt.active{color:var(--teal);background:var(--teal-50);font-weight:700;}
+.badge-live{display:flex;align-items:center;gap:6px;background:rgba(0,184,148,0.15);border:1px solid rgba(0,212,170,0.3);border-radius:20px;padding:5px 12px;color:var(--teal-light);font-size:.78rem;font-weight:700;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal-light);box-shadow:0 0 6px var(--teal-light);animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* HERO */
+.hero-strip{position:relative;z-index:1;background:linear-gradient(135deg,var(--navy) 0%,#0f2040 50%,#0d3332 100%);padding:2.25rem 2rem 2rem;overflow:hidden;}
+.hero-strip::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,170,0.12) 0%,transparent 70%);pointer-events:none;}
+.hero-strip::after{content:'';position:absolute;bottom:-40px;left:10%;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,184,148,0.08) 0%,transparent 70%);pointer-events:none;}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.25);border-radius:20px;padding:4px 12px;color:var(--teal-light);font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;}
+.hero-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--white);margin-bottom:5px;line-height:1.15;}
+.hero-sub{color:rgba(255,255,255,.5);font-size:.875rem;margin-bottom:1.5rem;}
+.search-bar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.16);border-radius:12px;padding:9px 14px;max-width:500px;backdrop-filter:blur(10px);transition:all .2s;}
+.search-bar:focus-within{border-color:rgba(0,212,170,0.5);background:rgba(255,255,255,0.12);box-shadow:0 0 0 4px rgba(0,184,148,0.12);}
+.search-bar i{color:rgba(255,255,255,0.45);font-size:.85rem;}
+.search-bar input{flex:1;background:transparent;border:none;outline:none;color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;}
+.search-bar input::placeholder{color:rgba(255,255,255,0.38);}
+.search-bar button{background:linear-gradient(135deg,var(--teal),var(--teal-light));border:none;border-radius:8px;padding:6px 14px;color:var(--white);font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.search-bar button:hover{transform:translateY(-1px);}
+
+/* FILTER */
+.filter-wrap{background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:100;box-shadow:var(--shadow-sm);}
+.filter-inner{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:6px;overflow-x:auto;height:52px;}
+.filter-inner::-webkit-scrollbar{display:none}
+.filter-tab{display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--slate-mid);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.filter-tab:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-50);}
+.filter-tab.active{background:linear-gradient(135deg,var(--teal),var(--teal-light));border-color:transparent;color:var(--white);box-shadow:0 2px 8px rgba(0,184,148,0.3);}
+.filter-count{background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-size:.68rem;}
+.filter-tab:not(.active) .filter-count{background:var(--teal-50);color:var(--teal);border:1px solid var(--border-teal);}
+
+/* REFRESH BAR */
+.refresh-bar{max-width:1200px;margin:.75rem auto 0;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+.refresh-info{font-size:.75rem;color:var(--slate-light);display:flex;align-items:center;gap:5px;}
+.refresh-btn{display:flex;align-items:center;gap:5px;padding:6px 14px;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--teal);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;box-shadow:var(--shadow-sm);}
+.refresh-btn:hover{background:var(--teal-50);border-color:var(--border-teal);}
+.refresh-btn.loading i{animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MAIN */
+.main{max-width:1200px;margin:0 auto;padding:1rem 2rem 3rem;display:grid;grid-template-columns:1fr 290px;gap:1.5rem;align-items:start;position:relative;z-index:1;}
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+
+/* CARDS */
+.news-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:all .25s;animation:cardIn .35s ease both;box-shadow:var(--shadow-sm);}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.news-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--border-teal);}
+.news-card.bookmarked{border-color:var(--amber);box-shadow:0 2px 12px rgba(245,158,11,0.15);}
+.card-img{width:100%;height:150px;background:linear-gradient(135deg,var(--teal-50),var(--teal-100));display:flex;align-items:center;justify-content:center;font-size:2.6rem;flex-shrink:0;overflow:hidden;}
+.card-img img{width:100%;height:100%;object-fit:cover;}
+.card-body{padding:.9rem;flex:1;display:flex;flex-direction:column;gap:.45rem;}
+.card-meta{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+.card-source{font-size:.67rem;font-weight:700;border-radius:20px;padding:.12rem .55rem;}
+.card-cat{font-size:.65rem;font-weight:700;border-radius:20px;padding:.12rem .55rem;}
+.cat-schemes{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.cat-market{background:#fefce8;color:#854d0e;border:1px solid #fde68a}
+.cat-disease{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.cat-weather{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
+.cat-general{background:var(--teal-50);color:var(--teal);border:1px solid var(--border-teal)}
+.card-date{font-size:.65rem;color:var(--slate-light);margin-left:auto;}
+.card-title{font-size:.875rem;font-weight:700;color:var(--slate);line-height:1.45;flex:1;}
+.card-desc{font-size:.76rem;color:var(--slate-mid);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-footer{padding:.6rem .9rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--teal-bg);}
+.read-btn{font-size:.74rem;font-weight:700;color:var(--teal);text-decoration:none;display:flex;align-items:center;gap:.3rem;transition:.2s;}
+.read-btn:hover{gap:.55rem;color:var(--teal-light);}
+.bookmark-btn{background:transparent;border:none;cursor:pointer;color:var(--slate-light);font-size:.95rem;transition:.2s;padding:.2rem;}
+.bookmark-btn:hover{color:var(--amber);transform:scale(1.15);}
+.bookmark-btn.saved{color:var(--amber);}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,var(--teal-50) 25%,var(--teal-100) 50%,var(--teal-50) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.no-results{grid-column:1/-1;text-align:center;padding:3rem;color:var(--slate-light);}
+.no-results i{font-size:2.5rem;display:block;margin-bottom:.75rem;color:var(--teal-100);}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:12px;}
+.sb-card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.sb-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));}
+.sb-head-title{font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--teal-light);}
+.sb-head i{color:var(--teal-light);font-size:.82rem;}
+.bm-empty{padding:1.25rem 1rem;text-align:center;color:var(--slate-light);font-size:.8rem;line-height:1.65;}
+.bm-item{padding:.65rem 1rem;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--slate-mid);line-height:1.4;cursor:pointer;transition:.15s;display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;}
+.bm-item:hover{background:var(--teal-50);color:var(--teal);}
+.bm-item:last-child{border-bottom:none;}
+.bm-del{color:var(--slate-light);font-size:.72rem;cursor:pointer;padding:.1rem;transition:.15s;}
+.bm-del:hover{color:var(--red);}
+.trend-item{padding:.6rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:.65rem;cursor:pointer;transition:.15s;}
+.trend-item:hover{background:var(--teal-50);}
+.trend-item:last-child{border-bottom:none;}
+.trend-num{font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--teal-100);font-weight:800;flex-shrink:0;line-height:1.1;}
+.trend-title{font-size:.78rem;color:var(--slate-mid);line-height:1.4;}
+.src-item{padding:.55rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.65rem;font-size:.8rem;color:var(--slate-mid);}
+.src-item:last-child{border-bottom:none;}
+.src-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.src-count{margin-left:auto;font-size:.7rem;background:var(--teal-50);border:1px solid var(--border-teal);border-radius:10px;padding:1px 7px;font-weight:600;color:var(--teal);}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--slate);color:var(--white);padding:.7rem 1.25rem;border-radius:12px;font-size:.82rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:.5rem;border:1px solid rgba(0,212,170,0.2);box-shadow:var(--shadow-lg);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.main{grid-template-columns:1fr;}.sidebar{display:grid;grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.news-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.news-grid{grid-template-columns:1fr;}.main{padding:1rem;}.navbar{padding:0 1rem;}.hero-strip{padding:1.5rem 1rem;}.hero-title{font-size:1.5rem;}.sidebar{grid-template-columns:1fr;}.refresh-bar{padding:0 1rem;}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+      <a href="index.html" class="logo">
+        <div class="logo-icon-wrap">🌿</div>
+        <span class="logo-text">Farming<span>Hub</span></span>
+      </a>
+    </div>
+    <div class="nav-right">
+      <div class="lang-wrap" id="langWrap">
+        <button class="lang-btn" onclick="toggleLangMenu()">
+          <span id="langFlag">🇬🇧</span><span id="langLabel">English</span>
+          <i class="fas fa-chevron-down" style="font-size:.62rem;opacity:.7"></i>
+        </button>
+        <div class="lang-drop" id="langDrop">
+          <div class="lang-opt active" data-code="en" onclick="setLang('en','🇬🇧','English')">🇬🇧 &nbsp;English</div>
+          <div class="lang-opt" data-code="ta" onclick="setLang('ta','🇮🇳','தமிழ்')">🇮🇳 &nbsp;தமிழ் (Tamil)</div>
+          <div class="lang-opt" data-code="hi" onclick="setLang('hi','🇮🇳','हिंदी')">🇮🇳 &nbsp;हिंदी (Hindi)</div>
+        </div>
+      </div>
+      <div class="badge-live"><div class="live-dot"></div> <span id="liveBadgeText">Live News</span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="hero-strip">
+  <div class="hero-inner">
+    <div class="hero-kicker"><i class="fas fa-satellite-dish"></i> POWERED BY ZENVORA</div>
+    <div class="hero-title">🌾 <span id="heroTitle">Agri News</span></div>
+    <div class="hero-sub" id="heroSub">Latest agriculture news from across India — powered by AI</div>
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search news, crops, schemes..." oninput="filterNews()">
+      <button onclick="filterNews()" id="searchBtn">Search</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-wrap">
+  <div class="filter-inner">
+    <button class="filter-tab active" data-cat="all" onclick="setCategory('all')">🌐 <span id="tab-all">All News</span> <span class="filter-count" id="cnt-all">0</span></button>
+    <button class="filter-tab" data-cat="market" onclick="setCategory('market')">💹 <span id="tab-market">Market & MSP</span> <span class="filter-count" id="cnt-market">0</span></button>
+    <button class="filter-tab" data-cat="schemes" onclick="setCategory('schemes')">🏛 <span id="tab-schemes">Govt Schemes</span> <span class="filter-count" id="cnt-schemes">0</span></button>
+    <button class="filter-tab" data-cat="disease" onclick="setCategory('disease')">🐛 <span id="tab-disease">Crop Disease</span> <span class="filter-count" id="cnt-disease">0</span></button>
+    <button class="filter-tab" data-cat="weather" onclick="setCategory('weather')">🌦 <span id="tab-weather">Weather</span> <span class="filter-count" id="cnt-weather">0</span></button>
+    <button class="filter-tab" data-cat="bookmarks" onclick="setCategory('bookmarks')">🔖 <span id="tab-bookmarks">Saved</span> <span class="filter-count" id="cnt-bookmarks">0</span></button>
+  </div>
+</div>
+
+<div class="refresh-bar">
+  <div class="refresh-info"><i class="fas fa-circle" style="color:var(--teal-light);font-size:.45rem;"></i><span id="lastFetch">Loading...</span></div>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadNews(true)">
+    <i class="fas fa-rotate-right"></i><span id="refreshBtnText">Refresh</span>
+  </button>
+</div>
+
+<div class="main">
+  <div><div class="news-grid" id="newsGrid"></div></div>
+  <div class="sidebar">
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-bookmark"></i><span class="sb-head-title" id="sbBmTitle">Saved Articles</span></div>
+      <div id="bookmarkList"></div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-fire"></i><span class="sb-head-title" id="sbTrTitle">Trending Topics</span></div>
+      <div id="trendingList"></div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-newspaper"></i><span class="sb-head-title" id="sbSrcTitle">News Sources</span></div>
+      <div id="sourceList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GROQ_KEY  = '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';
+const GROQ_URL  = 'https://api.groq.com/openai/v1/chat/completions';
+const RSS_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
+
+const RSS_FEEDS = [
+  {name:'Krishi Jagran',     url:'https://krishijagran.com/feed/',                                   color:'#00b894'},
+  {name:'The Hindu',         url:'https://www.thehindu.com/sci-tech/agriculture/feeder/default.rss', color:'#c0392b'},
+  {name:'Financial Express', url:'https://www.financialexpress.com/agriculture/feed/',               color:'#2980b9'},
+  {name:'Business Standard', url:'https://www.business-standard.com/rss/agriculture-news.rss',       color:'#8e44ad'},
+  {name:'AgriMint',          url:'https://agrimint.com/feed/',                                       color:'#27ae60'},
+];
+
+const CATEGORIES = {
+  market:  ['msp','price','market','commodity','rate','mandis','apmc','crop price','wheat','paddy','onion','export','import','procurement'],
+  schemes: ['scheme','subsidy','kisan','government','pm-kisan','loan','insurance','pmfby','credit','yojana','nabard','kcc'],
+  disease: ['disease','pest','fungus','blight','blast','virus','insect','worm','spray','fungicide','pesticide','treatment','infestation'],
+  weather: ['weather','rain','monsoon','drought','flood','temperature','forecast','cyclone','heatwave','irrigation','rainfall'],
+};
+
+const SRC_COLORS = {'Krishi Jagran':'#00b894','The Hindu':'#c0392b','Financial Express':'#2980b9','Business Standard':'#8e44ad','AgriMint':'#27ae60','DD Kisan':'#e67e22'};
+const IMG_EMOJI  = {market:'💹',schemes:'🏛',disease:'🌿',weather:'🌦',general:'🌾'};
+
+/* ── UI TRANSLATIONS ── */
+const T = {
+  en:{
+    heroTitle:'Agri News', heroSub:'Latest agriculture news from India — powered by AI',
+    search:'Search news, crops, schemes...', searchBtn:'Search', liveBadge:'Live News',
+    refresh:'Refresh', refreshing:'Refreshing...', lastFetch:'Updated just now',
+    tabs:{all:'All News',market:'Market & MSP',schemes:'Govt Schemes',disease:'Crop Disease',weather:'Weather',bookmarks:'Saved'},
+    sbBm:'Saved Articles', sbTr:'Trending Topics', sbSrc:'News Sources',
+    bmEmpty:'No saved articles yet.\nClick 🔖 on any card to save.',
+    noResults:'No articles found', noResultsSub:'Try a different filter or search term',
+    readMore:'Read More',
+    cat:{market:'💹 Market',schemes:'🏛 Schemes',disease:'🐛 Disease',weather:'🌦 Weather',general:'🌾 Agri'},
+    trending:['MSP prices kharif 2025','PM-KISAN 19th installment','Paddy blast disease','Drip irrigation subsidy TN','Organic farming Jeevamrutha'],
+    /* Groq system instruction */
+    groqSystem: 'You are a JSON generator. You ONLY output valid JSON arrays. No markdown. No explanation. No code blocks. Just raw JSON starting with [ and ending with ].',
+    groqLang:   'English',
+    groqScript: 'Write all "title" and "desc" values in English only.',
+  },
+  ta:{
+    heroTitle:'விவசாய செய்திகள்', heroSub:'இந்தியா முழுவதும் விவசாய செய்திகள் — AI மூலம்',
+    search:'செய்திகள், பயிர்கள், திட்டங்களை தேடுங்கள்...', searchBtn:'தேடு', liveBadge:'நேரடி செய்திகள்',
+    refresh:'புதுப்பி', refreshing:'புதுப்பிக்கிறது...', lastFetch:'இப்போது புதுப்பிக்கப்பட்டது',
+    tabs:{all:'அனைத்து செய்திகள்',market:'சந்தை & MSP',schemes:'அரசு திட்டங்கள்',disease:'பயிர் நோய்',weather:'வானிலை',bookmarks:'சேமித்தவை'},
+    sbBm:'சேமித்த கட்டுரைகள்', sbTr:'பிரபலமான தலைப்புகள்', sbSrc:'செய்தி ஆதாரங்கள்',
+    bmEmpty:'இன்னும் சேமிக்கப்பட்ட கட்டுரைகள் இல்லை.\n🔖 அழுத்தி சேமிக்கவும்.',
+    noResults:'கட்டுரைகள் கிடைக்கவில்லை', noResultsSub:'வேறு வடிகட்டி முயற்சிக்கவும்',
+    readMore:'மேலும் படிக்க',
+    cat:{market:'💹 சந்தை',schemes:'🏛 திட்டங்கள்',disease:'🐛 நோய்',weather:'🌦 வானிலை',general:'🌾 விவசாயம்'},
+    trending:['கரீஃப் 2025 MSP விலைகள்','PM-KISAN 19வது தவணை','நெல் பிளாஸ்ட் நோய்','TN சொட்டு நீர் மானியம்','இயற்கை வேளாண்மை'],
+    groqSystem: 'நீங்கள் ஒரு JSON உருவாக்கி. நீங்கள் ONLY valid JSON arrays மட்டுமே வெளியிடுவீர்கள். markdown இல்லை. விளக்கம் இல்லை. code blocks இல்லை. [ உடன் தொடங்கி ] உடன் முடியும் raw JSON மட்டுமே.',
+    groqLang:   'Tamil',
+    groqScript: 'MANDATORY: Write ALL "title" and "desc" values ONLY in Tamil script (தமிழ் எழுத்துக்கள்). Do NOT write a single English word in title or desc — only Tamil characters. Technical terms like MSP, PM-KISAN, NPK, KCC may remain in English only inside the text.',
+  },
+  hi:{
+    heroTitle:'कृषि समाचार', heroSub:'पूरे भारत से ताज़ी कृषि खबरें — AI द्वारा संचालित',
+    search:'खबरें, फसलें, योजनाएं खोजें...', searchBtn:'खोजें', liveBadge:'लाइव समाचार',
+    refresh:'ताज़ा करें', refreshing:'अपडेट हो रहा है...', lastFetch:'अभी अपडेट हुआ',
+    tabs:{all:'सभी खबरें',market:'बाजार & MSP',schemes:'सरकारी योजनाएं',disease:'फसल रोग',weather:'मौसम',bookmarks:'सहेजे गए'},
+    sbBm:'सहेजे गए लेख', sbTr:'ट्रेंडिंग विषय', sbSrc:'समाचार स्रोत',
+    bmEmpty:'अभी तक कोई सहेजा गया लेख नहीं।\n🔖 किसी भी कार्ड पर दबाएं।',
+    noResults:'कोई लेख नहीं मिला', noResultsSub:'अलग फ़िल्टर आज़माएं',
+    readMore:'और पढ़ें',
+    cat:{market:'💹 बाजार',schemes:'🏛 योजनाएं',disease:'🐛 रोग',weather:'🌦 मौसम',general:'🌾 कृषि'},
+    trending:['खरीफ 2025 MSP कीमतें','PM-KISAN 19वीं किस्त','धान ब्लास्ट रोग','ड्रिप सिंचाई सब्सिडी','जैविक खेती जीवामृत'],
+    groqSystem: 'आप एक JSON generator हैं। आप ONLY valid JSON arrays आउटपुट करते हैं। कोई markdown नहीं। कोई explanation नहीं। कोई code blocks नहीं। सिर्फ raw JSON जो [ से शुरू हो और ] पर खत्म हो।',
+    groqLang:   'Hindi',
+    groqScript: 'MANDATORY: सभी "title" और "desc" values केवल हिंदी देवनागरी लिपि में लिखें। एक भी English word title या desc में नहीं — केवल हिंदी। MSP, PM-KISAN, NPK, KCC जैसे technical terms अंदर English में रह सकते हैं।',
+  }
+};
+
+let currentLang = localStorage.getItem('news_lang') || 'en';
+let currentCat  = 'all';
+let allArticles = [];
+let bookmarks   = JSON.parse(localStorage.getItem('agri_bookmarks') || '[]');
+
+/* ── LANGUAGE ── */
+function toggleLangMenu(){ document.getElementById('langDrop').classList.toggle('open'); }
+
+function setLang(code, flag, label) {
+  currentLang = code;
+  localStorage.setItem('news_lang', code);
+  document.getElementById('langFlag').textContent  = flag;
+  document.getElementById('langLabel').textContent = label;
+  document.getElementById('langDrop').classList.remove('open');
+  document.querySelectorAll('.lang-opt').forEach(el =>
+    el.classList.toggle('active', el.dataset.code === code)
+  );
+  applyUI();
+  loadNews(true);
+}
+
+function applyUI() {
+  const L = T[currentLang];
+  document.getElementById('heroTitle').textContent          = L.heroTitle;
+  document.getElementById('heroSub').textContent            = L.heroSub;
+  document.getElementById('searchInput').placeholder        = L.search;
+  document.getElementById('searchBtn').textContent          = L.searchBtn;
+  document.getElementById('liveBadgeText').textContent      = L.liveBadge;
+  document.getElementById('refreshBtnText').textContent     = L.refresh;
+  document.getElementById('sbBmTitle').textContent          = L.sbBm;
+  document.getElementById('sbTrTitle').textContent          = L.sbTr;
+  document.getElementById('sbSrcTitle').textContent         = L.sbSrc;
+  Object.keys(L.tabs).forEach(k => {
+    const el = document.getElementById('tab-' + k);
+    if (el) el.textContent = L.tabs[k];
+  });
+  renderTrending();
+  renderBookmarkSidebar();
+}
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('langWrap').contains(e.target))
+    document.getElementById('langDrop').classList.remove('open');
+});
+
+/* ── FETCH ── */
+async function loadNews(force) {
+  const L   = T[currentLang];
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('loading');
+  document.getElementById('refreshBtnText').textContent = L.refreshing;
+  showSkeletons();
+
+  const rss = await tryRSS();
+  if (rss.length >= 6) {
+    allArticles = rss;
+    document.getElementById('lastFetch').textContent = `${L.lastFetch} · ${rss.length} articles · RSS`;
+  } else {
+    const ai = await fetchGroqNews();
+    allArticles = [...rss, ...ai];
+    document.getElementById('lastFetch').textContent = `${L.lastFetch} · ${allArticles.length} articles · AI`;
+  }
+
+  allArticles.sort((a,b) => new Date(b.pubDate) - new Date(a.pubDate));
+  updateCounts();
+  renderNews(getFiltered());
+  renderBookmarkSidebar();
+  renderSources();
+  btn.classList.remove('loading');
+  document.getElementById('refreshBtnText').textContent = L.refresh;
+}
+
+async function tryRSS() {
+  const results = await Promise.allSettled(RSS_FEEDS.map(async f => {
+    try {
+      const r = await fetch(`${RSS_PROXY}${encodeURIComponent(f.url)}&count=12`,{signal:AbortSignal.timeout(5000)});
+      const d = await r.json();
+      if (d.status !== 'ok' || !d.items?.length) return [];
+      return d.items.map(item => ({
+        id:       'rss_' + btoa(encodeURIComponent(item.link||item.title||Math.random()+'').slice(0,60)).slice(0,16),
+        title:    item.title || '',
+        desc:     (item.description||item.content||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180),
+        link:     item.link || '#',
+        image:    item.thumbnail || item.enclosure?.link || '',
+        source:   f.name, color: f.color,
+        pubDate:  item.pubDate || new Date().toISOString(),
+        category: categorize(item.title + ' ' + (item.description||'')),
+        isAI:     false,
+      }));
+    } catch { return []; }
+  }));
+  return results.flatMap(r => r.status==='fulfilled' ? r.value : []);
+}
+
+function getCategoryImage(cat) {
+  const images = {
+    market:  ['https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&q=80','https://images.unsplash.com/photo-1573246123716-6b1782bfc499?w=400&q=80'],
+    schemes: ['https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=80','https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&q=80'],
+    disease: ['https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80','https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=400&q=80'],
+    weather: ['https://images.unsplash.com/photo-1504608524841-42f1e531919a?w=400&q=80','https://images.unsplash.com/photo-1530908295418-a12e326966ba?w=400&q=80'],
+    general: ['https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400&q=80','https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=400&q=80','https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=400&q=80'],
+  };
+  const list = images[cat] || images.general;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+/* ── FIXED: Groq with system role + per-language instruction ── */
+async function fetchGroqNews() {
+  const L     = T[currentLang];
+  const today = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  /* System message enforces JSON-only output */
+  const systemMsg = L.groqSystem;
+
+  /* User message: language script rule FIRST, then content */
+  const userMsg = `${L.groqScript}
+
+Generate 18 realistic Indian agriculture news articles dated ${today}.
+Return a JSON array of exactly 18 objects. Each object has these keys:
+  "title"    : news headline (${L.groqLang} only)
+  "desc"     : 1-2 sentence summary (${L.groqLang} only)
+  "category" : one of "market", "schemes", "disease", "weather", "general"
+  "source"   : one of "Krishi Jagran", "The Hindu", "AgriMint", "Financial Express", "DD Kisan"
+  "hoursAgo" : integer between 1 and 48
+
+Cover these topics: MSP prices, PM-KISAN, paddy/cotton/wheat diseases, monsoon forecast, fertilizer shortage, govt subsidies, organic farming, drip irrigation, soil testing, crop insurance.
+States to mention: Tamil Nadu, Punjab, Maharashtra, Andhra Pradesh, Uttar Pradesh.
+
+Output ONLY the JSON array. Start with [ and end with ]. No other text.`;
+
+  try {
+    const resp = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          {role: 'system', content: systemMsg},
+          {role: 'user',   content: userMsg}
+        ],
+        max_tokens:  3800,
+        temperature: 0.75,
+      })
+    });
+
+    if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
+
+    const data = await resp.json();
+    if (!data.choices?.[0]?.message?.content) throw new Error('Empty Groq response');
+
+    let raw = data.choices[0].message.content.trim();
+
+    /* Strip any accidental markdown fences */
+    raw = raw.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+
+    /* Find the JSON array even if there's leading/trailing text */
+    const start = raw.indexOf('[');
+    const end   = raw.lastIndexOf(']');
+    if (start === -1 || end === -1) throw new Error('No JSON array found');
+    raw = raw.slice(start, end + 1);
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('Not an array');
+
+    return parsed.map((item, i) => ({
+      id:       'ai_' + i + '_' + Date.now(),
+      title:    String(item.title  || '').trim(),
+      desc:     String(item.desc   || '').trim(),
+      link:     '#',
+      image:    getCategoryImage(item.category || 'general'),
+      source:   item.source   || 'Krishi Jagran',
+      color:    SRC_COLORS[item.source] || '#00b894',
+      pubDate:  new Date(Date.now() - (Number(item.hoursAgo)||1) * 3600000).toISOString(),
+      category: item.category || 'general',
+      isAI:     true,
+    }));
+  } catch(e) {
+    console.error('Groq news error:', e);
+    showToast('⚠️ AI fetch failed, retrying…');
+    /* Retry once with a simpler prompt */
+    return fetchGroqNewsSimple();
+  }
+}
+
+/* Fallback simpler prompt if first attempt fails */
+async function fetchGroqNewsSimple() {
+  const L = T[currentLang];
+  try {
+    const resp = await fetch(GROQ_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},
+      body: JSON.stringify({
+        model:'llama-3.3-70b-versatile',
+        messages:[
+          {role:'system', content:'Output only a JSON array. No markdown.'},
+          {role:'user',   content:`Generate 12 Indian farming news items in ${L.groqLang}. JSON array of objects with keys: title (${L.groqLang}), desc (${L.groqLang}), category (market/schemes/disease/weather/general), source (Krishi Jagran or The Hindu), hoursAgo (1-24). ${L.groqScript} Only JSON array, nothing else.`}
+        ],
+        max_tokens:2000, temperature:0.6,
+      })
+    });
+    const data = await resp.json();
+    let raw = (data.choices?.[0]?.message?.content || '').trim()
+                .replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+    const s = raw.indexOf('['), e = raw.lastIndexOf(']');
+    if (s === -1) return [];
+    const parsed = JSON.parse(raw.slice(s, e+1));
+    return parsed.map((item,i)=>({
+      id:'ai2_'+i+'_'+Date.now(), title:String(item.title||''), desc:String(item.desc||''),
+      link:'#', image:getCategoryImage(item.category||'general'),
+      source:item.source||'Krishi Jagran', color:SRC_COLORS[item.source]||'#00b894',
+      pubDate:new Date(Date.now()-(Number(item.hoursAgo)||1)*3600000).toISOString(),
+      category:item.category||'general', isAI:true,
+    }));
+  } catch { return []; }
+}
+
+function categorize(text) {
+  const t = text.toLowerCase();
+  for (const [cat,words] of Object.entries(CATEGORIES))
+    if (words.some(w => t.includes(w))) return cat;
+  return 'general';
+}
+
+/* ── FILTER ── */
+function setCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.cat===cat));
+  document.getElementById('searchInput').value = '';
+  renderNews(getFiltered());
+}
+
+function filterNews() { renderNews(getFiltered()); }
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = currentCat==='bookmarks' ? allArticles.filter(a=>bookmarks.includes(a.id))
+           : currentCat==='all'       ? [...allArticles]
+           : allArticles.filter(a=>a.category===currentCat);
+  if (q) list = list.filter(a =>
+    a.title.toLowerCase().includes(q)||a.desc.toLowerCase().includes(q)||a.source.toLowerCase().includes(q)
+  );
+  return list;
+}
+
+/* ── RENDER ── */
+function renderNews(list) {
+  const L    = T[currentLang];
+  const grid = document.getElementById('newsGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results"><i class="fas fa-seedling"></i><p>${L.noResults}</p><small>${L.noResultsSub}</small></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((a,i) => {
+    const saved    = bookmarks.includes(a.id);
+    const catLabel = L.cat[a.category] || '🌾 Agri';
+    const clr      = a.color || '#00b894';
+    const delay    = Math.min(i,8)*45;
+    const imgHtml  = a.image
+      ? `<div class="card-img"><img src="${a.image}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='${IMG_EMOJI[a.category]||'🌾'}'"></div>`
+      : `<div class="card-img">${IMG_EMOJI[a.category]||'🌾'}</div>`;
+    return `<div class="news-card${saved?' bookmarked':''}" id="card-${a.id}" style="animation-delay:${delay}ms">
+      ${imgHtml}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="card-source" style="color:${clr};background:${clr}18;border:1px solid ${clr}30">${a.source}</span>
+          <span class="card-cat cat-${a.category}">${catLabel}</span>
+          <span class="card-date">${formatDate(a.pubDate)}</span>
+        </div>
+        <div class="card-title">${a.title}</div>
+        <div class="card-desc">${a.desc}</div>
+      </div>
+      <div class="card-footer">
+        ${a.link!=='#'
+          ?`<a href="${a.link}" target="_blank" class="read-btn">${L.readMore} <i class="fas fa-arrow-right"></i></a>`
+          :`<span></span>`}
+        <button class="bookmark-btn${saved?' saved':''}" onclick="toggleBookmark('${a.id}',event)">
+          <i class="fa${saved?'s':'r'} fa-bookmark"></i>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showSkeletons() {
+  document.getElementById('newsGrid').innerHTML = Array(6).fill(`
+    <div class="news-card">
+      <div class="skeleton" style="height:150px;border-radius:0"></div>
+      <div class="card-body" style="gap:.5rem">
+        <div class="skeleton" style="height:10px;width:45%;border-radius:6px"></div>
+        <div class="skeleton" style="height:14px;width:90%;border-radius:6px"></div>
+        <div class="skeleton" style="height:10px;border-radius:6px"></div>
+        <div class="skeleton" style="height:10px;width:65%;border-radius:6px"></div>
+      </div>
+    </div>`).join('');
+}
+
+function formatDate(str) {
+  try {
+    const diff = Math.floor((Date.now()-new Date(str))/60000);
+    if (diff<60)   return diff+'m ago';
+    if (diff<1440) return Math.floor(diff/60)+'h ago';
+    return new Date(str).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  } catch { return 'Today'; }
+}
+
+function updateCounts() {
+  document.getElementById('cnt-all').textContent       = allArticles.length;
+  document.getElementById('cnt-market').textContent    = allArticles.filter(a=>a.category==='market').length;
+  document.getElementById('cnt-schemes').textContent   = allArticles.filter(a=>a.category==='schemes').length;
+  document.getElementById('cnt-disease').textContent   = allArticles.filter(a=>a.category==='disease').length;
+  document.getElementById('cnt-weather').textContent   = allArticles.filter(a=>a.category==='weather').length;
+  document.getElementById('cnt-bookmarks').textContent = bookmarks.length;
+}
+
+function renderTrending() {
+  document.getElementById('trendingList').innerHTML = T[currentLang].trending.map((t,i)=>`
+    <div class="trend-item" onclick="searchFor('${t}')">
+      <span class="trend-num">${i+1}</span><span class="trend-title">${t}</span>
+    </div>`).join('');
+}
+
+function renderSources() {
+  const counts = {};
+  allArticles.forEach(a=>{ counts[a.source]=(counts[a.source]||0)+1; });
+  document.getElementById('sourceList').innerHTML = Object.entries(counts)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([src,cnt])=>`
+      <div class="src-item">
+        <span class="src-dot" style="background:${SRC_COLORS[src]||'#00b894'}"></span>
+        <span>${src}</span><span class="src-count">${cnt}</span>
+      </div>`).join('');
+}
+
+function renderBookmarkSidebar() {
+  const L     = T[currentLang];
+  const el    = document.getElementById('bookmarkList');
+  const saved = allArticles.filter(a=>bookmarks.includes(a.id));
+  if (!saved.length) { el.innerHTML=`<div class="bm-empty">${L.bmEmpty.replace('\n','<br>')}</div>`; return; }
+  el.innerHTML = saved.slice(0,5).map(a=>`
+    <div class="bm-item">
+      <span onclick="window.open('${a.link}','_blank')" style="flex:1">${a.title.slice(0,58)}${a.title.length>58?'...':''}</span>
+      <span class="bm-del" onclick="toggleBookmark('${a.id}',event)"><i class="fas fa-times"></i></span>
+    </div>`).join('');
+}
+
+/* ── BOOKMARKS ── */
+function toggleBookmark(id, e) {
+  e.stopPropagation();
+  const idx = bookmarks.indexOf(id);
+  if (idx===-1) { bookmarks.push(id); showToast('🔖 Saved!'); }
+  else          { bookmarks.splice(idx,1); showToast('🗑 Removed'); }
+  localStorage.setItem('agri_bookmarks', JSON.stringify(bookmarks));
+  updateCounts(); renderBookmarkSidebar();
+  const card = document.getElementById('card-'+id);
+  if (card) {
+    const s = bookmarks.includes(id);
+    card.classList.toggle('bookmarked',s);
+    const btn = card.querySelector('.bookmark-btn');
+    if (btn) { btn.classList.toggle('saved',s); btn.innerHTML=`<i class="fa${s?'s':'r'} fa-bookmark"></i>`; }
+  }
+}
+
+function searchFor(term) {
+  document.getElementById('searchInput').value = term;
+  setCategory('all'); filterNews();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ── INIT ── */
+window.onload = () => {
+  const flags  = {en:'🇬🇧',ta:'🇮🇳',hi:'🇮🇳'};
+  const labels = {en:'English',ta:'தமிழ்',hi:'हिंदी'};
+  document.getElementById('langFlag').textContent  = flags[currentLang];
+  document.getElementById('langLabel').textContent = labels[currentLang];
+  document.querySelectorAll('.lang-opt').forEach(el =>
+    el.classList.toggle('active', el.dataset.code === currentLang)
+  );
+  applyUI();
+  loadNews();
+  setInterval(loadNews, 10*60*1000);
+};
+</script>
+</body>
+</html>

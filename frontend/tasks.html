@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming Hub – Farm Tasks</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#00b894;--primary-dk:#009d7f;--primary-lt:#00d4aa;--accent:#00d4aa;
+  --green-50:#f0fdf9;--green-100:#ccfbef;--green-200:#99f6e0;
+  --gold:#f59e0b;--gold-lt:#fef3c7;--gold-dk:#d97706;
+  --sky:#38bdf8;--red:#ef4444;--purple:#8b5cf6;
+  --navy:#0a1628;
+  --white:#fff;--gray-50:#f0fdf9;--gray-100:#e0faf3;--gray-200:#b3f0e0;
+  --gray-300:#6ddec8;--gray-400:#3cbda4;--gray-600:#007a65;--gray-800:#004d3f;
+  --shadow-sm:0 1px 4px rgba(0,184,148,0.08);
+  --shadow-md:0 4px 16px rgba(0,184,148,0.13);
+  --shadow-lg:0 8px 32px rgba(0,184,148,0.18);
+  --xp-color:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Sora',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh}
+.navbar{background:var(--navy);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-sm)}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--primary-lt));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--primary-lt);font-weight:700}
+.nav-left{display:flex;align-items:center;gap:.75rem}
+.nav-btn{display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;background:rgba(0,184,148,0.12);border:1px solid rgba(0,184,148,0.25);border-radius:8px;color:var(--primary-lt);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;text-decoration:none;transition:all .2s}
+.nav-btn:hover{background:rgba(0,184,148,0.22)}
+.lang-wrap{position:relative}
+.lang-btn{display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;background:rgba(0,184,148,0.1);border:1px solid rgba(0,184,148,0.2);border-radius:8px;color:var(--primary-lt);font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif}
+.lang-drop{position:absolute;top:calc(100% + 6px);right:0;background:#0f1f3d;border:1px solid rgba(0,184,148,0.2);border-radius:10px;min-width:165px;z-index:300;display:none;overflow:hidden;box-shadow:var(--shadow-lg)}
+.lang-drop.open{display:block;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.lang-opt{padding:.65rem 1rem;cursor:pointer;color:rgba(255,255,255,0.6);font-size:.85rem;transition:.15s}
+.lang-opt:hover{background:rgba(0,184,148,0.1);color:var(--primary-lt)}
+.lang-opt.active{color:var(--primary-lt);font-weight:700;background:rgba(0,184,148,0.08)}
+.player-hero{background:linear-gradient(135deg,var(--navy) 0%,#0f2040 55%,#0a2e28 100%);padding:1.75rem 2rem;position:relative;overflow:hidden}
+.player-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(0,184,148,0.15),transparent 60%);pointer-events:none}
+.player-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;position:relative;flex-wrap:wrap}
+.avatar-wrap{position:relative;flex-shrink:0}
+.avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dk));display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid rgba(255,255,255,.3);box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.level-badge{position:absolute;bottom:-4px;right:-4px;background:var(--gold);color:var(--navy);font-size:.65rem;font-weight:700;border-radius:12px;padding:.15rem .45rem;border:2px solid var(--white);font-family:'Space Mono',monospace}
+.player-info{flex:1;min-width:200px}
+.player-name{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--white);margin-bottom:.15rem}
+.player-title{font-size:.8rem;color:rgba(255,255,255,.55);margin-bottom:.75rem}
+.xp-bar-wrap{background:rgba(255,255,255,.1);border-radius:20px;height:10px;overflow:hidden;margin-bottom:.3rem;max-width:300px}
+.xp-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--primary-lt));transition:width 1s cubic-bezier(.4,0,.2,1)}
+.xp-text{font-size:.72rem;color:rgba(255,255,255,.5);font-family:'Space Mono',monospace}
+.hero-stats{display:flex;gap:1rem;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.6rem 1rem;text-align:center;min-width:80px}
+.hstat-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--white)}
+.hstat-lbl{font-size:.65rem;color:rgba(255,255,255,.45);margin-top:.1rem}
+.hstat-val.gold{color:var(--gold)}
+.hstat-val.fire{color:#fb923c}
+.streak-banner{max-width:1100px;margin:.75rem auto;padding:0 2rem;display:flex;align-items:center;gap:1rem}
+.streak-card{background:var(--gold-lt);border:1.5px solid #fde68a;border-radius:12px;padding:.65rem 1.25rem;display:flex;align-items:center;gap:.75rem;flex:1}
+.streak-fire{font-size:1.5rem;animation:flicker 1.5s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.1) rotate(3deg)}}
+.streak-num{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--gold-dk);line-height:1}
+.streak-lbl{font-size:.72rem;color:#92400e}
+.today-card{background:var(--green-50);border:1.5px solid var(--green-100);border-radius:12px;padding:.65rem 1.25rem;display:flex;align-items:center;gap:.75rem}
+.today-icon{font-size:1.3rem}
+.today-done{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--primary-dk);line-height:1}
+.today-lbl{font-size:.72rem;color:var(--gray-600)}
+.main{max-width:1100px;margin:0 auto;padding:1rem 2rem 3rem;display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gray-800)}
+.add-btn{display:flex;align-items:center;gap:.4rem;padding:.45rem 1rem;background:linear-gradient(135deg,var(--primary-dk),var(--primary));border:none;border-radius:8px;color:var(--white);font-size:.82rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;box-shadow:var(--shadow-sm);text-decoration:none}
+.add-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.task-tabs{display:flex;gap:.4rem;margin-bottom:1rem;overflow-x:auto;padding-bottom:.25rem}
+.task-tabs::-webkit-scrollbar{display:none}
+.ttab{padding:.35rem .85rem;border-radius:20px;border:1.5px solid var(--green-200);background:transparent;color:var(--gray-600);font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;transition:all .2s}
+.ttab:hover{border-color:var(--primary);color:var(--primary-dk)}
+.ttab.active{background:var(--primary);border-color:var(--primary);color:var(--white)}
+.task-list{display:flex;flex-direction:column;gap:.65rem}
+.task-card{background:var(--white);border:1.5px solid var(--green-100);border-radius:14px;padding:1rem 1.1rem;display:flex;align-items:center;gap:.9rem;transition:all .25s;position:relative;overflow:hidden;animation:slideUp .3s ease both}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.task-card:hover{border-color:var(--green-200);box-shadow:var(--shadow-md);transform:translateX(3px)}
+.task-card.done{opacity:.6;background:var(--gray-50)}
+.task-card.done .task-title{text-decoration:line-through;color:var(--gray-400)}
+.task-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.task-card.pri-high::before{background:var(--red)}
+.task-card.pri-medium::before{background:var(--gold)}
+.task-card.pri-low::before{background:var(--primary-lt)}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--green-200);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:transparent}
+.task-check:hover{border-color:var(--primary);background:var(--green-50)}
+.task-check.checked{background:linear-gradient(135deg,var(--primary-dk),var(--primary));border-color:var(--primary);color:var(--white)}
+.task-check i{font-size:.65rem;display:none}
+.task-check.checked i{display:block}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:.9rem;font-weight:600;color:var(--gray-800);margin-bottom:.2rem}
+.task-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.task-cat{font-size:.65rem;font-weight:700;border-radius:20px;padding:.1rem .5rem}
+.cat-irrigation{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.cat-fertilizer{background:var(--gold-lt);color:#854d0e;border:1px solid #fde68a}
+.cat-pestspray{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.cat-harvesting{background:var(--green-50);color:var(--primary-dk);border:1px solid var(--green-100)}
+.cat-custom{background:#faf5ff;color:#7c3aed;border:1px solid #e9d5ff}
+.cat-soiltest{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.task-due{font-size:.68rem;color:var(--gray-400);display:flex;align-items:center;gap:.25rem}
+.task-due.overdue{color:var(--red);font-weight:600}
+.task-xp{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--gold-dk);background:var(--gold-lt);border:1px solid #fde68a;border-radius:8px;padding:.1rem .45rem;font-weight:700}
+.task-actions{display:flex;gap:.3rem;flex-shrink:0}
+.task-del{background:transparent;border:none;cursor:pointer;color:var(--green-200);font-size:.85rem;padding:.25rem;border-radius:6px;transition:.2s}
+.task-del:hover{color:var(--red);background:#fef2f2}
+@keyframes burst{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(0.9)}100%{transform:scale(1)}}
+.task-check.checked{animation:burst .4s ease}
+.xp-popup{position:fixed;pointer-events:none;font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--primary);z-index:999;animation:floatUp .9s ease forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--gray-400)}
+.empty-icon{font-size:3rem;margin-bottom:.75rem}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:500}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:20px;padding:1.75rem;width:440px;max-width:95vw;box-shadow:var(--shadow-lg);animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gray-800)}
+.modal-close{background:transparent;border:none;cursor:pointer;color:var(--gray-400);font-size:1.1rem;padding:.25rem;border-radius:6px;transition:.2s}
+.modal-close:hover{color:var(--red);background:#fef2f2}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:.78rem;font-weight:700;color:var(--gray-600);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px}
+.form-input{width:100%;padding:.65rem .9rem;border:1.5px solid var(--green-100);border-radius:10px;font-family:'Sora',sans-serif;font-size:.88rem;color:var(--gray-800);outline:none;transition:border-color .2s;background:var(--white)}
+.form-input:focus{border-color:var(--primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.75rem}
+.preset-btn{padding:.5rem .4rem;border:1.5px solid var(--green-100);border-radius:8px;background:transparent;cursor:pointer;font-size:.75rem;color:var(--gray-600);font-family:'Sora',sans-serif;transition:all .2s;text-align:center}
+.preset-btn:hover{border-color:var(--primary);color:var(--primary-dk);background:var(--green-50)}
+.preset-btn.selected{border-color:var(--primary);background:var(--primary);color:var(--white)}
+.submit-btn{width:100%;padding:.8rem;background:linear-gradient(135deg,var(--primary-dk),var(--primary));border:none;border-radius:10px;color:var(--white);font-size:.95rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;margin-top:.25rem}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.sidebar{display:flex;flex-direction:column;gap:1rem}
+.sb-card{background:var(--white);border:1.5px solid var(--green-100);border-radius:16px;overflow:hidden}
+.sb-head{padding:.9rem 1.1rem;border-bottom:1px solid var(--green-50);display:flex;align-items:center;gap:.5rem}
+.sb-head-title{font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray-600)}
+.sb-head i{color:var(--primary);font-size:.85rem}
+.badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.9rem}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.6rem .3rem;border-radius:10px;border:1.5px solid var(--green-100);text-align:center;transition:.2s;cursor:default}
+.badge-item.earned{border-color:var(--gold);background:var(--gold-lt)}
+.badge-item.locked{opacity:.4;filter:grayscale(1)}
+.badge-emoji{font-size:1.6rem}
+.badge-name{font-size:.6rem;font-weight:700;color:var(--gray-600);line-height:1.2}
+.badge-item.earned .badge-name{color:var(--gold-dk)}
+.upcoming-item{padding:.65rem 1.1rem;border-bottom:1px solid var(--green-50);display:flex;align-items:center;gap:.75rem}
+.upcoming-item:last-child{border-bottom:none}
+.up-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.up-title{font-size:.8rem;color:var(--gray-800);font-weight:500;flex:1}
+.up-due{font-size:.68rem;color:var(--gray-400)}
+.progress-wrap{padding:1.1rem;display:flex;align-items:center;gap:1rem}
+.ring-svg{flex-shrink:0}
+.ring-bg{fill:none;stroke:var(--green-100);stroke-width:6}
+.ring-fill{fill:none;stroke:url(#ringGrad);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);transform:rotate(-90deg);transform-origin:center}
+.ring-text{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;fill:var(--primary-dk);dominant-baseline:middle;text-anchor:middle}
+.ring-sub{font-size:.55rem;fill:var(--gray-400);dominant-baseline:middle;text-anchor:middle}
+.ring-stats{flex:1}
+.rstat{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0;font-size:.78rem;color:var(--gray-600)}
+.rstat-val{font-weight:700;color:var(--gray-800);font-family:'Space Mono',monospace}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:var(--white);padding:.65rem 1.25rem;border-radius:10px;font-size:.82rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:.5rem;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.gold-toast{background:linear-gradient(135deg,var(--gold-dk),var(--gold));color:var(--white)}
+@media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.main{padding:1rem}.navbar{padding:0 1rem}.player-hero{padding:1.25rem 1rem}.hero-stats{gap:.5rem}.hstat{min-width:65px;padding:.5rem .6rem}.streak-banner{padding:0 1rem;flex-wrap:wrap}.sidebar{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="index.html" class="logo">
+      <div class="logo-icon">🌱</div>
+      <span class="logo-text">Farming Hub AI</span>
+    </a>
+  </div>
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <div class="lang-wrap" id="langWrap">
+      <button class="lang-btn" onclick="toggleLang()">
+        <span id="langFlag">🇬🇧</span>
+        <span id="langLabel">English</span>
+        <i class="fas fa-chevron-down" style="font-size:.65rem"></i>
+      </button>
+      <div class="lang-drop" id="langDrop">
+        <div class="lang-opt" onclick="setLang('en','🇬🇧','English')">🇬🇧 English</div>
+        <div class="lang-opt" onclick="setLang('ta','🇮🇳','தமிழ்')">🇮🇳 தமிழ் (Tamil)</div>
+        <div class="lang-opt" onclick="setLang('hi','🇮🇳','हिंदी')">🇮🇳 हिंदी (Hindi)</div>
+      </div>
+    </div>
+    <a href="task_generator.html" class="nav-btn">🤖 AI Generate</a>
+  </div>
+</nav>
+<div class="player-hero">
+  <div class="player-inner">
+    <div class="avatar-wrap">
+      <div class="avatar">🧑‍🌾</div>
+      <div class="level-badge" id="levelBadge">Lv.1</div>
+    </div>
+    <div class="player-info">
+      <div class="player-name" id="playerName">Farmer</div>
+      <div class="player-title" id="playerTitle">Seedling Farmer</div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+      <div class="xp-text" id="xpText">0 / 100 XP</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val gold" id="statXP">0</div><div class="hstat-lbl" id="statXPLbl">Total XP</div></div>
+      <div class="hstat"><div class="hstat-val fire" id="statStreak">0🔥</div><div class="hstat-lbl" id="statStreakLbl">Streak</div></div>
+      <div class="hstat"><div class="hstat-val" id="statDone">0</div><div class="hstat-lbl" id="statDoneLbl">Done</div></div>
+      <div class="hstat"><div class="hstat-val" id="statBadges">0</div><div class="hstat-lbl" id="statBadgesLbl">Badges</div></div>
+    </div>
+  </div>
+</div>
+<div class="streak-banner">
+  <div class="streak-card">
+    <div class="streak-fire">🔥</div>
+    <div><div class="streak-num" id="streakNum">0</div><div class="streak-lbl" id="streakLbl">Day Streak</div></div>
+  </div>
+  <div class="today-card">
+    <div class="today-icon">✅</div>
+    <div><div class="today-done" id="todayDone">0/0</div><div class="today-lbl" id="todayLbl">Tasks Today</div></div>
+  </div>
+</div>
+<div class="main">
+  <div>
+    <div class="section-head">
+      <div class="section-title" id="sectionTitle">🌾 Farm Tasks</div>
+      <button class="add-btn" onclick="openModal()"><i class="fas fa-plus"></i> <span id="addBtnText">Add Task</span></button>
+    </div>
+    <div class="task-tabs" id="taskTabs">
+      <button class="ttab active" data-filter="all" onclick="setFilter('all')">All</button>
+      <button class="ttab" data-filter="pending" onclick="setFilter('pending')">Pending</button>
+      <button class="ttab" data-filter="done" onclick="setFilter('done')">Completed</button>
+      <button class="ttab" data-filter="overdue" onclick="setFilter('overdue')">Overdue</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+  <div class="sidebar">
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-chart-pie"></i><span class="sb-head-title" id="sbProgressTitle">Today's Progress</span></div>
+      <div class="progress-wrap">
+        <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+          <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#00b894"/><stop offset="100%" style="stop-color:#00d4aa"/>
+          </linearGradient></defs>
+          <circle class="ring-bg" cx="40" cy="40" r="32"/>
+          <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/>
+          <text class="ring-text" id="ringPct" x="40" y="38">0%</text>
+          <text class="ring-sub" x="40" y="50">done</text>
+        </svg>
+        <div class="ring-stats">
+          <div class="rstat"><span id="rsPending">Pending</span><span class="rstat-val" id="rsPendingVal">0</span></div>
+          <div class="rstat"><span id="rsDone">Done</span><span class="rstat-val" id="rsDoneVal">0</span></div>
+          <div class="rstat"><span id="rsXP">XP Today</span><span class="rstat-val" id="rsXPVal">0</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-trophy"></i><span class="sb-head-title" id="sbBadgeTitle">Achievements</span></div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+    <div class="sb-card">
+      <div class="sb-head"><i class="fas fa-calendar-alt"></i><span class="sb-head-title" id="sbUpcomingTitle">Upcoming Tasks</span></div>
+      <div id="upcomingList"></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">➕ Add New Task</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group"><label class="form-label" id="lblPresets">Quick Presets</label><div class="preset-grid" id="presetGrid"></div></div>
+    <div class="form-group"><label class="form-label" id="lblTask">Task Name</label><input type="text" class="form-input" id="taskName" placeholder="e.g. Water the paddy field"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" id="lblCat">Category</label>
+        <select class="form-input" id="taskCat">
+          <option value="irrigation">💧 Irrigation</option><option value="fertilizer">🧪 Fertilizer</option>
+          <option value="pestspray">🐛 Pest Spray</option><option value="harvesting">🌾 Harvesting</option>
+          <option value="soiltest">🪱 Soil Test</option><option value="custom">⭐ Custom</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label" id="lblPriority">Priority</label>
+        <select class="form-input" id="taskPriority">
+          <option value="high">🔴 High</option><option value="medium" selected>🟡 Medium</option><option value="low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" id="lblDue">Due Date</label><input type="date" class="form-input" id="taskDue"></div>
+      <div class="form-group"><label class="form-label" id="lblXP">XP Reward</label>
+        <select class="form-input" id="taskXP">
+          <option value="10">⚡ 10 XP</option><option value="25" selected>⚡ 25 XP</option>
+          <option value="50">⚡ 50 XP</option><option value="100">⚡ 100 XP</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label" id="lblNote">Note (optional)</label><input type="text" class="form-input" id="taskNote" placeholder="Any extra details..."></div>
+    <button class="submit-btn" onclick="addTask()" id="submitBtn">+ Add Task</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<!-- ALL ORIGINAL JS UNCHANGED — only CSS changed above -->
+<script>
+const T={en:{playerTitle:['Seedling Farmer','Junior Farmer','Field Farmer','Senior Farmer','Master Farmer','Legend Farmer'],sectionTitle:'🌾 Farm Tasks',addBtn:'Add Task',tabs:['All','Pending','Completed','Overdue'],sbProgress:"Today's Progress",sbBadge:'Achievements',sbUpcoming:'Upcoming Tasks',rsPending:'Pending',rsDone:'Done',rsXP:'XP Today',streakLbl:'Day Streak',todayLbl:'Tasks Today',statXPLbl:'Total XP',statStreakLbl:'Streak',statDoneLbl:'Done',statBadgesLbl:'Badges',modalTitle:'➕ Add New Task',submitBtn:'+ Add Task',lblPresets:'Quick Presets',lblTask:'Task Name',lblCat:'Category',lblPriority:'Priority',lblDue:'Due Date',lblXP:'XP Reward',lblNote:'Note (optional)',emptyTitle:'No tasks yet!',emptySub:'Add your first farm task to get started 🌱',presets:[{label:'💧 Irrigate',cat:'irrigation',xp:25},{label:'🧪 Fertilize',cat:'fertilizer',xp:25},{label:'🐛 Pest Spray',cat:'pestspray',xp:50},{label:'🌾 Harvest',cat:'harvesting',xp:100},{label:'🪱 Soil Test',cat:'soiltest',xp:50},{label:'🌱 Sowing',cat:'custom',xp:50}],catLabels:{irrigation:'💧 Irrigation',fertilizer:'🧪 Fertilizer',pestspray:'🐛 Pest Spray',harvesting:'🌾 Harvesting',soiltest:'🪱 Soil Test',custom:'⭐ Custom'},due:'Due',overdue:'Overdue',today:'Today',tomorrow:'Tomorrow',toastComplete:'Task complete! +{xp} XP 🎉',toastUndo:'Task marked incomplete',toastAdded:'Task added! 🌱',toastDeleted:'Task deleted',levelUp:'🎉 Level Up! You are now Level {level}!',badgeEarned:'🏆 Badge Earned: {badge}!',noUpcoming:'No upcoming tasks'},ta:{playerTitle:['விதை விவசாயி','இளம் விவசாயி','வயல் விவசாயி','மூத்த விவசாயி','தலைமை விவசாயி','புகழ் விவசாயி'],sectionTitle:'🌾 பண்ணை பணிகள்',addBtn:'பணி சேர்க்க',tabs:['அனைத்தும்','நிலுவையில்','முடிந்தவை','தாமதமானவை'],sbProgress:'இன்றைய முன்னேற்றம்',sbBadge:'சாதனைகள்',sbUpcoming:'வரவிருக்கும் பணிகள்',rsPending:'நிலுவை',rsDone:'முடிந்தவை',rsXP:'இன்று XP',streakLbl:'நாள் தொடர்',todayLbl:'இன்றைய பணிகள்',statXPLbl:'மொத்த XP',statStreakLbl:'தொடர்',statDoneLbl:'முடிந்தவை',statBadgesLbl:'பதக்கங்கள்',modalTitle:'➕ புதிய பணி சேர்க்க',submitBtn:'+ பணி சேர்க்க',lblPresets:'விரைவு தேர்வுகள்',lblTask:'பணி பெயர்',lblCat:'வகை',lblPriority:'முன்னுரிமை',lblDue:'கடைசி தேதி',lblXP:'XP பரிசு',lblNote:'குறிப்பு (விருப்பம்)',emptyTitle:'பணிகள் இல்லை!',emptySub:'உங்கள் முதல் பண்ணை பணியை சேர்க்கவும் 🌱',presets:[{label:'💧 நீர்ப்பாசனம்',cat:'irrigation',xp:25},{label:'🧪 உரமிடுதல்',cat:'fertilizer',xp:25},{label:'🐛 பூச்சி தெளிப்பு',cat:'pestspray',xp:50},{label:'🌾 அறுவடை',cat:'harvesting',xp:100},{label:'🪱 மண் பரிசோதனை',cat:'soiltest',xp:50},{label:'🌱 விதைப்பு',cat:'custom',xp:50}],catLabels:{irrigation:'💧 நீர்ப்பாசனம்',fertilizer:'🧪 உரம்',pestspray:'🐛 பூச்சி தெளிப்பு',harvesting:'🌾 அறுவடை',soiltest:'🪱 மண் பரிசோதனை',custom:'⭐ தனிப்பயன்'},due:'கடைசி',overdue:'தாமதம்',today:'இன்று',tomorrow:'நாளை',toastComplete:'பணி முடிந்தது! +{xp} XP 🎉',toastUndo:'பணி மீண்டும் திறக்கப்பட்டது',toastAdded:'பணி சேர்க்கப்பட்டது! 🌱',toastDeleted:'பணி நீக்கப்பட்டது',levelUp:'🎉 நிலை உயர்வு! நீங்கள் இப்போது நிலை {level}!',badgeEarned:'🏆 பதக்கம்: {badge}!',noUpcoming:'வரவிருக்கும் பணிகள் இல்லை'},hi:{playerTitle:['बीज किसान','नया किसान','खेत किसान','वरिष्ठ किसान','मास्टर किसान','किंवदंती किसान'],sectionTitle:'🌾 खेत कार्य',addBtn:'कार्य जोड़ें',tabs:['सभी','लंबित','पूर्ण','विलंबित'],sbProgress:'आज की प्रगति',sbBadge:'उपलब्धियां',sbUpcoming:'आगामी कार्य',rsPending:'लंबित',rsDone:'पूर्ण',rsXP:'आज XP',streakLbl:'दिन स्ट्रीक',todayLbl:'आज के कार्य',statXPLbl:'कुल XP',statStreakLbl:'स्ट्रीक',statDoneLbl:'पूर्ण',statBadgesLbl:'बैज',modalTitle:'➕ नया कार्य जोड़ें',submitBtn:'+ कार्य जोड़ें',lblPresets:'त्वरित विकल्प',lblTask:'कार्य का नाम',lblCat:'श्रेणी',lblPriority:'प्राथमिकता',lblDue:'नियत तिथि',lblXP:'XP इनाम',lblNote:'नोट (वैकल्पिक)',emptyTitle:'अभी कोई कार्य नहीं!',emptySub:'अपना पहला खेत कार्य जोड़ें 🌱',presets:[{label:'💧 सिंचाई',cat:'irrigation',xp:25},{label:'🧪 उर्वरक',cat:'fertilizer',xp:25},{label:'🐛 कीटनाशक',cat:'pestspray',xp:50},{label:'🌾 कटाई',cat:'harvesting',xp:100},{label:'🪱 मिट्टी जांच',cat:'soiltest',xp:50},{label:'🌱 बुवाई',cat:'custom',xp:50}],catLabels:{irrigation:'💧 सिंचाई',fertilizer:'🧪 उर्वरक',pestspray:'🐛 कीटनाशक',harvesting:'🌾 कटाई',soiltest:'🪱 मिट्टी जांच',custom:'⭐ कस्टम'},due:'नियत',overdue:'विलंबित',today:'आज',tomorrow:'कल',toastComplete:'कार्य पूर्ण! +{xp} XP 🎉',toastUndo:'कार्य अधूरा चिह्नित',toastAdded:'कार्य जोड़ा गया! 🌱',toastDeleted:'कार्य हटाया गया',levelUp:'🎉 लेवल अप! आप अब लेवल {level} हैं!',badgeEarned:'🏆 बैज: {badge}!',noUpcoming:'कोई आगामी कार्य नहीं'}};
+const BADGES=[{id:'first_task',emoji:'🌱',name:'First Step',nameTA:'முதல் அடி',nameHI:'पहला कदम',req:s=>s.totalDone>=1},{id:'water_master',emoji:'💧',name:'Water Master',nameTA:'நீர் நிபுணர்',nameHI:'जल मास्टर',req:s=>s.catDone.irrigation>=5},{id:'harvest_hero',emoji:'🌾',name:'Harvest Hero',nameTA:'அறுவடை வீரன்',nameHI:'फसल हीरो',req:s=>s.catDone.harvesting>=3},{id:'streak_7',emoji:'🔥',name:'Week Warrior',nameTA:'வார போர்வீரன்',nameHI:'वीक वॉरियर',req:s=>s.streak>=7},{id:'xp_500',emoji:'⭐',name:'Star Farmer',nameTA:'நட்சத்திர விவசாயி',nameHI:'स्टार किसान',req:s=>s.totalXP>=500},{id:'pest_pro',emoji:'🐛',name:'Pest Pro',nameTA:'பூச்சி நிபுணர்',nameHI:'कीट प्रो',req:s=>s.catDone.pestspray>=3},{id:'soil_sage',emoji:'🪱',name:'Soil Sage',nameTA:'மண் ஞானி',nameHI:'मृदा ऋषि',req:s=>s.catDone.soiltest>=3},{id:'century',emoji:'💯',name:'Century Club',nameTA:'நூறு கிளப்',nameHI:'सेंचुरी क्लब',req:s=>s.totalDone>=100},{id:'streak_30',emoji:'👑',name:'Farm King',nameTA:'பண்ணை ராஜா',nameHI:'फार्म किंग',req:s=>s.streak>=30}];
+const LEVEL_TITLES={en:['Seedling Farmer','Junior Farmer','Field Farmer','Senior Farmer','Master Farmer','Legend Farmer'],ta:['விதை விவசாயி','இளம் விவசாயி','வயல் விவசாயி','மூத்த விவசாயி','தலைமை விவசாயி','புகழ் விவசாயி'],hi:['बीज किसान','नया किसान','खेत किसान','वरिष्ठ किसान','मास्टर किसान','किंवदंती किसान']};
+const XP_PER_LEVEL=[0,100,250,500,1000,2000,5000];
+const API_BASE='/api';
+const token=localStorage.getItem('farmingHubToken');
+let currentLang=localStorage.getItem('farm_task_lang')||'en';
+let currentFilter='all';
+let selectedPreset=null;
+let state={tasks:[],totalXP:0,totalDone:0,streak:0,lastDate:'',catDone:{irrigation:0,fertilizer:0,pestspray:0,harvesting:0,soiltest:0,custom:0},earnedBadges:[],todayXP:0,todayDate:''};
+if(!token)window.location.href='login.html';
+async function apiCall(method,path,body){const opts={method,headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`}};if(body)opts.body=JSON.stringify(body);const r=await fetch(API_BASE+path,opts);return r.json();}
+function toggleLang(){document.getElementById('langDrop').classList.toggle('open');}
+function setLang(code,flag,label){currentLang=code;localStorage.setItem('farm_task_lang',code);document.getElementById('langFlag').textContent=flag;document.getElementById('langLabel').textContent=label;document.getElementById('langDrop').classList.remove('open');document.querySelectorAll('.lang-opt').forEach(el=>el.classList.toggle('active',el.textContent.includes(label)));applyUI();renderAll();}
+document.addEventListener('click',e=>{if(!document.getElementById('langWrap').contains(e.target))document.getElementById('langDrop').classList.remove('open');});
+function applyUI(){const L=T[currentLang];document.getElementById('sectionTitle').textContent=L.sectionTitle;document.getElementById('addBtnText').textContent=L.addBtn;document.getElementById('sbProgressTitle').textContent=L.sbProgress;document.getElementById('sbBadgeTitle').textContent=L.sbBadge;document.getElementById('sbUpcomingTitle').textContent=L.sbUpcoming;document.getElementById('streakLbl').textContent=L.streakLbl;document.getElementById('todayLbl').textContent=L.todayLbl;document.getElementById('statXPLbl').textContent=L.statXPLbl;document.getElementById('statStreakLbl').textContent=L.statStreakLbl;document.getElementById('statDoneLbl').textContent=L.statDoneLbl;document.getElementById('statBadgesLbl').textContent=L.statBadgesLbl;document.getElementById('modalTitle').textContent=L.modalTitle;document.getElementById('submitBtn').textContent=L.submitBtn;document.getElementById('lblPresets').textContent=L.lblPresets;document.getElementById('lblTask').textContent=L.lblTask;document.getElementById('lblCat').textContent=L.lblCat;document.getElementById('lblPriority').textContent=L.lblPriority;document.getElementById('lblDue').textContent=L.lblDue;document.getElementById('lblXP').textContent=L.lblXP;document.getElementById('lblNote').textContent=L.lblNote;document.getElementById('rsPending').textContent=L.rsPending;document.getElementById('rsDone').textContent=L.rsDone;document.getElementById('rsXP').textContent=L.rsXP;const tabs=document.querySelectorAll('.ttab');L.tabs.forEach((t,i)=>{if(tabs[i])tabs[i].textContent=t;});renderPresets();}
+async function loadFromAPI(){try{showLoadingState();const data=await apiCall('GET','/tasks');if(data.success){state.tasks=data.tasks.map(t=>({...t,id:t._id}));if(data.stats){state.totalXP=data.stats.totalXP||0;state.totalDone=data.stats.totalDone||0;state.streak=data.stats.streak||0;state.todayXP=data.stats.todayXP||0;state.catDone=data.stats.catDone||{};state.earnedBadges=data.stats.earnedBadges||[];}renderAll();}}catch(e){console.error('Load error:',e);renderAll();}}
+function showLoadingState(){document.getElementById('taskList').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--gray-400)"><i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:.5rem;display:block"></i><span style="font-size:.85rem">Loading tasks...</span></div>`;}
+function renderAll(){renderPlayerHero();renderTasks();renderProgress();renderBadges();renderUpcoming();}
+function getLevel(xp){for(let i=XP_PER_LEVEL.length-1;i>=0;i--)if(xp>=XP_PER_LEVEL[i])return i;return 0;}
+function renderPlayerHero(){const xp=state.totalXP;const level=getLevel(xp);const nextXP=XP_PER_LEVEL[Math.min(level+1,XP_PER_LEVEL.length-1)];const curXP=XP_PER_LEVEL[level];const pct=nextXP>curXP?Math.min(((xp-curXP)/(nextXP-curXP))*100,100):100;const titles=LEVEL_TITLES[currentLang];const title=titles[Math.min(level,titles.length-1)];document.getElementById('levelBadge').textContent='Lv.'+level;document.getElementById('playerTitle').textContent=title;document.getElementById('xpBar').style.width=pct+'%';document.getElementById('xpText').textContent=xp+' / '+nextXP+' XP';document.getElementById('statXP').textContent=xp;document.getElementById('statStreak').textContent=state.streak+'🔥';document.getElementById('statDone').textContent=state.totalDone;document.getElementById('statBadges').textContent=state.earnedBadges.length;document.getElementById('streakNum').textContent=state.streak;const todayTasks=state.tasks.filter(t=>t.dueDate===todayStr());const todayDone=todayTasks.filter(t=>t.done).length;document.getElementById('todayDone').textContent=todayDone+'/'+todayTasks.length;}
+function setFilter(f){currentFilter=f;document.querySelectorAll('.ttab').forEach(t=>t.classList.toggle('active',t.dataset.filter===f));renderTasks();}
+function getFilteredTasks(){const today=todayStr();return state.tasks.filter(t=>{if(currentFilter==='pending')return!t.done;if(currentFilter==='done')return t.done;if(currentFilter==='overdue')return!t.done&&t.dueDate&&t.dueDate<today;return true;});}
+function renderTasks(){const L=T[currentLang];const list=getFilteredTasks();const el=document.getElementById('taskList');if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🌱</div><p style="font-weight:700;font-size:.95rem;margin-bottom:.3rem">${L.emptyTitle}</p><p style="font-size:.82rem;color:var(--gray-400)">${L.emptySub}</p></div>`;return;}el.innerHTML=list.map((t,i)=>{const catLabel=L.catLabels[t.cat]||t.cat;const dueLabel=getDueLabel(t.dueDate,t.done,L);const isOverdue=!t.done&&t.dueDate&&t.dueDate<todayStr();return`<div class="task-card${t.done?' done':''} pri-${t.priority}" style="animation-delay:${i*40}ms" id="tcard-${t.id}"><div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.id}')"><i class="fas fa-check"></i></div><div class="task-body"><div class="task-title">${t.title}</div><div class="task-meta"><span class="task-cat cat-${t.cat}">${catLabel}</span>${dueLabel?`<span class="task-due${isOverdue?' overdue':''}"><i class="fas fa-clock"></i> ${dueLabel}</span>`:''}<span class="task-xp">+${t.xp} XP</span></div>${t.note?`<div style="font-size:.75rem;color:var(--gray-400);margin-top:.2rem">${t.note}</div>`:''}</div><div class="task-actions"><button class="task-del" onclick="deleteTask('${t.id}')"><i class="fas fa-trash"></i></button></div></div>`;}).join('');}
+function getDueLabel(dueDate,done,L){if(!dueDate)return'';const today=todayStr();const tom=new Date();tom.setDate(tom.getDate()+1);const tomStr=tom.toISOString().split('T')[0];if(dueDate===today)return L.today;if(dueDate===tomStr)return L.tomorrow;if(!done&&dueDate<today)return L.overdue+': '+dueDate;return L.due+': '+dueDate;}
+async function toggleTask(id){const t=state.tasks.find(t=>t.id===id);if(!t)return;const L=T[currentLang];const ev=event;t.done=!t.done;renderAll();try{const data=await apiCall('PATCH',`/tasks/${id}/toggle`);if(data.success){const idx=state.tasks.findIndex(x=>x.id===id);if(idx>-1)state.tasks[idx]={...data.task,id:data.task._id};if(data.stats){state.totalXP=data.stats.totalXP||0;state.totalDone=data.stats.totalDone||0;state.streak=data.stats.streak||0;state.todayXP=data.stats.todayXP||0;state.catDone=data.stats.catDone||{};state.earnedBadges=data.stats.earnedBadges||[];}if(data.xpGained>0){showXPPopup(data.xpGained,ev);showToast(L.toastComplete.replace('{xp}',data.xpGained),'gold-toast');if(data.leveledUp){setTimeout(()=>showToast(L.levelUp.replace('{level}',data.newLevel),'gold-toast'),900);}if(data.newBadges?.length){data.newBadges.forEach((bid,i)=>{const badge=BADGES.find(b=>b.id===bid);if(badge){const name=currentLang==='ta'?badge.nameTA:currentLang==='hi'?badge.nameHI:badge.name;setTimeout(()=>showToast(L.badgeEarned.replace('{badge}',badge.emoji+' '+name),'gold-toast'),(i+1)*1200);}});}}else{showToast(L.toastUndo);}renderAll();}}catch(e){t.done=!t.done;renderAll();showToast('Connection error.');}}
+async function deleteTask(id){const backup=[...state.tasks];state.tasks=state.tasks.filter(t=>t.id!==id);renderAll();showToast(T[currentLang].toastDeleted);try{await apiCall('DELETE',`/tasks/${id}`);}catch(e){state.tasks=backup;renderAll();showToast('Delete failed.');}}
+function openModal(){const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);document.getElementById('taskDue').value=tomorrow.toISOString().split('T')[0];document.getElementById('taskName').value='';document.getElementById('taskNote').value='';selectedPreset=null;document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('modalOverlay').classList.add('open');setTimeout(()=>document.getElementById('taskName').focus(),300);}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeModalOutside(e){if(e.target.id==='modalOverlay')closeModal();}
+function renderPresets(){const L=T[currentLang];document.getElementById('presetGrid').innerHTML=L.presets.map((p,i)=>`<button class="preset-btn" onclick="selectPreset(${i},'${p.label}','${p.cat}',${p.xp})">${p.label}</button>`).join('');}
+function selectPreset(i,label,cat,xp){document.querySelectorAll('.preset-btn').forEach((b,j)=>b.classList.toggle('selected',j===i));document.getElementById('taskName').value=label;document.getElementById('taskCat').value=cat;document.getElementById('taskXP').value=xp;selectedPreset={label,cat,xp};}
+async function addTask(){const L=T[currentLang];const title=document.getElementById('taskName').value.trim();if(!title){document.getElementById('taskName').focus();return;}const btn=document.getElementById('submitBtn');btn.textContent='...';btn.disabled=true;try{const data=await apiCall('POST','/tasks',{title,cat:document.getElementById('taskCat').value,priority:document.getElementById('taskPriority').value,dueDate:document.getElementById('taskDue').value,xp:parseInt(document.getElementById('taskXP').value),note:document.getElementById('taskNote').value.trim()});if(data.success){state.tasks.unshift({...data.task,id:data.task._id});closeModal();showToast(L.toastAdded);renderAll();}}catch(e){showToast('Failed to add task.');}btn.textContent=L.submitBtn;btn.disabled=false;}
+function renderProgress(){const today=todayStr();const todayT=state.tasks.filter(t=>t.dueDate===today);const done=todayT.filter(t=>t.done).length;const total=todayT.length;const pct=total>0?Math.round((done/total)*100):0;const offset=201-(201*pct/100);document.getElementById('ringFill').style.strokeDashoffset=offset;document.getElementById('ringPct').textContent=pct+'%';document.getElementById('rsPendingVal').textContent=total-done;document.getElementById('rsDoneVal').textContent=done;document.getElementById('rsXPVal').textContent=state.todayXP;}
+function renderBadges(){document.getElementById('badgesGrid').innerHTML=BADGES.map(b=>{const earned=state.earnedBadges.includes(b.id);const name=currentLang==='ta'?b.nameTA:currentLang==='hi'?b.nameHI:b.name;return`<div class="badge-item${earned?' earned':' locked'}" title="${name}"><div class="badge-emoji">${b.emoji}</div><div class="badge-name">${name}</div></div>`;}).join('');}
+function renderUpcoming(){const L=T[currentLang];const today=todayStr();const upcoming=state.tasks.filter(t=>!t.done&&t.dueDate>=today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);const el=document.getElementById('upcomingList');if(!upcoming.length){el.innerHTML=`<div style="padding:1rem;text-align:center;font-size:.8rem;color:var(--gray-400)">${L.noUpcoming}</div>`;return;}el.innerHTML=upcoming.map(t=>`<div class="upcoming-item"><span class="up-dot" style="background:${{high:'var(--red)',medium:'var(--gold)',low:'var(--primary-lt)'}[t.priority]}"></span><span class="up-title">${t.title}</span><span class="up-due">${getDueLabel(t.dueDate,false,L)||t.dueDate}</span></div>`).join('');}
+function showXPPopup(xp,e){const popup=document.createElement('div');popup.className='xp-popup';popup.textContent='+'+xp+' XP ⚡';const x=(e?.clientX||window.innerWidth/2)-20;const y=(e?.clientY||200)-10;popup.style.left=x+'px';popup.style.top=y+'px';document.body.appendChild(popup);setTimeout(()=>popup.remove(),950);}
+function showToast(msg,cls=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(cls?' '+cls:'');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2800);}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+window.onload=()=>{const flags={en:'🇬🇧',ta:'🇮🇳',hi:'🇮🇳'};const labels={en:'English',ta:'தமிழ்',hi:'हिंदी'};document.getElementById('langFlag').textContent=flags[currentLang];document.getElementById('langLabel').textContent=labels[currentLang];document.querySelectorAll('.lang-opt').forEach(el=>el.classList.toggle('active',el.textContent.includes(labels[currentLang])));applyUI();loadFromAPI();};
+</script>
+</body>
+</html>

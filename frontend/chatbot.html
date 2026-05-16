@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot - Farming Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:        #0a1628;
+            --navy-mid:    #1e293b;
+            --teal:        #00b894;
+            --teal-light:  #00d4aa;
+            --teal-bg:     #f0fdf9;
+            --teal-50:     #e6faf5;
+            --teal-100:    #ccf5eb;
+            --amber:       #f59e0b;
+            --red:         #ef4444;
+            --white:       #ffffff;
+            --slate:       #1e293b;
+            --slate-mid:   #475569;
+            --slate-light: #94a3b8;
+            --border:      #e2e8f0;
+            --border-teal: rgba(0,184,148,0.2);
+            --shadow-sm:   0 1px 4px rgba(0,184,148,0.08),0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md:   0 4px 16px rgba(0,184,148,0.12),0 2px 6px rgba(0,0,0,0.06);
+            --shadow-lg:   0 8px 32px rgba(0,184,148,0.15),0 4px 12px rgba(0,0,0,0.08);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--teal-bg);color:var(--slate);overflow:hidden;height:100vh;}
+        body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(0,184,148,0.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+
+        /* NAVBAR */
+        .navbar{position:relative;z-index:100;background:var(--navy);height:62px;display:flex;align-items:center;padding:0 2rem;box-shadow:0 2px 20px rgba(0,0,0,0.28);}
+        .nav-container{display:flex;justify-content:space-between;align-items:center;width:100%;}
+        .logo-container{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;}
+        .logo-icon-wrap{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 12px rgba(0,212,170,0.4);}
+        .logo-text{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:var(--white);letter-spacing:.3px;}
+        .logo-text span{color:var(--teal-light);}
+        .nav-actions{display:flex;align-items:center;gap:10px;}
+
+        /* Lang picker */
+        .lang-picker{position:relative;}
+        .lang-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.85);font-size:.85rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+        .lang-btn:hover{background:rgba(255,255,255,0.14);border-color:rgba(0,212,170,0.4);}
+        .lang-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;z-index:300;min-width:168px;display:none;box-shadow:var(--shadow-lg);}
+        .lang-dropdown.open{display:block;animation:dropIn .15s ease;}
+        @keyframes dropIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+        .lang-opt{padding:10px 14px;cursor:pointer;color:var(--slate-mid);font-size:.875rem;transition:.15s;display:flex;align-items:center;gap:8px;}
+        .lang-opt:hover{background:var(--teal-50);color:var(--teal);}
+        .lang-opt.active{color:var(--teal);background:var(--teal-50);font-weight:700;}
+
+        .ai-badge{display:flex;align-items:center;gap:6px;background:rgba(0,184,148,0.15);border:1px solid rgba(0,212,170,0.35);border-radius:20px;padding:5px 12px;color:var(--teal-light);font-size:.8rem;font-weight:600;}
+        .live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal-light);box-shadow:0 0 6px var(--teal-light);animation:blink 1.8s ease-in-out infinite;}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+        .btn-back{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:.85rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.75);text-decoration:none;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+        .btn-back:hover{background:rgba(255,255,255,0.14);color:#fff;}
+
+        /* LAYOUT */
+        .chat-layout{display:flex;height:calc(100vh - 62px);position:relative;z-index:1;}
+
+        /* SIDEBAR */
+        .sidebar{width:268px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;box-shadow:2px 0 12px rgba(0,0,0,0.04);}
+        .sidebar::-webkit-scrollbar{width:3px;}
+        .sidebar::-webkit-scrollbar-thumb{background:var(--teal-100);border-radius:3px;}
+        .sb-header{background:var(--navy);padding:14px 18px;display:flex;align-items:center;gap:10px;}
+        .sb-header-icon{width:30px;height:30px;border-radius:8px;background:rgba(0,212,170,0.2);display:flex;align-items:center;justify-content:center;color:var(--teal-light);font-size:13px;}
+        .sb-header-text{font-size:.8rem;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;}
+        .sb-section{padding:16px 14px 12px;border-bottom:1px solid var(--border);}
+        .sb-label{font-size:.7rem;font-weight:700;letter-spacing:1.2px;color:var(--slate-light);text-transform:uppercase;margin-bottom:10px;padding:0 4px;}
+        .topic-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;margin-bottom:3px;color:var(--slate-mid);font-size:.875rem;font-weight:500;transition:all .18s;border:1px solid transparent;background:transparent;width:100%;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+        .topic-btn:hover{background:var(--teal-50);border-color:var(--border-teal);color:var(--teal);}
+        .t-icon{width:28px;height:28px;border-radius:7px;flex-shrink:0;background:var(--teal-50);border:1px solid var(--border-teal);display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:12px;transition:all .18s;}
+        .topic-btn:hover .t-icon{background:var(--teal);color:var(--white);border-color:var(--teal);}
+
+        .sensor-panel{margin:0 14px 14px;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+        .sensor-head{background:linear-gradient(135deg,var(--navy),#162035);padding:10px 14px;font-size:.75rem;font-weight:700;color:var(--teal-light);letter-spacing:.8px;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+        .sensor-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--white);}
+        .sensor-row:last-child{border:none;}
+        .sensor-label{font-size:.82rem;color:var(--slate-mid);display:flex;align-items:center;gap:6px;}
+        .sensor-value{font-size:.85rem;font-weight:700;color:var(--teal);}
+        .sensor-value.warn{color:var(--amber);}
+        .sensor-value.bad{color:var(--red);}
+        .sb-actions{padding:0 14px 16px;display:flex;flex-direction:column;gap:8px;}
+        .action-btn{width:100%;padding:10px 14px;border-radius:9px;cursor:pointer;font-size:.875rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;border:none;display:flex;align-items:center;justify-content:center;gap:7px;}
+        .btn-analyze{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:var(--white);box-shadow:0 2px 12px rgba(0,184,148,0.35);}
+        .btn-analyze:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,184,148,0.45);}
+        .btn-clear{background:var(--teal-50);border:1px solid var(--border-teal)!important;color:var(--slate-mid);}
+        .btn-clear:hover{background:var(--teal-100);color:var(--teal);}
+
+        /* CHAT MAIN */
+        .chat-main{flex:1;display:flex;flex-direction:column;background:transparent;overflow:hidden;}
+        .msg-area{flex:1;overflow-y:auto;padding:28px 28px 16px;display:flex;flex-direction:column;gap:18px;}
+        .msg-area::-webkit-scrollbar{width:4px;}
+        .msg-area::-webkit-scrollbar-thumb{background:var(--teal-100);border-radius:4px;}
+
+        /* Welcome card */
+        .welcome-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:36px 32px;text-align:center;box-shadow:var(--shadow-md);max-width:560px;margin:0 auto;width:100%;}
+        .welcome-emoji{font-size:3.5rem;margin-bottom:10px;display:block;animation:gentleBob 3s ease-in-out infinite;}
+        @keyframes gentleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+        .welcome-card h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--navy);margin-bottom:6px;}
+        .welcome-card p{color:var(--slate-mid);font-size:.925rem;line-height:1.65;max-width:420px;margin:0 auto 18px;}
+        .lang-notice{display:inline-flex;align-items:center;gap:6px;background:rgba(0,184,148,0.08);border:1px solid var(--border-teal);border-radius:20px;padding:5px 14px;font-size:.82rem;color:var(--teal);margin-bottom:22px;font-weight:500;}
+        .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto;}
+        .quick-card{background:var(--teal-50);border:1px solid var(--border-teal);border-radius:12px;padding:14px;cursor:pointer;text-align:left;transition:all .2s;color:var(--slate);font-size:.875rem;font-weight:500;}
+        .quick-card:hover{background:var(--teal);border-color:var(--teal);color:var(--white);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+        .quick-card:hover i{color:var(--white);}
+        .quick-card i{display:block;color:var(--teal);margin-bottom:8px;font-size:1.2rem;transition:color .2s;}
+
+        /* Messages */
+        .message{display:flex;gap:10px;animation:msgIn .28s ease;}
+        @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .message.user{flex-direction:row-reverse;}
+        .message-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+        .message.bot .message-avatar{background:linear-gradient(135deg,var(--teal),var(--teal-light));color:var(--white);box-shadow:0 2px 8px rgba(0,184,148,0.3);}
+        .message.user .message-avatar{background:var(--navy);color:var(--white);}
+        .message-wrapper{max-width:68%;}
+        .message-bubble{padding:12px 16px;border-radius:16px;line-height:1.65;font-size:.925rem;}
+        .message.bot .message-bubble{background:var(--white);border:1px solid var(--border);box-shadow:var(--shadow-sm);border-top-left-radius:4px;color:var(--slate);}
+        .message.user .message-bubble{background:linear-gradient(135deg,var(--navy),#1a2d4a);color:var(--white);border-top-right-radius:4px;box-shadow:0 2px 12px rgba(10,22,40,0.25);}
+        .message-meta{font-size:.72rem;color:var(--slate-light);margin-top:5px;display:flex;align-items:center;gap:6px;}
+        .message.user .message-meta{justify-content:flex-end;}
+        .speak-btn{background:transparent;border:none;cursor:pointer;color:var(--slate-light);font-size:.75rem;padding:2px 6px;border-radius:4px;transition:all .2s;display:inline-flex;align-items:center;gap:4px;}
+        .speak-btn:hover{color:var(--teal);background:var(--teal-50);}
+        .speak-btn.speaking{color:var(--teal);animation:pulse 1s infinite;}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+        /* Typing */
+        .typing-row{display:flex;gap:10px;}
+        .typing-bubble{background:var(--white);border:1px solid var(--border);border-radius:16px;border-top-left-radius:4px;padding:14px 18px;display:flex;gap:5px;align-items:center;box-shadow:var(--shadow-sm);}
+        .typing-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:tdot 1.2s ease-in-out infinite;}
+        .typing-dot:nth-child(2){animation-delay:.18s;}
+        .typing-dot:nth-child(3){animation-delay:.36s;}
+        @keyframes tdot{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+
+        /* Input */
+        .input-section{padding:14px 20px 16px;background:var(--white);border-top:1px solid var(--border);}
+        .voice-bar{display:none;align-items:center;gap:10px;padding:9px 14px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:10px;margin-bottom:10px;font-size:.875rem;color:var(--slate-mid);}
+        .voice-bar.show{display:flex;}
+        .voice-waves{display:flex;gap:3px;align-items:center;height:16px;}
+        .wave{width:3px;background:var(--red);border-radius:2px;animation:wv .8s ease infinite;}
+        .wave:nth-child(1){height:5px;animation-delay:0s}.wave:nth-child(2){height:11px;animation-delay:.12s}.wave:nth-child(3){height:16px;animation-delay:.24s}.wave:nth-child(4){height:10px;animation-delay:.36s}.wave:nth-child(5){height:5px;animation-delay:.48s}
+        @keyframes wv{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+        .stop-voice-btn{background:var(--red);border:none;border-radius:6px;color:var(--white);padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;}
+        .input-row{display:flex;align-items:flex-end;gap:8px;background:var(--teal-bg);border:2px solid var(--border);border-radius:14px;padding:8px 10px;transition:all .2s;}
+        .input-row:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px rgba(0,184,148,0.1);}
+        #messageInput{flex:1;background:transparent;border:none;outline:none;color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;font-size:.925rem;resize:none;min-height:24px;max-height:110px;line-height:1.5;}
+        #messageInput::placeholder{color:var(--slate-light);}
+        .mic-btn{width:36px;height:36px;border-radius:9px;flex-shrink:0;background:rgba(0,184,148,0.1);border:1px solid var(--border-teal);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:.95rem;transition:all .2s;}
+        .mic-btn:hover{background:rgba(0,184,148,0.18);transform:scale(1.06);}
+        .mic-btn.recording{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:var(--red);animation:recPulse 1s infinite;}
+        @keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+        .send-btn{width:36px;height:36px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,var(--teal),var(--teal-light));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:.9rem;transition:all .2s;box-shadow:0 2px 8px rgba(0,184,148,0.3);}
+        .send-btn:hover{transform:scale(1.07);box-shadow:0 4px 14px rgba(0,184,148,0.4);}
+        .send-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+        .input-hint{font-size:.75rem;color:var(--slate-light);margin-top:8px;text-align:center;}
+        @media(max-width:768px){.sidebar{display:none;}.message-wrapper{max-width:84%;}.quick-grid{grid-template-columns:1fr;}.msg-area{padding:20px 16px;}}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo-container">
+            <div class="logo-icon-wrap">🌿</div>
+            <span class="logo-text">Farming<span>Hub</span></span>
+        </a>
+        <div class="nav-actions">
+            <div class="lang-picker">
+                <button class="lang-btn" onclick="toggleLangMenu()">
+                    <span id="langFlag">🇬🇧</span>
+                    <span id="langLabel">English</span>
+                    <i class="fas fa-chevron-down" style="font-size:.65rem;opacity:.7"></i>
+                </button>
+                <div class="lang-dropdown" id="langMenu">
+                    <div class="lang-opt active" data-code="en" onclick="setLang('en','🇬🇧','English')">🇬🇧 &nbsp;English</div>
+                    <div class="lang-opt" data-code="ta" onclick="setLang('ta','🇮🇳','தமிழ்')">🇮🇳 &nbsp;தமிழ் (Tamil)</div>
+                    <div class="lang-opt" data-code="hi" onclick="setLang('hi','🇮🇳','हिंदी')">🇮🇳 &nbsp;हिंदी (Hindi)</div>
+                </div>
+            </div>
+            <div class="ai-badge"><div class="live-dot"></div><span id="aiBadgeText">AI Assistant</span></div>
+            <a href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> <span id="backBtnText">Back</span></a>
+        </div>
+    </div>
+</nav>
+
+<div class="chat-layout">
+    <aside class="sidebar">
+        <div class="sb-header">
+            <div class="sb-header-icon"><i class="fas fa-compass"></i></div>
+            <div class="sb-header-text" id="sbHeaderText">Quick Topics</div>
+        </div>
+        <div class="sb-section">
+            <div class="sb-label" id="sbAskLabel">Ask About</div>
+            <button class="topic-btn" id="btn-disease" onclick="ask(t('disease_q'))"><div class="t-icon"><i class="fas fa-bug"></i></div><span></span></button>
+            <button class="topic-btn" id="btn-irrigation" onclick="ask(t('irrigation_q'))"><div class="t-icon"><i class="fas fa-tint"></i></div><span></span></button>
+            <button class="topic-btn" id="btn-fertilizer" onclick="ask(t('fertilizer_q'))"><div class="t-icon"><i class="fas fa-flask"></i></div><span></span></button>
+            <button class="topic-btn" id="btn-soil" onclick="ask(t('soil_q'))"><div class="t-icon"><i class="fas fa-mountain"></i></div><span></span></button>
+            <button class="topic-btn" id="btn-scheme" onclick="ask(t('scheme_q'))"><div class="t-icon"><i class="fas fa-landmark"></i></div><span></span></button>
+            <button class="topic-btn" id="btn-market" onclick="ask(t('market_q'))"><div class="t-icon"><i class="fas fa-chart-line"></i></div><span></span></button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-label" id="sbSensorLabel">Live Sensor Data</div>
+        </div>
+        <div class="sensor-panel">
+            <div class="sensor-head"><i class="fas fa-satellite-dish"></i> ThingsBoard Live</div>
+            <div class="sensor-row"><span class="sensor-label" id="sl-temp">🌡 Temperature</span><span class="sensor-value" id="sensorTemp">--</span></div>
+            <div class="sensor-row"><span class="sensor-label" id="sl-moist">💧 Soil Moisture</span><span class="sensor-value" id="sensorMoist">--</span></div>
+            <div class="sensor-row"><span class="sensor-label" id="sl-hum">🌫 Humidity</span><span class="sensor-value" id="sensorHum">--</span></div>
+            <div class="sensor-row"><span class="sensor-label" id="sl-risk">🦠 Disease Risk</span><span class="sensor-value" id="sensorRisk">--</span></div>
+        </div>
+        <div class="sb-actions">
+            <button class="action-btn btn-analyze" onclick="askSensor()"><i class="fas fa-robot"></i> <span id="analyzeBtn">Analyze My Farm Data</span></button>
+            <button class="action-btn btn-clear" onclick="clearChat()"><i class="fas fa-trash-alt"></i> <span id="clearBtn">Clear Chat</span></button>
+        </div>
+    </aside>
+
+    <div class="chat-main">
+        <div class="msg-area" id="msgArea">
+            <!-- Welcome card rendered by JS so it can be re-rendered on lang change -->
+        </div>
+        <div class="voice-bar" id="voiceBar">
+            <div class="voice-waves"><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div></div>
+            <span id="voiceStatus">Listening…</span>
+            <button class="stop-voice-btn" onclick="stopVoice()" id="stopVoiceBtn">Stop</button>
+        </div>
+        <div class="input-section">
+            <div class="input-row">
+                <textarea id="messageInput" rows="1" oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+                <button class="mic-btn" id="micBtn" onclick="toggleVoice()"><i class="fas fa-microphone" id="micIcon"></i></button>
+                <button class="send-btn" onclick="send()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="input-hint" id="inputHint">🎤 Tap mic to speak &nbsp;·&nbsp; Enter to send</div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════════ */
+const GROQ_KEY   = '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';
+const GROQ_URL   = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+/* ══════════════════════════════════════════════
+   UI STRINGS
+══════════════════════════════════════════════ */
+const UI = {
+    en: {
+        aiBadge:'AI Assistant', back:'Back',
+        quickTopics:'Quick Topics', askAbout:'Ask About', sensorData:'Live Sensor Data',
+        btnDisease:'Crop Disease', btnIrrigation:'Irrigation', btnFertilizer:'Fertilizers',
+        btnSoil:'Soil Health', btnScheme:'Govt Schemes', btnMarket:'Market & MSP',
+        slTemp:'🌡 Temperature', slMoist:'💧 Soil Moisture', slHum:'🌫 Humidity', slRisk:'🦠 Disease Risk',
+        analyzeBtn:'🤖 Analyze My Farm Data', clearBtn:'🗑 Clear Chat',
+        welcomeTitle:'Your AI Agriculture Expert',
+        langNotice:'Speak or type in English, தமிழ், or हिंदी',
+        welcomeText:'Ask me anything about farming! I give detailed, practical answers with dosages, schedules and step-by-step guidance.',
+        qc1:'Diagnose Crop Disease', qc2:'Govt Schemes & Loans', qc3:'Crop Recommendation', qc4:'Fertilizer Schedule',
+        placeholder:'Ask anything about farming…',
+        inputHint:'🎤 Tap mic to speak · Enter to send',
+        voiceStatus:'Listening… Speak now', stopBtn:'Stop',
+        disease_q:'What are common crop diseases and how to treat them with dosage?',
+        irrigation_q:'When and how much should I irrigate my crops? Give a detailed schedule.',
+        fertilizer_q:'Give me a complete fertilizer schedule with dosages for paddy crop.',
+        soil_q:'How do I improve soil health? Give step by step methods.',
+        scheme_q:'What government schemes are available for farmers? Explain benefits and how to apply.',
+        market_q:'What is the current MSP for major kharif and rabi crops?',
+        crop_q:'Which crops should I grow this season and why? Give recommendations for Tamil Nadu.',
+    },
+    ta: {
+        aiBadge:'AI உதவியாளர்', back:'திரும்பு',
+        quickTopics:'விரைவு தலைப்புகள்', askAbout:'கேளுங்கள்', sensorData:'நேரடி சென்சார் தரவு',
+        btnDisease:'பயிர் நோய்', btnIrrigation:'நீர்ப்பாசனம்', btnFertilizer:'உரங்கள்',
+        btnSoil:'மண் ஆரோக்கியம்', btnScheme:'அரசு திட்டங்கள்', btnMarket:'சந்தை & MSP',
+        slTemp:'🌡 வெப்பநிலை', slMoist:'💧 மண் ஈரப்பதம்', slHum:'🌫 ஈரப்பதம்', slRisk:'🦠 நோய் அபாயம்',
+        analyzeBtn:'🤖 என் பண்ணை தரவை பகுப்பாய்வு செய்', clearBtn:'🗑 அரட்டையை அழி',
+        welcomeTitle:'உங்கள் AI விவசாய நிபுணர்',
+        langNotice:'English, தமிழ் அல்லது हिंदी-ல் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்',
+        welcomeText:'விவசாயம் பற்றி எதையும் கேளுங்கள்! நான் விரிவான, நடைமுறை பதில்கள் தருவேன்.',
+        qc1:'பயிர் நோயை கண்டறி', qc2:'அரசு திட்டங்கள் & கடன்', qc3:'பயிர் பரிந்துரை', qc4:'உர அட்டவணை',
+        placeholder:'விவசாயம் பற்றி கேளுங்கள்…',
+        inputHint:'🎤 மைக் அழுத்தி பேசுங்கள் · Enter அனுப்பவும்',
+        voiceStatus:'கேட்கிறேன்… பேசுங்கள்', stopBtn:'நிறுத்து',
+        disease_q:'பயிர் நோய்கள் என்ன, அளவுகளுடன் எப்படி சிகிச்சை செய்வது?',
+        irrigation_q:'எப்போது, எவ்வளவு நீர் பாய்ச்ச வேண்டும்? விரிவான அட்டவணை தாருங்கள்.',
+        fertilizer_q:'நெல் பயிருக்கு அளவுகளுடன் முழுமையான உர அட்டவணை தாருங்கள்.',
+        soil_q:'மண் ஆரோக்கியத்தை மேம்படுத்த படிப்படியான முறைகள் என்ன?',
+        scheme_q:'விவசாயிகளுக்கான அரசு திட்டங்கள், நன்மைகள், விண்ணப்பிக்கும் முறை விளக்குங்கள்.',
+        market_q:'கரீஃப் மற்றும் ரபி பயிர்களுக்கான தற்போதைய MSP என்ன?',
+        crop_q:'தமிழ்நாட்டில் இந்த சீசனில் எந்த பயிர் ஏன் வளர்க்கலாம்?',
+    },
+    hi: {
+        aiBadge:'AI सहायक', back:'वापस',
+        quickTopics:'त्वरित विषय', askAbout:'पूछें', sensorData:'लाइव सेंसर डेटा',
+        btnDisease:'फसल रोग', btnIrrigation:'सिंचाई', btnFertilizer:'उर्वरक',
+        btnSoil:'मिट्टी स्वास्थ्य', btnScheme:'सरकारी योजनाएं', btnMarket:'बाजार & MSP',
+        slTemp:'🌡 तापमान', slMoist:'💧 मिट्टी नमी', slHum:'🌫 आर्द्रता', slRisk:'🦠 रोग जोखिम',
+        analyzeBtn:'🤖 मेरे खेत का विश्लेषण करें', clearBtn:'🗑 चैट साफ करें',
+        welcomeTitle:'आपके AI कृषि विशेषज्ञ',
+        langNotice:'English, தமிழ் या हिंदी में बोलें या टाइप करें',
+        welcomeText:'खेती के बारे में कुछ भी पूछें! मैं विस्तृत व्यावहारिक जवाब दूंगा।',
+        qc1:'फसल रोग निदान', qc2:'सरकारी योजनाएं और कर्ज', qc3:'फसल सिफारिश', qc4:'उर्वरक अनुसूची',
+        placeholder:'खेती के बारे में पूछें…',
+        inputHint:'🎤 माइक दबाकर बोलें · Enter से भेजें',
+        voiceStatus:'सुन रहा हूं… बोलिए', stopBtn:'रोकें',
+        disease_q:'फसल की बीमारियां क्या हैं, खुराक के साथ उपचार बताएं?',
+        irrigation_q:'कब और कितना सिंचाई करना चाहिए? विस्तृत अनुसूची दें।',
+        fertilizer_q:'धान के लिए खुराक के साथ पूरी उर्वरक अनुसूची दें।',
+        soil_q:'मिट्टी का स्वास्थ्य सुधारने के चरण-दर-चरण तरीके क्या हैं?',
+        scheme_q:'किसानों के लिए सरकारी योजनाएं, लाभ और आवेदन प्रक्रिया बताएं।',
+        market_q:'खरीफ और रबी फसलों के लिए वर्तमान MSP क्या है?',
+        crop_q:'इस मौसम में कौन सी फसल क्यों उगाएं? सिफारिशें दें।',
+    }
+};
+
+let currentLang    = localStorage.getItem('chat_lang') || 'en';
+let isTyping       = false;
+let welcomeVisible = true;
+let chatHistory    = [];
+
+function L()  { return UI[currentLang] || UI.en; }
+function t(k) { return L()[k] || ''; }
+
+/* ── APPLY ALL UI TEXT ── */
+function applyUI() {
+    const l = L();
+    document.getElementById('aiBadgeText').textContent  = l.aiBadge;
+    document.getElementById('backBtnText').textContent   = l.back;
+    document.getElementById('sbHeaderText').textContent  = l.quickTopics;
+    document.getElementById('sbAskLabel').textContent    = l.askAbout;
+    document.getElementById('sbSensorLabel').textContent = l.sensorData;
+    document.querySelector('#btn-disease span').textContent    = l.btnDisease;
+    document.querySelector('#btn-irrigation span').textContent = l.btnIrrigation;
+    document.querySelector('#btn-fertilizer span').textContent = l.btnFertilizer;
+    document.querySelector('#btn-soil span').textContent       = l.btnSoil;
+    document.querySelector('#btn-scheme span').textContent     = l.btnScheme;
+    document.querySelector('#btn-market span').textContent     = l.btnMarket;
+    document.getElementById('sl-temp').textContent   = l.slTemp;
+    document.getElementById('sl-moist').textContent  = l.slMoist;
+    document.getElementById('sl-hum').textContent    = l.slHum;
+    document.getElementById('sl-risk').textContent   = l.slRisk;
+    document.getElementById('analyzeBtn').textContent = l.analyzeBtn;
+    document.getElementById('clearBtn').textContent   = l.clearBtn;
+    document.getElementById('messageInput').placeholder = l.placeholder;
+    document.getElementById('inputHint').textContent    = l.inputHint;
+    document.getElementById('voiceStatus').textContent  = l.voiceStatus;
+    document.getElementById('stopVoiceBtn').textContent = l.stopBtn;
+    if (welcomeVisible) renderWelcome();
+}
+
+/* ── WELCOME CARD ── */
+function renderWelcome() {
+    const l = L();
+    const area = document.getElementById('msgArea');
+    const existing = document.getElementById('welcomeCard');
+    const card = existing || document.createElement('div');
+    card.id = 'welcomeCard'; card.className = 'welcome-card';
+    card.innerHTML = `
+        <span class="welcome-emoji">🌾</span>
+        <h2>${l.welcomeTitle}</h2>
+        <div class="lang-notice"><i class="fas fa-globe"></i> ${l.langNotice}</div>
+        <p>${l.welcomeText}</p>
+        <div class="quick-grid">
+            <div class="quick-card" onclick="ask(t('disease_q'))"><i class="fas fa-microscope"></i>${l.qc1}</div>
+            <div class="quick-card" onclick="ask(t('scheme_q'))"><i class="fas fa-hand-holding-usd"></i>${l.qc2}</div>
+            <div class="quick-card" onclick="ask(t('crop_q'))"><i class="fas fa-seedling"></i>${l.qc3}</div>
+            <div class="quick-card" onclick="ask(t('fertilizer_q'))"><i class="fas fa-flask"></i>${l.qc4}</div>
+        </div>`;
+    if (!existing) area.appendChild(card);
+}
+
+/* ── LANGUAGE SWITCH ── */
+function toggleLangMenu() { document.getElementById('langMenu').classList.toggle('open'); }
+
+function setLang(code, flag, label) {
+    currentLang = code;
+    localStorage.setItem('chat_lang', code);
+    document.getElementById('langFlag').textContent  = flag;
+    document.getElementById('langLabel').textContent = label;
+    document.querySelectorAll('.lang-opt').forEach(o =>
+        o.classList.toggle('active', o.dataset.code === code)
+    );
+    document.getElementById('langMenu').classList.remove('open');
+    applyUI();
+}
+
+document.addEventListener('click', e => {
+    if (!e.target.closest('.lang-picker'))
+        document.getElementById('langMenu').classList.remove('open');
+});
+
+/* ── CHAT ── */
+function getTime() { return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+
+function ask(text) {
+    if (!text) return;
+    document.getElementById('messageInput').value = text;
+    send();
+}
+
+function send() {
+    const inp  = document.getElementById('messageInput');
+    const text = inp.value.trim();
+    if (!text || isTyping) return;
+    inp.value = ''; inp.style.height = ''; inp.rows = 1;
+    if (welcomeVisible) { document.getElementById('welcomeCard')?.remove(); welcomeVisible = false; }
+    appendMsg('user', text);
+    chatHistory.push({ role:'user', content:text });
+    showTyping();
+    callGroqAI(text);
+}
+
+/* ══════════════════════════════════════════════
+   GROQ AI — detailed answers
+══════════════════════════════════════════════ */
+async function callGroqAI(userMsg) {
+    const langNames = { en:'English', ta:'Tamil', hi:'Hindi' };
+    const langName  = langNames[currentLang] || 'English';
+
+    const systemPrompt = `You are an expert Indian agriculture AI assistant for Farming Hub, serving Indian farmers.
+
+CRITICAL LANGUAGE RULE: Respond ONLY in ${langName}.
+- If Tamil → write entirely in Tamil script (தமிழ் எழுத்துக்கள்). Keep technical terms: NPK, DAP, MOP, MSP, PMFBY, KCC, Mancozeb, Tricyclazole unchanged.
+- If Hindi → write entirely in Hindi Devanagari. Keep technical terms as-is.
+- If English → write in clear English.
+- NEVER mix languages in one response.
+
+FORMATTING RULES — VERY IMPORTANT:
+- DO NOT use markdown. No ### headings, no ** bold, no * italic, no --- lines.
+- Use ONLY plain text with emojis for structure.
+- Use emojis as section headers: 🔬 for disease sections, 📋 for schedules, 💰 for schemes, 🌱 for tips.
+- Separate sections with a blank line (two newlines).
+- Never start a line with # or * or -.
+
+EXPERTISE:
+• Crop diseases: symptoms, causes, chemical treatment WITH exact dosage (g/L or ml/L), organic alternatives, prevention
+• Fertilizers: full NPK schedule with timing (DAP = Days After Planting), quantity per acre, method
+• Irrigation: water requirement per crop stage, frequency, drip vs flood, moisture management
+• Soil health: pH correction, organic matter, composting, Jeevamrutha recipe, micronutrient deficiency signs
+• Government schemes: PM-KISAN (₹6000/yr, 3 installments), KCC (₹3L at 4%), PMFBY (2% premium kharif), PM Kusum (60% subsidy), RKVY, NABARD — eligibility + documents + how to apply
+• Market & MSP: 2024-25 MSP — paddy ₹2183/qtl, wheat ₹2275/qtl, cotton ₹7121/qtl, maize ₹2225/qtl
+• Seasonal crop recommendations by state and month
+• Organic farming: Jeevamrutha recipe, natural pesticides, certification
+
+RESPONSE RULES — FOLLOW STRICTLY:
+1. COMPLETE your answer fully — never cut off mid-sentence. Write the ENTIRE answer before stopping.
+2. Minimum 200 words. Cover every aspect of the question thoroughly.
+3. Always include SPECIFIC numbers: dosage (g/L, kg/acre), timing (DAP), prices (₹), quantities.
+4. For diseases: symptoms → cause → chemical treatment + dosage → organic alternative → prevention.
+5. For fertilizers: complete schedule with ALL stages, timing, product name, quantity per acre.
+6. For schemes: name → benefit amount → eligibility → documents needed → how/where to apply.
+7. For soil: test method → problem identification → solution with quantities → timeline.
+8. End EVERY response with a 💡 tip line.
+9. If the question is short, still give the FULL detailed answer assuming the most common scenario (paddy/Tamil Nadu).`;
+
+    try {
+        const messages = [
+            { role:'system', content:systemPrompt },
+            ...chatHistory.slice(-10)
+        ];
+
+        const resp = await fetch(GROQ_URL, {
+            method: 'POST',
+            headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${GROQ_KEY}` },
+            body: JSON.stringify({
+                model: GROQ_MODEL,
+                messages,
+                max_tokens: 1800,
+                temperature: 0.55,
+                stream: false
+            })
+        });
+
+        if (!resp.ok) { const err = await resp.text(); throw new Error(`HTTP ${resp.status}: ${err}`); }
+
+        const data   = await resp.json();
+        const answer = data.choices?.[0]?.message?.content?.trim();
+        if (!answer) throw new Error('Empty response');
+
+        chatHistory.push({ role:'assistant', content:answer });
+        removeTyping();
+
+        // Convert any markdown the model sends anyway → clean HTML
+        const html = answer
+            .replace(/^#{1,3}\s+(.+)$/gm,  '<b>$1</b>')   // ### headings → bold
+            .replace(/\*\*(.*?)\*\*/gs,     '<b>$1</b>')   // **bold**
+            .replace(/\*(.*?)\*/gs,         '<i>$1</i>')   // *italic*
+            .replace(/^[-•]\s+/gm,          '▪ ')          // - bullets → ▪
+            .replace(/\n{3,}/g,             '\n\n')        // collapse extra blank lines
+            .replace(/\n/g,                 '<br>');
+        appendMsg('bot', html);
+
+    } catch (err) {
+        console.error('Groq error:', err);
+        removeTyping();
+        appendMsg('bot', getFallbackReply(userMsg));
+    }
+}
+
+/* ── FALLBACK (API failure only) ── */
+function getFallbackReply(q) {
+    const q2 = q.toLowerCase();
+    const ta = currentLang === 'ta', hi = currentLang === 'hi';
+
+    if (q2.match(/disease|pest|blight|blast|நோய்|பூஞ்சை|बीमारी|रोग/)) return ta
+        ? '🔬 <b>பொதுவான பயிர் நோய்கள் மற்றும் சிகிச்சை:</b><br><br>🦠 <b>இலை கருகல் (Leaf Blight)</b><br>அறிகுறி: மஞ்சள்/பழுப்பு நிற திட்டுகள், இலைகள் காய்ந்து விழும்<br>காரணம்: Helminthosporium அல்லது Alternaria பூஞ்சை<br>சிகிச்சை: Mancozeb 75WP — 2.5g/L தண்ணீர், 10 நாளுக்கு ஒருமுறை 2-3 முறை தெளிக்கவும்<br>இயற்கை மாற்று: வேப்ப எண்ணெய் 5ml + சோப்பு 2ml / L தண்ணீர்<br><br>🍄 <b>பொடி பூஞ்சை (Powdery Mildew)</b><br>அறிகுறி: இலைகளில் வெள்ளை பொடி போன்ற படலம்<br>சிகிச்சை: Sulfur 80WP — 3g/L, அல்லது Hexaconazole 5EC — 1ml/L<br><br>🌾 <b>நெல் பிளாஸ்ட் (Blast Disease)</b><br>அறிகுறி: இலை கழுத்தில் பழுப்பு நிற கோடுகள், கதிர் தண்டு அழுகல்<br>சிகிச்சை: Tricyclazole 75WP — 0.6g/L, 20 மற்றும் 45 DAP-ல் தெளிக்கவும்<br>தடுப்பு: ஆற்றல் கொண்ட விதைகள் (ADT45, CO51), நீர் தேங்காமல் பார்க்கவும்<br><br>💡 <b>குறிப்பு:</b> மாலை நேரத்தில் தெளிக்கவும், மழை வருவதற்கு முன் தெளிக்காதீர்கள்.'
+        : hi
+        ? '🔬 <b>सामान्य फसल रोग और उपचार:</b><br><br>🦠 <b>पत्ती झुलसा (Leaf Blight)</b><br>लक्षण: पीले/भूरे धब्बे, पत्तियां सूखकर गिरती हैं<br>उपचार: Mancozeb 75WP — 2.5g/L पानी, 10 दिन में 2-3 बार छिड़कें<br>जैविक विकल्प: नीम तेल 5ml + साबुन 2ml/L<br><br>🍄 <b>पाउडरी मिल्ड्यू</b><br>लक्षण: पत्तियों पर सफेद पाउडर<br>उपचार: Sulfur 80WP — 3g/L या Hexaconazole — 1ml/L<br><br>🌾 <b>धान ब्लास्ट</b><br>लक्षण: पत्ती की गर्दन पर भूरी धारियां, बाली सड़ना<br>उपचार: Tricyclazole 75WP — 0.6g/L, 20 और 45 DAP पर छिड़कें<br>रोकथाम: प्रतिरोधी किस्में (Pusa Basmati 1), जल निकासी सुनिश्चित करें<br><br>💡 <b>सलाह:</b> शाम को छिड़काव करें, बारिश से पहले न करें।'
+        : '🔬 <b>Common Crop Diseases & Treatments:</b><br><br>🦠 <b>Leaf Blight</b><br>Symptoms: Yellow/brown spots, leaves dry and fall<br>Cause: Helminthosporium or Alternaria fungus<br>Treatment: Mancozeb 75WP — 2.5g/L water, spray 2-3 times every 10 days<br>Organic: Neem oil 5ml + soap 2ml per litre<br><br>🍄 <b>Powdery Mildew</b><br>Symptoms: White powder on leaves<br>Treatment: Sulfur 80WP — 3g/L or Hexaconazole 5EC — 1ml/L<br><br>🌾 <b>Paddy Blast</b><br>Symptoms: Brown streaks at leaf neck, panicle rot<br>Treatment: Tricyclazole 75WP — 0.6g/L at 20 & 45 DAP<br>Prevention: Resistant varieties (IR64, Swarna), ensure good drainage<br><br>💡 <b>Tip:</b> Always spray in the evening. Never spray before rain as it washes off the chemical.';
+
+    if (q2.match(/fertilizer|urea|npk|உரம்|उर्वरक|खाद/)) return ta
+        ? '🌱 <b>நெல் பயிருக்கு உர அட்டவணை (1 ஏக்கர்):</b><br><br>📋 <b>அடி உரம் — விதைத்த உடனே:</b><br>• DAP (Diammonium Phosphate): 50 kg/acre<br>• MOP (Muriate of Potash): 25 kg/acre<br>• நுண்ணூட்டம்: ZnSO4 — 10 kg/acre (Zinc குறைபாடு இருந்தால்)<br><br>📋 <b>முதல் மேல் உரம் — 20 DAP:</b><br>• யூரியா: 30 kg/acre (நீரில் கலந்து விடவும்)<br><br>📋 <b>இரண்டாம் மேல் உரம் — 45 DAP (தூர் பிடிக்கும் நேரம்):</b><br>• யூரியா: 25 kg/acre<br>• MOP: 15 kg/acre<br><br>📋 <b>மூன்றாம் மேல் உரம் — 60 DAP (பூக்கும் நேரம்):</b><br>• யூரியா: 15 kg/acre<br><br>🌿 <b>இயற்கை மாற்று:</b> ஜீவாமிர்தம் — 200L ஒரு தடவை 30 நாளுக்கு ஒருமுறை<br><br>💡 <b>குறிப்பு:</b> உரம் இட்ட பிறகு 2-3 நாளில் நீர் பாய்ச்சவும். மண் பரிசோதனை செய்து அடிப்படையில் சரிசெய்யவும்.'
+        : hi
+        ? '🌱 <b>धान के लिए उर्वरक अनुसूची (1 एकड़):</b><br><br>📋 <b>बेसल डोज — बुवाई के समय:</b><br>• DAP: 50 kg/एकड़<br>• MOP: 25 kg/एकड़<br>• ZnSO4: 10 kg/एकड़ (जिंक की कमी हो तो)<br><br>📋 <b>पहली टॉप ड्रेसिंग — 20 DAP:</b><br>• यूरिया: 30 kg/एकड़<br><br>📋 <b>दूसरी — 45 DAP (कल्ले निकलने पर):</b><br>• यूरिया: 25 kg/एकड़ + MOP: 15 kg/एकड़<br><br>📋 <b>तीसरी — 60 DAP (फूल आने पर):</b><br>• यूरिया: 15 kg/एकड़<br><br>🌿 <b>जैविक विकल्प:</b> जीवामृत — 200L हर 30 दिन में<br><br>💡 <b>सलाह:</b> खाद डालने के बाद 2-3 दिन में सिंचाई करें। मिट्टी परीक्षण के आधार पर मात्रा समायोजित करें।'
+        : '🌱 <b>Paddy Fertilizer Schedule (1 acre):</b><br><br>📋 <b>Basal Dose — At sowing/transplanting:</b><br>• DAP: 50 kg/acre (provides P & N)<br>• MOP: 25 kg/acre (provides K)<br>• ZnSO4: 10 kg/acre (if zinc deficient)<br><br>📋 <b>1st Top Dressing — 20 DAP:</b><br>• Urea: 30 kg/acre (broadcast in standing water)<br><br>📋 <b>2nd Top Dressing — 45 DAP (tillering):</b><br>• Urea: 25 kg/acre + MOP: 15 kg/acre<br><br>📋 <b>3rd Top Dressing — 60 DAP (panicle initiation):</b><br>• Urea: 15 kg/acre<br><br>🌿 <b>Organic option:</b> Jeevamrutha — 200L per acre every 30 days<br><br>💡 <b>Tip:</b> Always irrigate 2-3 days after applying fertilizer. Test soil before deciding on micronutrient supplements.';
+
+    if (q2.match(/scheme|kisan|loan|pmfby|kcc|subsidy|திட்டம்|மானியம்|योजना|सब्सिडी/)) return ta
+        ? '🏛 <b>விவசாயிகளுக்கான முக்கிய அரசு திட்டங்கள்:</b><br><br>💰 <b>PM-KISAN (பிரதான மந்திரி கிசான் சம்மான் நிதி)</b><br>நன்மை: ₹6,000/ஆண்டு — 3 தவணைகளில் ₹2,000 வீதம்<br>தகுதி: 2 ஹெக்டேர் வரை நில உரிமையாளர் குடும்பங்கள்<br>தேவையான ஆவணங்கள்: ஆதார், நில பதிவு, வங்கி கணக்கு<br>விண்ணப்பம்: pmkisan.gov.in அல்லது அருகிலுள்ள CSC<br><br>🏦 <b>KCC (கிசான் கிரெடிட் கார்டு)</b><br>நன்மை: ₹3 லட்சம் வரை வெறும் 4% வட்டியில் கடன்<br>தகுதி: அனைத்து விவசாயிகளும்<br>தேவையான ஆவணங்கள்: நில ஆவணம், ஆதார், புகைப்படம்<br>விண்ணப்பம்: அருகிலுள்ள வங்கி<br><br>🛡 <b>PMFBY (பயிர் காப்பீடு)</b><br>நன்மை: இயற்கை பேரிடர் நஷ்டத்திற்கு 100% இழப்பீடு<br>பிரீமியம்: கரீஃப் பயிர் 2%, ரபி 1.5% மட்டும்<br>விண்ணப்பம்: விதைப்பதற்கு முன் 10 நாளில் CSC அல்லது வங்கி<br><br>☀️ <b>PM Kusum</b><br>நன்மை: சோலார் பம்ப் நிறுவ 60-90% மானியம்<br><br>💡 <b>குறிப்பு:</b> மேற்கண்ட அனைத்து திட்டங்களுக்கும் ஆதார்-வங்கி இணைப்பு கட்டாயம்.'
+        : hi
+        ? '🏛 <b>किसानों के लिए मुख्य सरकारी योजनाएं:</b><br><br>💰 <b>PM-KISAN</b><br>लाभ: ₹6,000/वर्ष — 3 किस्तों में ₹2,000-₹2,000<br>पात्रता: 2 हेक्टेयर तक जमीन वाले किसान परिवार<br>दस्तावेज: आधार, जमीन रजिस्ट्री, बैंक खाता<br>आवेदन: pmkisan.gov.in या CSC<br><br>🏦 <b>KCC (किसान क्रेडिट कार्ड)</b><br>लाभ: ₹3 लाख तक मात्र 4% ब्याज पर ऋण<br>दस्तावेज: जमीन दस्तावेज, आधार, फोटो<br>आवेदन: नजदीकी बैंक<br><br>🛡 <b>PMFBY (फसल बीमा)</b><br>लाभ: प्राकृतिक आपदा में 100% मुआवजा<br>प्रीमियम: खरीफ 2%, रबी 1.5% केवल<br>आवेदन: बुवाई से 10 दिन पहले CSC या बैंक<br><br>☀️ <b>PM Kusum:</b> सौर पंप पर 60-90% सब्सिडी<br><br>💡 <b>सलाह:</b> सभी योजनाओं के लिए आधार-बैंक लिंकिंग जरूरी है।'
+        : '🏛 <b>Key Government Schemes for Farmers:</b><br><br>💰 <b>PM-KISAN</b><br>Benefit: ₹6,000/year in 3 installments of ₹2,000 each<br>Eligibility: Landholding farmer families up to 2 hectares<br>Documents: Aadhaar card, land records, bank account<br>Apply at: pmkisan.gov.in or nearest CSC centre<br><br>🏦 <b>KCC (Kisan Credit Card)</b><br>Benefit: Up to ₹3 lakh loan at just 4% annual interest<br>Documents: Land records, Aadhaar, photograph<br>Apply at: Any nationalized bank branch<br><br>🛡 <b>PMFBY (Crop Insurance)</b><br>Benefit: Up to 100% compensation for natural disaster losses<br>Premium: Only 2% for kharif, 1.5% for rabi crops<br>Apply at: CSC or bank at least 10 days before sowing<br><br>☀️ <b>PM Kusum:</b> 60-90% subsidy on solar pump installation<br><br>💡 <b>Tip:</b> Aadhaar-bank account linking is mandatory for all these schemes. Do it at your nearest CSC.';
+
+    return ta
+        ? '🌾 இணைப்பு சிக்கல் உள்ளது. மீண்டும் முயற்சிக்கவும். நெல் நோய்கள், உரங்கள், நீர்ப்பாசனம், அரசு திட்டங்கள், சந்தை விலைகள் பற்றி விரிவாக கேளுங்கள்.'
+        : hi
+        ? '🌾 नेटवर्क समस्या है। दोबारा कोशिश करें। फसल रोग, खाद, सिंचाई, सरकारी योजनाओं के बारे में विस्तार से पूछें।'
+        : '🌾 Network issue — please retry. Ask me about crop diseases, fertilizers, irrigation, govt schemes, or market prices for a detailed answer.';
+}
+
+/* ── MESSAGE RENDERING ── */
+function appendMsg(role, text) {
+    const area  = document.getElementById('msgArea');
+    const div   = document.createElement('div');
+    div.className = `message ${role}`;
+    const avatar = role === 'bot' ? '🌿' : '<i class="fas fa-user"></i>';
+
+    // Build clean plain text for TTS — strip ALL html, keep readable punctuation
+    const plain = text
+        .replace(/<br\s*\/?>/gi, '. ')
+        .replace(/<b>(.*?)<\/b>/gi, '$1')
+        .replace(/<i>(.*?)<\/i>/gi, '$1')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\.\.+/g, '.')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+    const extra = role === 'bot'
+        ? `<button class="speak-btn" data-plain="${encodeURIComponent(plain)}" onclick="speakText(this)">
+               <i class="fas fa-volume-up"></i> Listen
+           </button>`
+        : '';
+
+    div.innerHTML = `
+        <div class="message-avatar">${avatar}</div>
+        <div class="message-wrapper">
+            <div class="message-bubble">${text}</div>
+            <div class="message-meta">${getTime()} ${extra}</div>
+        </div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+}
+
+function showTyping() {
+    isTyping = true;
+    const area = document.getElementById('msgArea');
+    const el   = document.createElement('div');
+    el.className = 'typing-row'; el.id = 'typingRow';
+    el.innerHTML = `
+        <div class="message-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal-light));display:flex;align-items:center;justify-content:center;">🌿</div>
+        <div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    area.appendChild(el);
+    area.scrollTop = area.scrollHeight;
+}
+
+function removeTyping() {
+    isTyping = false;
+    document.getElementById('typingRow')?.remove();
+}
+
+function clearChat() {
+    document.getElementById('msgArea').innerHTML = '';
+    chatHistory    = [];
+    welcomeVisible = true;
+    renderWelcome();
+}
+
+/* ── SENSOR ── */
+function askSensor() {
+    const temp  = document.getElementById('sensorTemp').textContent;
+    const moist = document.getElementById('sensorMoist').textContent;
+    const hum   = document.getElementById('sensorHum').textContent;
+    const risk  = document.getElementById('sensorRisk').textContent;
+    ask(`My farm sensor readings: Temperature ${temp}, Soil Moisture ${moist}, Humidity ${hum}, Disease Risk ${risk}. Please give detailed analysis and recommendations.`);
+}
+
+/* ══════════════════════════════════════════════
+   TEXT-TO-SPEECH — fully fixed
+   - reads plain text (no HTML tags spoken)
+   - handles Chrome's pausing bug
+   - shows Stop icon while speaking
+══════════════════════════════════════════════ */
+let ttsKeepAlive = null;
+
+function speakText(btn) {
+    const plain = decodeURIComponent(btn.getAttribute('data-plain') || '').trim();
+    if (!plain) return;
+
+    // Toggle off if already speaking
+    if (btn.classList.contains('speaking')) {
+        window.speechSynthesis.cancel();
+        clearInterval(ttsKeepAlive);
+        btn.classList.remove('speaking');
+        btn.innerHTML = '<i class="fas fa-volume-up"></i> Listen';
+        return;
+    }
+
+    // Cancel any other ongoing speech
+    window.speechSynthesis.cancel();
+    clearInterval(ttsKeepAlive);
+    document.querySelectorAll('.speak-btn.speaking').forEach(b => {
+        b.classList.remove('speaking');
+        b.innerHTML = '<i class="fas fa-volume-up"></i> Listen';
+    });
+
+    const utt    = new SpeechSynthesisUtterance(plain);
+    const langMap = { en:'en-IN', ta:'ta-IN', hi:'hi-IN' };
+    utt.lang   = langMap[currentLang] || 'en-IN';
+    utt.rate   = 0.88;
+    utt.pitch  = 1.0;
+    utt.volume = 1.0;
+
+    // Assign best available voice
+    function tryAssignVoice() {
+        const voices   = window.speechSynthesis.getVoices();
+        const langCode = { en:'en', ta:'ta', hi:'hi' }[currentLang] || 'en';
+        const exact    = voices.find(v => v.lang === utt.lang);
+        const partial  = voices.find(v => v.lang.startsWith(langCode));
+        const fallback = voices.find(v => v.lang.startsWith('en'));
+        utt.voice = exact || partial || fallback || null;
+    }
+
+    utt.onstart = () => {
+        btn.classList.add('speaking');
+        btn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+        // Chrome bug: speech pauses silently on long text — keep it alive
+        ttsKeepAlive = setInterval(() => {
+            if (window.speechSynthesis.speaking && window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+            if (!window.speechSynthesis.speaking) clearInterval(ttsKeepAlive);
+        }, 5000);
+    };
+
+    utt.onend = utt.onerror = () => {
+        clearInterval(ttsKeepAlive);
+        btn.classList.remove('speaking');
+        btn.innerHTML = '<i class="fas fa-volume-up"></i> Listen';
+    };
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+        tryAssignVoice();
+        window.speechSynthesis.speak(utt);
+    } else {
+        // Voices not ready yet (first load) — wait for them
+        window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.onvoiceschanged = null;
+            tryAssignVoice();
+            window.speechSynthesis.speak(utt);
+        };
+    }
+}
+
+/* ══════════════════════════════════════════════
+   MIC / VOICE — DEFINITIVE FIX
+   Key insight: getUserMedia is NOT needed for
+   SpeechRecognition. It was causing double-mic
+   activation. Removed entirely.
+   Tamil: tries ta-IN → ta → en-IN with a msg
+══════════════════════════════════════════════ */
+let recognition     = null;
+let voiceRetryLang  = 0; // 0=first attempt, 1=fallback
+
+// Map of Tamil locales to try in order
+const TA_LOCALES = ['ta-IN', 'ta'];
+
+function toggleVoice() {
+    const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechAPI) {
+        appendMsg('bot',
+            currentLang === 'ta' ? '⚠️ Chrome அல்லது Edge உலாவி பயன்படுத்தவும்.'
+          : currentLang === 'hi' ? '⚠️ Chrome या Edge इस्तेमाल करें।'
+          : '⚠️ Use Chrome or Edge for voice input.'
+        );
+        return;
+    }
+    if (document.getElementById('micBtn').classList.contains('recording')) {
+        stopVoice(); return;
+    }
+    voiceRetryLang = 0;
+    startRec(SpeechAPI, getLang());
+}
+
+function getLang() {
+    if (currentLang === 'hi') return 'hi-IN';
+    if (currentLang === 'ta') return TA_LOCALES[voiceRetryLang] || 'ta-IN';
+    return 'en-IN';
+}
+
+function startRec(SpeechAPI, locale) {
+    if (recognition) { try { recognition.abort(); } catch(e){} recognition = null; }
+
+    const rec = new SpeechAPI();
+    rec.lang            = locale;
+    rec.interimResults  = true;
+    rec.maxAlternatives = 1;
+    rec.continuous      = false;
+    recognition = rec;
+
+    let finalText = '';
+
+    rec.onstart = () => {
+        document.getElementById('micBtn').classList.add('recording');
+        document.getElementById('micIcon').className = 'fas fa-stop';
+        document.getElementById('voiceBar').classList.add('show');
+        document.getElementById('voiceStatus').textContent =
+            currentLang === 'ta' ? '🎤 கேட்கிறேன்... தமிழில் பேசுங்கள்'
+          : currentLang === 'hi' ? '🎤 सुन रहा हूं...'
+          : '🎤 Listening... Speak now';
+    };
+
+    rec.onresult = (e) => {
+        let interim = ''; finalText = '';
+        for (let i = 0; i < e.results.length; i++) {
+            if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+            else interim += e.results[i][0].transcript;
+        }
+        const inp = document.getElementById('messageInput');
+        inp.value = finalText || interim;
+        autoResize(inp);
+        if (finalText)
+            document.getElementById('voiceStatus').textContent = '✅ ' + finalText.slice(0, 50);
+    };
+
+    rec.onerror = (ev) => {
+        console.warn('Voice error:', ev.error, '| locale:', locale);
+
+        // Tamil locale fallback chain: ta-IN → ta → give up
+        if (ev.error === 'language-not-supported' && currentLang === 'ta') {
+            voiceRetryLang++;
+            if (voiceRetryLang < TA_LOCALES.length) {
+                stopVoice(false);
+                setTimeout(() => startRec(SpeechAPI, TA_LOCALES[voiceRetryLang]), 300);
+                return;
+            }
+            // All Tamil locales failed — show friendly message
+            stopVoice(false);
+            appendMsg('bot',
+                '⚠️ உங்கள் உலாவி தமிழ் குரல் அங்கீகாரத்தை ஆதரிக்கவில்லை.<br>' +
+                'Chrome பயன்படுத்தவும் மற்றும் Settings → Languages → Tamil சேர்க்கவும்.<br>' +
+                'இல்லையெனில் கீழே தட்டச்சு செய்யவும்.'
+            );
+            return;
+        }
+
+        if (ev.error === 'not-allowed') {
+            stopVoice(false);
+            appendMsg('bot',
+                currentLang === 'ta'
+                    ? '⚠️ மைக் அனுமதி இல்லை. உலாவி முகவரி பட்டியில் 🔒 கிளிக் செய்து மைக் அனுமதி கொடுங்கள்.'
+                    : currentLang === 'hi'
+                    ? '⚠️ माइक की अनुमति नहीं। Address bar में 🔒 → Microphone → Allow करें।'
+                    : '⚠️ Mic permission denied. Click 🔒 in address bar → Microphone → Allow.'
+            );
+            return;
+        }
+
+        if (ev.error === 'no-speech') {
+            stopVoice(false);
+            return; // silent fail — no need to show error for no-speech
+        }
+
+        if (ev.error !== 'aborted') {
+            console.error('Unhandled voice error:', ev.error);
+            stopVoice(false);
+        }
+    };
+
+    rec.onend = () => {
+        const val = document.getElementById('messageInput').value.trim();
+        stopVoice(false);
+        if (val) setTimeout(send, 150);
+    };
+
+    try {
+        rec.start();
+    } catch (err) {
+        console.error('rec.start() threw:', err);
+        stopVoice(false);
+        appendMsg('bot',
+            currentLang === 'ta' ? '⚠️ மைக் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
+          : '⚠️ Could not start mic. Please try again.'
+        );
+    }
+}
+
+function stopVoice(clearInput = false) {
+    if (recognition) { try { recognition.abort(); } catch(e){} recognition = null; }
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micIcon').className = 'fas fa-microphone';
+    document.getElementById('voiceBar').classList.remove('show');
+    if (clearInput) document.getElementById('messageInput').value = '';
+}
+
+/* ── HELPERS ── */
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,110)+'px'; }
+function handleKey(e)   { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+
+/* ── INIT ── */
+window.addEventListener('load', () => {
+    const flags  = {en:'🇬🇧',ta:'🇮🇳',hi:'🇮🇳'};
+    const labels = {en:'English',ta:'தமிழ்',hi:'हिंदी'};
+    document.getElementById('langFlag').textContent  = flags[currentLang];
+    document.getElementById('langLabel').textContent = labels[currentLang];
+    document.querySelectorAll('.lang-opt').forEach(o =>
+        o.classList.toggle('active', o.dataset.code === currentLang)
+    );
+    applyUI();
+    renderWelcome();
+    // Pre-load TTS voices
+    window.speechSynthesis.getVoices();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming Hub – Live Weather</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:        #0a1628;
+  --navy-mid:    #162035;
+  --slate:       #1e293b;
+  --slate-mid:   #475569;
+  --slate-light: #94a3b8;
+  --teal:        #00b894;
+  --teal-light:  #00d4aa;
+  --teal-bg:     #f0fdf9;
+  --teal-50:     #e6faf5;
+  --teal-100:    #ccf5eb;
+  --border:      #e2e8f0;
+  --border-teal: rgba(0,184,148,0.2);
+  --white:       #ffffff;
+  --amber:       #f59e0b;
+  --red:         #ef4444;
+  --sky:         #38bdf8;
+
+  --shadow-sm:  0 1px 4px rgba(0,184,148,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:  0 4px 16px rgba(0,184,148,0.12), 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg:  0 8px 32px rgba(0,184,148,0.15), 0 4px 12px rgba(0,0,0,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--teal-bg);
+  color: var(--slate);
+  min-height: 100vh;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: radial-gradient(circle, rgba(0,184,148,0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: sticky; top:0; z-index:200;
+  background: var(--navy);
+  height: 62px;
+  display: flex; align-items: center;
+  padding: 0 2rem;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.28);
+}
+
+.nav-left  { display:flex; align-items:center; gap:10px; }
+.nav-right { display:flex; align-items:center; gap:10px; }
+
+.logo {
+  display:flex; align-items:center; gap:9px;
+  text-decoration:none;
+}
+.logo-icon-wrap {
+  width:32px; height:32px; border-radius:8px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-light));
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px;
+  box-shadow: 0 0 10px rgba(0,212,170,0.4);
+}
+.logo-text {
+  font-family:'Syne',sans-serif;
+  font-size:1.05rem; font-weight:800;
+  color:var(--white); letter-spacing:.3px;
+}
+.logo-text span { color:var(--teal-light); }
+
+.nav-center {
+  flex:1; max-width:420px; margin:0 1.5rem;
+  display:flex; align-items:center;
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius:10px; padding:7px 14px; gap:8px;
+  transition: all .2s;
+}
+.nav-center:focus-within {
+  border-color: rgba(0,212,170,0.5);
+  background: rgba(255,255,255,0.12);
+  box-shadow: 0 0 0 3px rgba(0,184,148,0.12);
+}
+.nav-center i { color:rgba(255,255,255,0.4); font-size:.85rem; }
+.nav-center input {
+  flex:1; background:transparent; border:none; outline:none;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:.88rem;
+  color: var(--white);
+}
+.nav-center input::placeholder { color:rgba(255,255,255,0.35); }
+.nav-center button {
+  background: linear-gradient(135deg,var(--teal),var(--teal-light));
+  border:none; border-radius:7px;
+  width:28px; height:28px; cursor:pointer; color:var(--white);
+  font-size:.8rem; display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 6px rgba(0,184,148,0.3);
+  transition:all .2s;
+}
+.nav-center button:hover { transform:scale(1.08); }
+
+.nav-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 12px; font-size:.82rem; font-weight:600;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius:8px; color:rgba(255,255,255,0.8);
+  text-decoration:none; cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .2s;
+}
+.nav-btn:hover { background:rgba(255,255,255,0.14); color:var(--white); }
+
+.badge-live {
+  display:flex; align-items:center; gap:6px;
+  background: rgba(0,184,148,0.15);
+  border: 1px solid rgba(0,212,170,0.3);
+  border-radius:20px; padding:5px 12px;
+  color:var(--teal-light); font-size:.78rem; font-weight:700;
+}
+.live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--teal-light);
+  box-shadow: 0 0 6px var(--teal-light);
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* ── LOADING ── */
+.loading {
+  text-align:center; padding:5rem 2rem;
+  position:relative; z-index:1;
+  color:var(--slate-mid);
+}
+.spin { font-size:2.5rem; animation:spin 1.2s linear infinite; display:block; margin-bottom:1rem; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── CONTENT ── */
+#weatherContent { display:none; position:relative; z-index:1; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, #0f2040 50%, #0d3332 100%);
+  padding: 2.5rem 2rem 3rem;
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute;
+  top:-80px; right:-80px;
+  width:320px; height:320px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,170,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero::after {
+  content:''; position:absolute;
+  bottom:-60px; left:8%;
+  width:200px; height:200px; border-radius:50%;
+  background:radial-gradient(circle,rgba(0,184,148,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.hero-inner {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:1fr auto;
+  gap:2rem; align-items:center; position:relative;
+}
+
+.hero-location {
+  display:flex; align-items:center; gap:.5rem;
+  color:rgba(255,255,255,.55); font-size:.82rem; margin-bottom:.5rem;
+}
+.hero-location i { color:var(--teal-light); }
+
+.hero-city {
+  font-family:'Syne',sans-serif;
+  font-size:2.8rem; color:var(--white); line-height:1;
+  margin-bottom:.25rem; font-weight:800;
+}
+
+.hero-temp {
+  font-family:'Syne',sans-serif;
+  font-size:5.5rem; color:var(--white); line-height:1;
+  font-weight:800;
+  text-shadow: 0 0 40px rgba(0,212,170,0.3);
+}
+.hero-temp sup { font-size:2rem; vertical-align:super; opacity:.6; }
+
+.hero-desc {
+  font-size:1.05rem; color:rgba(255,255,255,.7);
+  margin-top:.25rem; text-transform:capitalize;
+}
+.hero-meta {
+  font-size:.78rem; color:rgba(255,255,255,.45);
+  margin-top:.6rem; display:flex; gap:1rem; flex-wrap:wrap;
+}
+.hero-meta span { display:flex; align-items:center; gap:.3rem; }
+.hero-meta b { color:rgba(255,255,255,.8); }
+
+.hero-icon {
+  font-size:7rem; opacity:.9;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.3));
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+/* ── STATS STRIP ── */
+.stats-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.stats-inner {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(4,1fr);
+}
+.stat-item {
+  padding:1.25rem 1.5rem;
+  border-right:1px solid var(--border);
+  position:relative;
+}
+.stat-item:last-child { border-right:none; }
+.stat-lbl {
+  font-size:.68rem; font-weight:700; letter-spacing:1.2px;
+  text-transform:uppercase; color:var(--slate-light); margin-bottom:.3rem;
+}
+.stat-val {
+  font-family:'Syne',sans-serif;
+  font-size:1.8rem; color:var(--teal); line-height:1;
+  text-shadow: 0 0 20px rgba(0,184,148,0.2);
+}
+.stat-unit { font-size:.82rem; color:var(--slate-light); margin-left:.1rem; font-family:'Plus Jakarta Sans',sans-serif; }
+.stat-bar {
+  height:3px; background:var(--teal-100);
+  border-radius:3px; margin-top:.6rem; overflow:hidden;
+}
+.stat-fill {
+  height:100%; border-radius:3px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.stat-icon {
+  position:absolute; top:1.25rem; right:1.25rem;
+  font-size:1.1rem; color:var(--teal-100);
+}
+
+/* ── FARM ALERT ── */
+.alert-wrap {
+  max-width:1200px; margin:1.5rem auto;
+  padding:0 2rem;
+}
+.farm-alert {
+  display:flex; align-items:flex-start; gap:1rem;
+  padding:1.1rem 1.4rem;
+  border-radius:14px; border-left:4px solid;
+  animation:slideIn .4s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+.farm-alert.good { background:var(--teal-50);  border-color:var(--teal);   }
+.farm-alert.warn { background:#fffbeb;          border-color:var(--amber);  }
+.farm-alert.bad  { background:#fef2f2;          border-color:var(--red);    }
+.farm-alert.info { background:#eff6ff;          border-color:var(--sky);    }
+
+.alert-emoji { font-size:1.5rem; flex-shrink:0; }
+.alert-title { font-weight:700; font-size:.95rem; margin-bottom:.2rem; }
+.alert-text  { font-size:.82rem; color:var(--slate-mid); line-height:1.55; }
+
+.farm-alert.good .alert-title { color:var(--teal); }
+.farm-alert.warn .alert-title { color:#92400e; }
+.farm-alert.bad  .alert-title { color:#991b1b; }
+.farm-alert.info .alert-title { color:#0c4a6e; }
+
+/* ── SECTIONS ── */
+.section {
+  max-width:1200px; margin:0 auto 2rem;
+  padding:0 2rem;
+}
+.section-head {
+  display:flex; align-items:center; gap:.6rem;
+  margin-bottom:1rem;
+}
+.section-title {
+  font-size:.68rem; font-weight:700; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--slate-light);
+  white-space:nowrap;
+}
+.section-line { flex:1; height:1px; background:var(--border); }
+
+/* ── FORECAST ── */
+.forecast-grid {
+  display:grid; grid-template-columns:repeat(7,1fr); gap:.75rem;
+}
+.fc-card {
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:14px; padding:1rem .75rem;
+  text-align:center; cursor:default;
+  transition:all .2s;
+  box-shadow:var(--shadow-sm);
+}
+.fc-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:var(--border-teal); }
+.fc-card.today { border-color:var(--teal); background:var(--teal-50); box-shadow:0 2px 12px rgba(0,184,148,0.15); }
+
+.fc-day {
+  font-size:.68rem; font-weight:700; letter-spacing:.8px;
+  text-transform:uppercase; color:var(--slate-light); margin-bottom:.6rem;
+}
+.fc-card.today .fc-day { color:var(--teal); }
+.fc-icon { font-size:1.8rem; margin-bottom:.5rem; }
+.fc-high {
+  font-family:'Syne',sans-serif;
+  font-size:1.25rem; color:var(--slate); font-weight:700;
+}
+.fc-low  { font-size:.72rem; color:var(--slate-light); margin-top:.15rem; }
+.fc-rain { font-size:.7rem; color:var(--sky); margin-top:.3rem; }
+
+/* ── HOURLY ── */
+.hourly-scroll {
+  display:flex; gap:.6rem; overflow-x:auto; padding-bottom:.5rem;
+}
+.hourly-scroll::-webkit-scrollbar { height:3px; }
+.hourly-scroll::-webkit-scrollbar-thumb { background:var(--teal-100); border-radius:3px; }
+
+.hr-card {
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:12px; padding:1rem .85rem;
+  text-align:center; min-width:78px; flex-shrink:0;
+  transition:all .2s; box-shadow:var(--shadow-sm);
+}
+.hr-card:hover { border-color:var(--border-teal); box-shadow:var(--shadow-md); }
+.hr-time { font-size:.68rem; color:var(--slate-light); margin-bottom:.5rem; font-weight:600; }
+.hr-icon { font-size:1.4rem; margin-bottom:.4rem; }
+.hr-temp { font-weight:700; font-size:.92rem; color:var(--slate); }
+.hr-rain { font-size:.66rem; color:var(--sky); margin-top:.3rem; }
+
+/* ── CROP GRID ── */
+.crop-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
+}
+.crop-card {
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:14px; padding:1.1rem 1.25rem;
+  display:flex; gap:1rem; align-items:flex-start;
+  transition:all .2s; box-shadow:var(--shadow-sm);
+}
+.crop-card:hover { border-color:var(--border-teal); box-shadow:var(--shadow-md); }
+.crop-emoji { font-size:2.2rem; flex-shrink:0; }
+.crop-name { font-weight:700; font-size:.92rem; color:var(--slate); margin-bottom:.25rem; }
+.crop-note { font-size:.76rem; color:var(--slate-mid); line-height:1.5; margin-bottom:.4rem; }
+.crop-badge {
+  display:inline-flex; align-items:center; gap:.3rem;
+  padding:.2rem .7rem; border-radius:20px;
+  font-size:.7rem; font-weight:700; letter-spacing:.3px;
+}
+.badge-good { background:var(--teal-50); color:var(--teal); border:1px solid var(--border-teal); }
+.badge-warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+.badge-bad  { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);
+  display:flex; align-items:center; justify-content:center;
+  z-index:999;
+}
+.modal {
+  background:var(--white);
+  border-radius:20px; padding:2rem;
+  width:380px; max-width:90vw;
+  box-shadow:var(--shadow-lg);
+  border:1px solid var(--border);
+  animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+
+.modal-icon { font-size:2.5rem; margin-bottom:.75rem; }
+.modal h3 {
+  font-family:'Syne',sans-serif;
+  font-size:1.3rem; color:var(--slate); margin-bottom:.4rem; font-weight:800;
+}
+.modal p { font-size:.84rem; color:var(--slate-mid); line-height:1.6; margin-bottom:1.25rem; }
+.modal input {
+  width:100%; padding:.75rem 1rem;
+  border:1.5px solid var(--border); border-radius:10px;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:.88rem;
+  color:var(--slate); outline:none; margin-bottom:.75rem;
+  transition:all .2s;
+  background:var(--teal-bg);
+}
+.modal input:focus {
+  border-color:var(--teal);
+  box-shadow:0 0 0 3px rgba(0,184,148,0.1);
+}
+.modal-btn {
+  width:100%; padding:.75rem;
+  background:linear-gradient(135deg, var(--teal), var(--teal-light));
+  border:none; border-radius:10px;
+  color:var(--white); font-size:.95rem; font-weight:700;
+  cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 2px 12px rgba(0,184,148,0.35);
+  transition:all .2s;
+}
+.modal-btn:hover { transform:translateY(-1px); box-shadow:0 4px 18px rgba(0,184,148,0.45); }
+.modal-note { text-align:center; font-size:.74rem; color:var(--slate-light); margin-top:.75rem; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .hero-inner { grid-template-columns:1fr; }
+  .hero-icon  { display:none; }
+  .stats-inner { grid-template-columns:repeat(2,1fr); }
+  .forecast-grid { grid-template-columns:repeat(4,1fr); }
+  .crop-grid { grid-template-columns:repeat(2,1fr); }
+  .nav-center { max-width:220px; margin:0 .75rem; }
+}
+@media(max-width:600px) {
+  .forecast-grid { grid-template-columns:repeat(3,1fr); }
+  .crop-grid { grid-template-columns:1fr; }
+  .stats-inner { grid-template-columns:repeat(2,1fr); }
+  .hero-city { font-size:2rem; }
+  .hero-temp { font-size:4rem; }
+  .navbar { padding:0 1rem; }
+  .section { padding:0 1rem; }
+  .alert-wrap { padding:0 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-icon">⛅</div>
+    <h3>OpenWeather API Key</h3>
+    <p>Enter your OpenWeatherMap API key to load real-time weather and farming insights. Free tier supports 1,000 calls/day.</p>
+    <input type="text" id="owmKeyInput" placeholder="Paste your API key here..." />
+    <button class="modal-btn" onclick="saveKey()">Load Weather →</button>
+    <p class="modal-note">Get a free key at openweathermap.org</p>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <a href="index.html" class="logo">
+      <div class="logo-icon-wrap">🌿</div>
+      <span class="logo-text">Farming<span>Hub</span></span>
+    </a>
+  </div>
+
+  <div class="nav-center">
+    <i class="fas fa-search"></i>
+    <input type="text" id="citySearch" placeholder="Search city or location..."
+      onkeydown="if(event.key==='Enter') fetchByCity()">
+    <button onclick="fetchByCity()"><i class="fas fa-arrow-right"></i></button>
+  </div>
+
+  <div class="nav-right">
+    <button class="nav-btn" onclick="getMyLocation()">
+      <i class="fas fa-location-dot"></i> My Location
+    </button>
+    <button class="nav-btn" onclick="document.getElementById('apiModal').style.display='flex'">
+      <i class="fas fa-key"></i> API Key
+    </button>
+    <div class="badge-live">
+      <div class="live-dot"></div> Live
+    </div>
+  </div>
+</nav>
+
+<!-- LOADING -->
+<div class="loading" id="loadingState">
+  <span class="spin">🌤</span>
+  <p style="font-size:.95rem;color:var(--slate-mid)">Fetching live weather data...</p>
+</div>
+
+<!-- WEATHER CONTENT -->
+<div id="weatherContent">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-location">
+          <i class="fas fa-map-marker-alt"></i>
+          <span id="heroCountry">India</span>
+        </div>
+        <div class="hero-city" id="heroCity">--</div>
+        <div class="hero-temp" id="heroTemp">--<sup>°C</sup></div>
+        <div class="hero-desc" id="heroDesc">--</div>
+        <div class="hero-meta">
+          <span><i class="fas fa-thermometer-half"></i> Feels like <b id="heroFeels">--</b>°C</span>
+          <span><i class="fas fa-sun"></i> Rise <b id="heroSunrise">--</b></span>
+          <span><i class="fas fa-moon"></i> Set <b id="heroSunset">--</b></span>
+          <span><i class="fas fa-clock"></i> Updated <b id="heroUpdated">--</b></span>
+        </div>
+      </div>
+      <div class="hero-icon" id="heroIcon">⛅</div>
+    </div>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <i class="fas fa-tint stat-icon"></i>
+        <div class="stat-lbl">Humidity</div>
+        <div class="stat-val"><span id="statHum">--</span><span class="stat-unit">%</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="barHum" style="width:0;background:linear-gradient(90deg,var(--sky),var(--teal))"></div></div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-wind stat-icon"></i>
+        <div class="stat-lbl">Wind Speed</div>
+        <div class="stat-val"><span id="statWind">--</span><span class="stat-unit"> km/h</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="barWind" style="width:0;background:linear-gradient(90deg,var(--teal-light),var(--sky))"></div></div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-compress-arrows-alt stat-icon"></i>
+        <div class="stat-lbl">Pressure</div>
+        <div class="stat-val"><span id="statPres">--</span><span class="stat-unit"> hPa</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="barPres" style="width:0;background:linear-gradient(90deg,#a78bfa,#7c3aed)"></div></div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-eye stat-icon"></i>
+        <div class="stat-lbl">Visibility</div>
+        <div class="stat-val"><span id="statVis">--</span><span class="stat-unit"> km</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="barVis" style="width:0;background:linear-gradient(90deg,var(--amber),#d97706)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FARM ALERT -->
+  <div class="alert-wrap">
+    <div class="farm-alert good" id="farmAlert">
+      <div class="alert-emoji" id="alertEmoji">🌾</div>
+      <div>
+        <div class="alert-title" id="alertTitle">Analyzing conditions...</div>
+        <div class="alert-text"  id="alertText">Assessing farming suitability for today.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-DAY FORECAST -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">7-Day Forecast</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="forecast-grid" id="forecastGrid"></div>
+  </div>
+
+  <!-- HOURLY -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">24-Hour Outlook</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="hourly-scroll" id="hourlyScroll"></div>
+  </div>
+
+  <!-- CROP SUITABILITY -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Crop Suitability</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="crop-grid" id="cropGrid"></div>
+  </div>
+
+</div><!-- end weatherContent -->
+
+<script>
+// ── CONFIG ──
+let OWM_KEY = '9c78f2107cfaab4bffc4b28af043dfd7';
+localStorage.setItem('owm_key', OWM_KEY);
+
+const BASE = 'https://api.openweathermap.org/data/2.5';
+
+const ICONS = {
+  '01d':'☀️','01n':'🌙',
+  '02d':'⛅','02n':'🌤',
+  '03d':'☁️','03n':'☁️',
+  '04d':'☁️','04n':'☁️',
+  '09d':'🌧','09n':'🌧',
+  '10d':'🌦','10n':'🌧',
+  '11d':'⛈','11n':'⛈',
+  '13d':'❄️','13n':'❄️',
+  '50d':'🌫','50n':'🌫'
+};
+
+// Fallback by OWM weather main category (for any icon code not in map)
+const ICON_BY_MAIN = {
+  'Thunderstorm':'⛈', 'Drizzle':'🌦', 'Rain':'🌧',
+  'Snow':'❄️', 'Clear':'☀️', 'Clouds':'☁️',
+  'Mist':'🌫', 'Smoke':'🌫', 'Haze':'🌫',
+  'Dust':'🌪', 'Fog':'🌫', 'Sand':'🌪',
+  'Ash':'🌋', 'Squall':'💨', 'Tornado':'🌪'
+};
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ── INIT ──
+window.onload = () => {
+  document.getElementById('apiModal').style.display = 'none';
+  getMyLocation();
+};
+
+function saveKey() {
+  const k = document.getElementById('owmKeyInput').value.trim();
+  if (!k) return;
+  OWM_KEY = k;
+  localStorage.setItem('owm_key', k);
+  document.getElementById('apiModal').style.display = 'none';
+  getMyLocation();
+}
+
+// ── FETCH ──
+function fetchByCity() {
+  const city = document.getElementById('citySearch').value.trim();
+  if (!city) return;
+  loadCity(city);
+}
+
+async function loadCity(city) {
+  showLoading();
+  try {
+    const r = await fetch(`${BASE}/weather?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`);
+    if (!r.ok) throw new Error('City not found');
+    const d = await r.json();
+    renderCurrent(d);
+    await loadForecast(d.coord.lat, d.coord.lon);
+    document.getElementById('citySearch').value = '';
+    showContent();
+  } catch(e) { showError(e.message); }
+}
+
+function getMyLocation() {
+  if (!navigator.geolocation) { loadCity('Coimbatore'); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => loadCoords(pos.coords.latitude, pos.coords.longitude),
+    ()  => loadCity('Coimbatore')
+  );
+}
+
+async function loadCoords(lat, lon) {
+  showLoading();
+  try {
+    const r = await fetch(`${BASE}/weather?lat=${lat}&lon=${lon}&appid=${OWM_KEY}&units=metric`);
+    const d = await r.json();
+    renderCurrent(d);
+    await loadForecast(lat, lon);
+    showContent();
+  } catch(e) { showError(e.message); }
+}
+
+async function loadForecast(lat, lon) {
+  const r = await fetch(`${BASE}/forecast?lat=${lat}&lon=${lon}&appid=${OWM_KEY}&units=metric`);
+  const d = await r.json();
+  renderForecast(d);
+  renderHourly(d);
+}
+
+// ── RENDER CURRENT ──
+function renderCurrent(d) {
+  const iconCode = d.weather[0].icon;
+  const mainCat  = d.weather[0].main;
+  const icon     = ICONS[iconCode] || ICON_BY_MAIN[mainCat] || '🌡';
+  const temp    = Math.round(d.main.temp);
+  const feels   = Math.round(d.main.feels_like);
+  const hum     = d.main.humidity;
+  const wind    = Math.round(d.wind.speed * 3.6);
+  const pres    = d.main.pressure;
+  const vis     = Math.round((d.visibility || 10000) / 1000);
+  const sunrise = new Date(d.sys.sunrise * 1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const sunset  = new Date(d.sys.sunset  * 1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const now     = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+  set('heroCity',    d.name);
+  set('heroCountry', d.name + ', ' + d.sys.country);
+  document.getElementById('heroTemp').innerHTML = `${temp}<sup>°C</sup>`;
+  set('heroDesc',    d.weather[0].description);
+  // Use innerHTML so emoji renders correctly (textContent encodes it as text node)
+  document.getElementById('heroIcon').innerHTML = icon;
+  set('heroFeels',   feels);
+  set('heroSunrise', sunrise);
+  set('heroSunset',  sunset);
+  set('heroUpdated', now);
+
+  set('statHum',  hum);
+  set('statWind', wind);
+  set('statPres', pres);
+  set('statVis',  vis);
+
+  setTimeout(() => {
+    wd('barHum',  hum);
+    wd('barWind', Math.min(wind / 80 * 100, 100));
+    wd('barPres', Math.min((pres - 950) / 100 * 100, 100));
+    wd('barVis',  Math.min(vis / 10 * 100, 100));
+  }, 300);
+
+  renderAlert(d.weather[0].main, temp, hum, wind, d.rain ? d.rain['1h']||0 : 0);
+  renderCrops(temp, hum);
+}
+
+function set(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+function wd(id, pct)  { const el=document.getElementById(id); if(el) el.style.width=pct+'%'; }
+
+// ── FARM ALERT ──
+function renderAlert(main, temp, hum, wind, rain) {
+  const el = document.getElementById('farmAlert');
+  let cls='good', emoji='🌾', title='Great farming conditions today!', text='';
+
+  if (main==='Thunderstorm') {
+    cls='bad'; emoji='⛈'; title='Danger — Stay off the field!';
+    text='Thunderstorm conditions. Avoid all field work and machinery. Safety first.';
+  } else if (rain > 10 || main==='Rain') {
+    cls='warn'; emoji='🌧'; title='Rain alert — hold irrigation & spraying';
+    text='Active rainfall. Postpone fertilizer and pesticide applications to prevent runoff and nutrient loss.';
+  } else if (temp > 38) {
+    cls='bad'; emoji='🌡'; title='Extreme heat — crop stress risk!';
+    text=`${temp}°C is dangerously hot. Irrigate early morning/evening only. Use shade nets for sensitive crops.`;
+  } else if (hum > 85 && temp > 26) {
+    cls='warn'; emoji='🍄'; title='High disease pressure — inspect crops';
+    text='Hot + high humidity = fungal disease risk (blast, blight, rust). Consider preventive fungicide if needed.';
+  } else if (wind > 40) {
+    cls='warn'; emoji='💨'; title='High winds — delay spraying';
+    text=`${wind} km/h wind causes spray drift. Wait for winds below 15 km/h before any foliar application.`;
+  } else if (temp < 12) {
+    cls='warn'; emoji='🥶'; title='Cold stress possible overnight';
+    text='Low temperatures may slow growth. Protect seedlings and young transplants from cold damage.';
+  } else if (temp>=20 && temp<=32 && hum>=45 && hum<=75) {
+    text=`${temp}°C, ${hum}% humidity — ideal for sowing, spraying, and all field operations today.`;
+  } else {
+    cls='info'; emoji='🌤'; title='Normal conditions';
+    text='Stable weather. Continue regular farm activities and monitor crop health.';
+  }
+
+  el.className = 'farm-alert ' + cls;
+  set('alertEmoji', emoji);
+  set('alertTitle',  title);
+  set('alertText',   text);
+}
+
+// ── FORECAST ──
+function renderForecast(data) {
+  const daily = {};
+  data.list.forEach(item => {
+    const key = new Date(item.dt*1000).toDateString();
+    if (!daily[key]) daily[key] = { date: new Date(item.dt*1000), items: [] };
+    daily[key].items.push(item);
+  });
+
+  const days  = Object.values(daily).slice(0,7);
+  const today = new Date().toDateString();
+  document.getElementById('forecastGrid').innerHTML = days.map((day, i) => {
+    const temps  = day.items.map(x => x.main.temp);
+    const high   = Math.round(Math.max(...temps));
+    const low    = Math.round(Math.min(...temps));
+    const noon   = day.items[Math.floor(day.items.length/2)];
+    const icon   = ICONS[noon.weather[0].icon] || ICON_BY_MAIN[noon.weather[0].main] || '⛅';
+    const rain   = day.items.reduce((s,x)=>s+(x.rain?x.rain['3h']||0:0),0);
+    const name   = i===0 ? 'Today' : DAYS[day.date.getDay()];
+    const isToday= day.date.toDateString()===today;
+    return `<div class="fc-card${isToday?' today':''}">
+      <div class="fc-day">${name}</div>
+      <div class="fc-icon">${icon}</div>
+      <div class="fc-high">${high}°</div>
+      <div class="fc-low">${low}°</div>
+      ${rain>.5?`<div class="fc-rain">💧 ${rain.toFixed(1)}mm</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── HOURLY ──
+function renderHourly(data) {
+  document.getElementById('hourlyScroll').innerHTML = data.list.slice(0,12).map(item => {
+    const time = new Date(item.dt*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    const icon = ICONS[item.weather[0].icon] || ICON_BY_MAIN[item.weather[0].main] || '⛅';
+    const rain = item.rain ? item.rain['3h']||0 : 0;
+    return `<div class="hr-card">
+      <div class="hr-time">${time}</div>
+      <div class="hr-icon">${icon}</div>
+      <div class="hr-temp">${Math.round(item.main.temp)}°C</div>
+      ${rain>.3?`<div class="hr-rain">💧${rain.toFixed(1)}mm</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── CROPS ──
+function renderCrops(temp, hum) {
+  // Each crop: evaluate individually with explicit conditions → good / warn / bad
+  const crops = [
+    {
+      emoji: '🌾', name: 'Rice / Paddy',
+      note: 'Needs high humidity & warm temps. Ideal for flooded fields.',
+      status: (temp >= 20 && temp <= 35 && hum >= 65) ? 'good'
+            : (temp >= 15 && temp <= 38 && hum >= 50) ? 'warn' : 'bad'
+    },
+    {
+      emoji: '🏵', name: 'Cotton',
+      note: 'Hot & dry weather preferred. Avoid waterlogging and excess humidity.',
+      status: (temp >= 21 && temp <= 37 && hum < 70) ? 'good'
+            : (temp >= 18 && temp <= 40 && hum < 80) ? 'warn' : 'bad'
+    },
+    {
+      emoji: '🎋', name: 'Sugarcane',
+      note: 'Warm temps and consistent moisture. Long-duration crop.',
+      status: (temp >= 20 && temp <= 35 && hum >= 55) ? 'good'
+            : (temp >= 15 && temp <= 38)               ? 'warn' : 'bad'
+    },
+    {
+      emoji: '🌽', name: 'Maize / Corn',
+      note: 'Moderate moisture. Sensitive to waterlogging at root zone.',
+      status: (temp >= 18 && temp <= 33 && hum >= 40 && hum <= 80) ? 'good'
+            : (temp >= 12 && temp <= 38)                            ? 'warn' : 'bad'
+    },
+    {
+      emoji: '🍅', name: 'Tomato',
+      note: 'Cooler nights help fruiting. Avoid excess humidity above 80%.',
+      status: (temp >= 16 && temp <= 30 && hum < 80) ? 'good'
+            : (temp >= 12 && temp <= 35 && hum < 90) ? 'warn' : 'bad'
+    },
+    {
+      emoji: '🥜', name: 'Groundnut',
+      note: 'Sandy loam soil, warm & dry conditions work best.',
+      status: (temp >= 22 && temp <= 35 && hum < 70) ? 'good'
+            : (temp >= 18 && temp <= 38 && hum < 80) ? 'warn' : 'bad'
+    },
+  ];
+
+  const labels = {
+    good: { cls: 'badge-good', txt: '✓ Suitable today' },
+    warn: { cls: 'badge-warn', txt: '⚠ Check conditions' },
+    bad:  { cls: 'badge-bad',  txt: '✗ Not recommended' },
+  };
+
+  document.getElementById('cropGrid').innerHTML = crops.map(c => {
+    const { cls, txt } = labels[c.status];
+    return `<div class="crop-card">
+      <div class="crop-emoji">${c.emoji}</div>
+      <div>
+        <div class="crop-name">${c.name}</div>
+        <div class="crop-note">${c.note}</div>
+        <span class="crop-badge ${cls}">${txt}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── UI HELPERS ──
+function showLoading() {
+  document.getElementById('loadingState').style.display = 'block';
+  document.getElementById('weatherContent').style.display = 'none';
+}
+function showContent() {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('weatherContent').style.display = 'block';
+}
+function showError(msg) {
+  document.getElementById('loadingState').innerHTML = `
+    <div style="font-size:2rem;margin-bottom:.75rem">❌</div>
+    <p style="color:var(--red);font-weight:600">${msg}</p>
+    <p style="font-size:.8rem;color:var(--slate-light);margin-top:.4rem">Check your API key or city name</p>
+    <button onclick="document.getElementById('apiModal').style.display='flex'"
+      style="margin-top:1rem;padding:.5rem 1.5rem;background:linear-gradient(135deg,var(--teal),var(--teal-light));color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;box-shadow:0 2px 8px rgba(0,184,148,0.3)">
+      Update API Key
+    </button>`;
+}
+</script>
+</body>
+</html>

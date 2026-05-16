@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Task Generator — Farming Hub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --teal:#00b894;--teal-dk:#009d7f;--teal-lt:#00d4aa;--teal-50:#f0fdf9;--teal-100:#ccfbef;--teal-200:#99f6e0;
+  --navy:#0a1628;--navy-2:#0f1f3d;--navy-3:#1a2f52;
+  --amber:#f59e0b;--amber-lt:#fef3c7;--amber-dk:#d97706;
+  --red:#ef4444;--red-lt:#fef2f2;--red-dk:#b91c1c;
+  --slate:#1e293b;--slate-2:#334155;--slate-3:#64748b;--slate-4:#94a3b8;
+  --white:#ffffff;--bg:#f0fdf9;--bg-2:#e8fdf5;
+  --border:#d1fae5;--border-2:#a7f3d0;
+  --card:#ffffff;
+  --shadow-sm:0 1px 4px rgba(0,184,148,0.08);
+  --shadow-md:0 4px 20px rgba(0,184,148,0.13);
+  --shadow-lg:0 8px 40px rgba(0,184,148,0.18);
+  --r:12px;--r-sm:8px;--r-lg:18px;--r-xl:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--slate);min-height:100vh;}
+
+/* ── NAVBAR ── */
+.navbar{background:var(--navy);padding:0 2rem;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,0.06);}
+.nav-logo{display:flex;align-items:center;gap:.65rem;text-decoration:none;}
+.nav-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--teal),var(--teal-lt));border-radius:9px;display:grid;place-items:center;font-size:1rem;}
+.nav-logo-text{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--white);font-weight:700;}
+.nav-right{display:flex;align-items:center;gap:.6rem;}
+.nav-pill{display:flex;align-items:center;gap:.4rem;padding:.38rem .9rem;border-radius:20px;font-size:.78rem;font-weight:600;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.65);background:transparent;cursor:pointer;font-family:'Outfit',sans-serif;text-decoration:none;transition:all .2s;}
+.nav-pill:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25);}
+.nav-badge{display:flex;align-items:center;gap:.35rem;padding:.38rem .85rem;border-radius:20px;font-size:.75rem;font-weight:700;font-family:'Space Mono',monospace;}
+.nb-xp{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--amber);}
+.nb-streak{background:rgba(0,184,148,.15);border:1px solid rgba(0,184,148,.3);color:var(--teal-lt);}
+.lang-wrap{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:.4rem;padding:.38rem .9rem;border:1px solid rgba(255,255,255,.12);border-radius:20px;color:rgba(255,255,255,.65);font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;background:transparent;transition:all .2s;}
+.lang-btn:hover{background:rgba(255,255,255,.08);color:#fff;}
+.lang-drop{position:absolute;top:calc(100% + 8px);right:0;background:var(--navy-2);border:1px solid rgba(255,255,255,.1);border-radius:12px;min-width:165px;z-index:300;display:none;overflow:hidden;box-shadow:var(--shadow-lg);}
+.lang-drop.open{display:block;animation:fadeUp .15s ease;}
+.lang-opt{padding:.65rem 1rem;cursor:pointer;color:rgba(255,255,255,.55);font-size:.82rem;transition:.15s;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:.5rem;}
+.lang-opt:hover{background:rgba(255,255,255,.06);color:#fff;}
+.lang-opt.active{color:var(--teal-lt);font-weight:700;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 50%,var(--navy-3) 100%);padding:2rem 2rem 0;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:var(--bg);clip-path:ellipse(55% 100% at 50% 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(0,184,148,.12),transparent 60%);pointer-events:none;}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1;padding-bottom:2.5rem;}
+.hero-tag{display:inline-flex;align-items:center;gap:.45rem;background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.25);border-radius:20px;padding:.28rem .85rem;font-size:.72rem;font-weight:700;color:var(--teal-lt);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.8rem;}
+.hero-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--white);line-height:1.15;margin-bottom:.5rem;letter-spacing:-.3px;}
+.hero-title em{color:var(--teal-lt);font-style:italic;}
+.hero-sub{font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.7;max-width:520px;}
+.hero-stats{display:flex;gap:1rem;margin-top:1.2rem;flex-wrap:wrap;}
+.hstat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.65rem 1.1rem;text-align:center;min-width:90px;}
+.hstat-val{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--white);}
+.hstat-val.teal{color:var(--teal-lt);}
+.hstat-val.gold{color:var(--amber);}
+.hstat-lbl{font-size:.62rem;color:rgba(255,255,255,.4);margin-top:.15rem;}
+
+/* ── MAIN LAYOUT ── */
+.main{max-width:1100px;margin:0 auto;padding:1.75rem 1.5rem 4rem;display:grid;grid-template-columns:1fr 320px;gap:1.75rem;align-items:start;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:1.2rem;}
+.card-head{padding:.9rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:.75rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--slate-3);display:flex;align-items:center;gap:.45rem;}
+.card-title i{color:var(--teal);font-size:.85rem;}
+.card-body{padding:1.25rem;}
+.bpill{font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:10px;font-family:'Space Mono',monospace;}
+.bp-teal{background:var(--teal-100);color:var(--teal-dk);}
+.bp-gold{background:var(--amber-lt);color:var(--amber-dk);}
+.bp-red{background:var(--red-lt);color:var(--red-dk);}
+
+/* ── WIZARD ── */
+.wizard{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-md);overflow:hidden;margin-bottom:1.75rem;}
+.wiz-steps{display:flex;background:var(--teal-50);border-bottom:1px solid var(--border);padding:.85rem 1.25rem;gap:0;overflow-x:auto;}
+.wstep{display:flex;align-items:center;gap:.45rem;flex-shrink:0;}
+.wstep:not(:last-child)::after{content:'';display:block;width:28px;height:2px;background:var(--border);margin:0 .5rem;border-radius:2px;}
+.wstep.done:not(:last-child)::after{background:var(--teal);}
+.wdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-2);display:grid;place-items:center;font-size:.62rem;font-weight:700;color:var(--slate-4);font-family:'Space Mono',monospace;transition:all .3s;flex-shrink:0;}
+.wstep.active .wdot{border-color:var(--teal);background:var(--teal);color:var(--white);}
+.wstep.done .wdot{border-color:var(--teal-lt);background:var(--teal-lt);color:var(--navy);}
+.wlabel{font-size:.72rem;font-weight:600;color:var(--slate-4);white-space:nowrap;}
+.wstep.active .wlabel{color:var(--teal-dk);font-weight:700;}
+.wstep.done .wlabel{color:var(--teal);}
+.wiz-body{padding:1.5rem 1.25rem;}
+.wsec{display:none;}
+.wsec.active{display:block;animation:fadeUp .25s ease;}
+.w-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--slate);margin-bottom:.25rem;}
+.w-sub{font-size:.82rem;color:var(--slate-3);margin-bottom:1.2rem;line-height:1.6;}
+.guide-tip{display:flex;gap:.55rem;background:var(--teal-50);border:1px solid var(--teal-100);border-radius:9px;padding:.7rem .9rem;margin-bottom:1.1rem;font-size:.78rem;color:var(--teal-dk);line-height:1.6;}
+.guide-tip i{flex-shrink:0;margin-top:.1rem;color:var(--teal);}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{margin-bottom:.9rem;}
+.form-label{display:block;font-size:.71rem;font-weight:700;color:var(--slate-2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{width:100%;padding:.6rem .95rem;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:.85rem;color:var(--slate);outline:none;background:var(--white);transition:border-color .2s,box-shadow .2s;}
+.form-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,184,148,.08);}
+textarea.form-input{resize:vertical;}
+
+/* crop grid */
+.crop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:.5rem;}
+.crop-card{padding:.85rem .4rem;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;text-align:center;transition:all .2s;background:var(--white);}
+.crop-card:hover{border-color:var(--teal);background:var(--teal-50);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.crop-card.sel{border-color:var(--teal);background:var(--teal-50);box-shadow:0 2px 12px rgba(0,184,148,.15);}
+.cc-icon{font-size:1.7rem;margin-bottom:.3rem;}
+.cc-name{font-size:.72rem;font-weight:700;color:var(--slate);}
+.cc-name.sel{color:var(--teal-dk);}
+.cc-season{font-size:.6rem;color:var(--slate-4);margin-top:.1rem;}
+
+/* chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+.chip{padding:.35rem .85rem;border:1.5px solid var(--border);border-radius:20px;font-size:.76rem;font-weight:600;cursor:pointer;color:var(--slate-3);font-family:'Outfit',sans-serif;transition:all .2s;background:transparent;}
+.chip:hover{border-color:var(--teal);color:var(--teal-dk);}
+.chip.sel{background:var(--teal);border-color:var(--teal);color:var(--white);}
+
+/* phase pills */
+.phase-row{display:flex;flex-wrap:wrap;gap:.4rem;}
+.phase-pill{padding:.3rem .75rem;border-radius:16px;border:1.5px solid var(--border);font-size:.72rem;font-weight:600;cursor:pointer;color:var(--slate-3);font-family:'Outfit',sans-serif;transition:all .2s;}
+.phase-pill:hover{border-color:var(--teal);color:var(--teal-dk);}
+.phase-pill.sel{background:var(--teal);border-color:var(--teal);color:var(--white);}
+
+/* range */
+.range-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--teal);text-align:center;margin-bottom:.4rem;}
+input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:5px;background:var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal-lt));cursor:pointer;border:3px solid var(--white);box-shadow:0 2px 8px rgba(0,184,148,.3);}
+.range-labels{display:flex;justify-content:space-between;font-size:.65rem;color:var(--slate-4);margin-top:.25rem;}
+
+/* wizard nav */
+.wiz-nav{display:flex;gap:.75rem;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--border);}
+.btn-primary{flex:1;padding:.78rem 1rem;background:linear-gradient(135deg,var(--teal-dk),var(--teal));border:none;border-radius:var(--r-sm);color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .2s;box-shadow:0 4px 14px rgba(0,184,148,.25);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,184,148,.35);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-secondary{padding:.78rem 1.1rem;background:transparent;border:1.5px solid var(--border-2);border-radius:var(--r-sm);color:var(--slate-3);font-family:'Outfit',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--teal);color:var(--teal-dk);}
+
+/* ── GENERATED TASKS ── */
+.gen-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;flex-wrap:wrap;gap:.5rem;}
+.gen-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--slate);}
+.gen-actions{display:flex;gap:.4rem;}
+.btn-sm{padding:.35rem .8rem;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;border:1.5px solid;display:flex;align-items:center;gap:.3rem;transition:all .2s;}
+.btn-sm-teal{background:var(--teal);border-color:var(--teal);color:var(--white);}
+.btn-sm-teal:hover{background:var(--teal-dk);}
+.btn-sm-outline{background:transparent;border-color:var(--border-2);color:var(--slate-3);}
+.btn-sm-outline:hover{border-color:var(--teal);color:var(--teal-dk);}
+
+/* filter tabs */
+.task-tabs{display:flex;gap:.35rem;margin-bottom:.9rem;flex-wrap:wrap;}
+.ttab{padding:.3rem .8rem;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--slate-3);font-size:.73rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;transition:all .2s;}
+.ttab:hover{border-color:var(--teal);color:var(--teal-dk);}
+.ttab.active{background:var(--teal);border-color:var(--teal);color:var(--white);}
+
+/* task cards */
+.task-list{display:flex;flex-direction:column;gap:.6rem;}
+.task-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:.9rem 1rem;display:flex;align-items:flex-start;gap:.8rem;transition:all .22s;cursor:pointer;position:relative;overflow:hidden;animation:slideUp .3s ease both;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.task-card:hover{border-color:var(--teal-200);box-shadow:var(--shadow-md);transform:translateX(3px);}
+.task-card.done{opacity:.55;background:var(--teal-50);}
+.task-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.task-card.pri-high::before{background:var(--red);}
+.task-card.pri-medium::before{background:var(--amber);}
+.task-card.pri-low::before{background:var(--teal);}
+.task-check{width:21px;height:21px;border-radius:50%;border:2px solid var(--border-2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:transparent;margin-top:2px;}
+.task-check:hover{border-color:var(--teal);background:var(--teal-50);}
+.task-check.checked{background:var(--teal);border-color:var(--teal);color:var(--white);}
+.task-check i{font-size:.6rem;display:none;}
+.task-check.checked i{display:block;}
+.task-body{flex:1;min-width:0;}
+.task-title{font-size:.88rem;font-weight:600;color:var(--slate);margin-bottom:.2rem;line-height:1.35;}
+.task-title.crossed{text-decoration:line-through;color:var(--slate-4);}
+.task-desc{font-size:.77rem;color:var(--slate-3);line-height:1.55;margin-bottom:.3rem;}
+.task-desc.collapsed{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.expand-btn{font-size:.68rem;color:var(--teal);font-weight:600;cursor:pointer;margin-bottom:.3rem;display:none;}
+.expand-btn.show{display:block;}
+.task-meta{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+.task-cat{font-size:.62rem;font-weight:700;border-radius:10px;padding:.12rem .48rem;}
+.cat-land{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.cat-soil{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
+.cat-seed{background:var(--teal-50);color:var(--teal-dk);border:1px solid var(--teal-100);}
+.cat-irrigation{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.cat-fertilizer{background:var(--amber-lt);color:var(--amber-dk);border:1px solid #fde68a;}
+.cat-pestspray{background:var(--red-lt);color:var(--red-dk);border:1px solid #fecaca;}
+.cat-harvesting{background:var(--teal-50);color:var(--teal-dk);border:1px solid var(--teal-100);}
+.cat-monitoring{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;}
+.cat-custom{background:#faf5ff;color:#7c3aed;border:1px solid #e9d5ff;}
+.task-due{font-size:.65rem;color:var(--slate-4);display:flex;align-items:center;gap:.2rem;}
+.task-xp{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--amber-dk);background:var(--amber-lt);border:1px solid #fde68a;border-radius:6px;padding:.1rem .42rem;font-weight:700;}
+.task-week{font-size:.63rem;color:var(--teal-dk);font-weight:600;background:var(--teal-100);padding:.1rem .42rem;border-radius:6px;}
+.task-actions{display:flex;gap:.25rem;flex-shrink:0;}
+.task-del{background:transparent;border:none;cursor:pointer;color:var(--border-2);font-size:.8rem;padding:.2rem;border-radius:5px;transition:.2s;}
+.task-del:hover{color:var(--red);background:var(--red-lt);}
+
+/* save & redirect btn */
+.save-btn{width:100%;padding:.92rem;background:linear-gradient(135deg,var(--teal-dk),var(--teal));border:none;border-radius:var(--r-sm);color:var(--white);font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.55rem;transition:all .2s;margin-top:.75rem;box-shadow:0 4px 16px rgba(0,184,148,.25);}
+.save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,184,148,.35);}
+.save-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.redirect-note{text-align:center;font-size:.75rem;color:var(--slate-4);margin-top:.5rem;}
+
+/* ── SIDEBAR ── */
+.stage-banner{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,var(--navy-3) 100%);border-radius:var(--r-lg);padding:1.25rem;margin-bottom:1.2rem;position:relative;overflow:hidden;}
+.stage-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(0,212,170,.15),transparent 60%);pointer-events:none;}
+.sb-inner{position:relative;z-index:1;}
+.sb-emoji{font-size:2rem;margin-bottom:.4rem;}
+.sb-stage{font-family:'Playfair Display',serif;font-size:1rem;color:var(--white);font-weight:700;}
+.sb-crop{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.12rem;}
+.sb-prog{margin-top:.9rem;}
+.sb-prog-labels{display:flex;justify-content:space-between;font-size:.62rem;color:rgba(255,255,255,.4);margin-bottom:.35rem;}
+.sb-prog-track{background:rgba(255,255,255,.1);height:5px;border-radius:3px;overflow:hidden;}
+.sb-prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--teal-lt));transition:width .8s ease;}
+.sb-pills{display:flex;gap:.3rem;margin-top:.75rem;flex-wrap:wrap;}
+.sb-pill{padding:.18rem .55rem;border-radius:9px;font-size:.58rem;font-weight:700;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.3);}
+.sb-pill.cur{background:rgba(0,212,170,.2);border-color:rgba(0,212,170,.45);color:var(--teal-lt);}
+.sb-pill.dn{background:rgba(0,184,148,.15);border-color:rgba(0,184,148,.3);color:var(--teal);}
+
+/* weather */
+.weather-bar{background:var(--navy);border-radius:var(--r);padding:.8rem 1rem;display:flex;align-items:center;gap:.9rem;overflow-x:auto;margin-bottom:1.1rem;}
+.wb-item{display:flex;align-items:center;gap:.45rem;white-space:nowrap;font-size:.75rem;color:rgba(255,255,255,.55);flex-shrink:0;}
+.wb-val{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--white);}
+.wb-lbl{font-size:.6rem;color:rgba(255,255,255,.3);}
+.wb-div{width:1px;height:20px;background:rgba(255,255,255,.1);flex-shrink:0;}
+
+/* health ring */
+.health-ring-wrap{display:flex;align-items:center;gap:.9rem;}
+.ring-bg-c{fill:none;stroke:var(--teal-100);stroke-width:7;}
+.ring-fill-c{fill:none;stroke:url(#hGrad);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s ease;transform:rotate(-90deg);transform-origin:center;}
+.ring-pct-c{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;fill:var(--teal-dk);text-anchor:middle;dominant-baseline:middle;}
+.ring-lbl-c{font-size:.5rem;fill:var(--slate-4);text-anchor:middle;dominant-baseline:middle;}
+.hs-item{display:flex;justify-content:space-between;align-items:center;padding:.22rem 0;font-size:.76rem;color:var(--slate-3);border-bottom:1px solid var(--teal-50);}
+.hs-item:last-child{border:none;}
+.hs-val{font-weight:700;color:var(--slate);font-family:'Space Mono',monospace;font-size:.7rem;}
+
+/* yield */
+.yield-big{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--amber-dk);line-height:1;}
+.yield-unit{font-size:.8rem;color:var(--slate-4);font-family:'Outfit',sans-serif;font-weight:400;margin-left:.2rem;}
+.yield-sub{font-size:.72rem;color:var(--slate-4);margin-top:.12rem;}
+.yield-track{background:var(--teal-100);height:7px;border-radius:4px;overflow:hidden;margin:.7rem 0 .25rem;}
+.yield-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width .8s ease;}
+.yield-pct{font-size:.72rem;font-weight:700;color:var(--teal-dk);}
+.yield-log{max-height:110px;overflow-y:auto;margin-top:.6rem;}
+.yield-log::-webkit-scrollbar{width:3px;}
+.yield-log::-webkit-scrollbar-thumb{background:var(--teal-100);border-radius:2px;}
+.yl-item{display:flex;justify-content:space-between;padding:.28rem 0;border-bottom:1px solid var(--teal-50);font-size:.72rem;}
+.yl-item:last-child{border:none;}
+.yl-label{color:var(--slate-3);flex:1;}
+.yl-val{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;}
+.yl-pos{color:var(--teal-dk);}
+.yl-neg{color:var(--red);}
+
+/* SOS */
+.sos-trigger{width:100%;padding:.9rem;background:var(--navy);border:none;border-radius:var(--r);color:var(--white);font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.55rem;transition:all .2s;}
+.sos-trigger:hover{background:var(--navy-2);}
+.sos-panel{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1rem;margin-top:.75rem;display:none;}
+.sos-panel.open{display:block;animation:fadeUp .2s ease;}
+.sos-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-bottom:.8rem;}
+.sos-type{padding:.6rem .3rem;border:1.5px solid var(--border);border-radius:9px;font-size:.7rem;font-weight:600;cursor:pointer;text-align:center;font-family:'Outfit',sans-serif;background:transparent;color:var(--slate-3);transition:all .2s;}
+.sos-type:hover,.sos-type.sel{border-color:var(--red);background:var(--red-lt);color:var(--red-dk);}
+.sos-type span{display:block;font-size:1rem;margin-bottom:.2rem;}
+.sos-probs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+.sos-prob{padding:.28rem .65rem;border:1.5px solid var(--border);border-radius:14px;font-size:.7rem;font-weight:600;cursor:pointer;color:var(--slate-3);font-family:'Outfit',sans-serif;transition:all .2s;}
+.sos-prob:hover,.sos-prob.sel{border-color:var(--red);background:var(--red-lt);color:var(--red-dk);}
+.sos-input-row{display:flex;gap:.45rem;}
+.sos-input{flex:1;padding:.58rem .85rem;border:1.5px solid var(--border);border-radius:9px;font-family:'Outfit',sans-serif;font-size:.8rem;color:var(--slate);outline:none;transition:border-color .2s;}
+.sos-input:focus{border-color:var(--red);}
+.sos-send{padding:.58rem .9rem;background:var(--red);color:var(--white);border:none;border-radius:9px;font-family:'Outfit',sans-serif;font-weight:700;cursor:pointer;font-size:.8rem;display:flex;align-items:center;gap:.3rem;white-space:nowrap;}
+.sos-send:disabled{opacity:.5;cursor:not-allowed;}
+.sos-resp{margin-top:.8rem;padding:.9rem;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;font-size:.78rem;line-height:1.7;color:var(--slate);display:none;}
+.sos-resp.show{display:block;animation:fadeUp .25s ease;}
+.sos-resp-title{font-weight:700;color:#92400e;margin-bottom:.4rem;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;}
+
+/* roadmap */
+.rm-item{border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;margin-bottom:.5rem;}
+.rm-head{padding:.7rem .9rem;display:flex;align-items:center;gap:.65rem;cursor:pointer;transition:background .15s;}
+.rm-head:hover{background:var(--teal-50);}
+.rm-icon{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:.9rem;flex-shrink:0;background:var(--teal-50);}
+.rm-info{flex:1;}
+.rm-name{font-size:.8rem;font-weight:700;color:var(--slate);}
+.rm-months{font-size:.62rem;color:var(--slate-4);margin-top:.1rem;}
+.rm-badge{font-size:.6rem;font-weight:700;padding:.18rem .52rem;border-radius:8px;}
+.rmb-cur{background:var(--amber-lt);color:var(--amber-dk);}
+.rmb-up{background:var(--teal-50);color:var(--teal-dk);}
+.rm-body{border-top:1px solid var(--border);padding:.7rem .9rem;display:none;}
+.rm-body.open{display:block;animation:fadeUp .18s ease;}
+.rm-task-row{display:flex;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--teal-50);font-size:.74rem;}
+.rm-task-row:last-child{border:none;}
+.rm-wk{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--slate-4);width:36px;flex-shrink:0;padding-top:2px;}
+.rm-task-text{color:var(--slate);line-height:1.5;flex:1;}
+.rm-imp{font-size:.62rem;color:var(--teal-dk);font-weight:600;margin-top:.12rem;}
+
+/* alerts */
+.alert{display:flex;gap:.55rem;padding:.72rem .9rem;border-radius:9px;font-size:.78rem;line-height:1.5;margin-bottom:.55rem;animation:fadeUp .25s ease;}
+.alert.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+.alert.danger{background:var(--red-lt);border:1px solid #fca5a5;color:var(--red-dk);}
+.alert.info{background:var(--teal-50);border:1px solid var(--teal-100);color:var(--teal-dk);}
+.alert-icon{font-size:.9rem;flex-shrink:0;margin-top:1px;}
+.alert-txt{flex:1;}
+.alert-txt strong{display:block;font-weight:700;margin-bottom:.1rem;}
+.alert-dismiss{margin-left:auto;cursor:pointer;opacity:.35;font-size:.82rem;background:none;border:none;color:inherit;flex-shrink:0;}
+.alert-dismiss:hover{opacity:.8;}
+
+/* loading */
+.loading-state{text-align:center;padding:2.5rem 1rem;}
+.loading-ring{width:44px;height:44px;border:3px solid var(--teal-100);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .9rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:.9rem;font-weight:600;color:var(--slate);}
+.loading-sub{font-size:.76rem;color:var(--slate-4);margin-top:.25rem;}
+
+/* empty */
+.empty-state{text-align:center;padding:2.5rem 1rem;}
+.empty-icon{font-size:3rem;margin-bottom:.65rem;}
+.empty-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--slate-3);margin-bottom:.25rem;}
+.empty-sub{font-size:.78rem;color:var(--slate-4);}
+
+/* xp pop */
+.xp-pop{position:fixed;pointer-events:none;font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;color:var(--teal);z-index:9999;animation:xpFloat 1.1s ease forwards;}
+@keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(1.2)}}
+
+/* spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+
+/* toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:var(--white);padding:.7rem 1.2rem;border-radius:10px;font-size:.82rem;font-weight:600;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;max-width:280px;line-height:1.5;box-shadow:var(--shadow-lg);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--teal-dk);}
+.toast.gold{background:var(--amber-dk);}
+
+/* responsive */
+@media(max-width:900px){.main{grid-template-columns:1fr;}.crop-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.hero{padding:1.25rem 1rem 0;}.hero-title{font-size:1.7rem;}.main{padding:1rem .9rem 2.5rem;}.form-grid{grid-template-columns:1fr;}.crop-grid{grid-template-columns:repeat(2,1fr);}.navbar{padding:0 1rem;}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="tasks.html" class="nav-logo">
+    <div class="nav-logo-icon">🌱</div>
+    <span class="nav-logo-text">Farming Hub AI</span>
+  </a>
+  <div class="nav-right">
+    <div class="nav-badge nb-xp">⚡ <span id="hScore">0</span> XP</div>
+    <div class="nav-badge nb-streak">🔥 <span id="hStreak">0</span>d</div>
+    <div class="lang-wrap" id="langWrap">
+      <button class="lang-btn" onclick="toggleLang()">
+        <span id="lFlag">🇬🇧</span> <span id="lCode">EN</span>
+        <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:.2rem;"></i>
+      </button>
+      <div class="lang-drop" id="langDrop">
+        <div class="lang-opt active" onclick="setLang('en','🇬🇧','EN','English')">🇬🇧 English</div>
+        <div class="lang-opt" onclick="setLang('ta','🇮🇳','தமிழ்','Tamil')">🇮🇳 தமிழ் (Tamil)</div>
+        <div class="lang-opt" onclick="setLang('hi','🇮🇳','हिंदी','Hindi')">🇮🇳 हिंदी (Hindi)</div>
+      </div>
+    </div>
+    <a href="tasks.html" class="nav-pill"><i class="fas fa-list"></i> <span id="lbl-tasks">My Tasks</span></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag"><i class="fas fa-robot"></i> <span id="lbl-tag">AI-Powered Task Engine</span></div>
+    <h1 class="hero-title" id="lbl-title">Your <em>Intelligent</em> Farm Mentor</h1>
+    <p class="hero-sub" id="lbl-sub">From first soil prep to final harvest — personalised real-time tasks for your land, crop & experience level.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val gold" id="hsTasks">—</div><div class="hstat-lbl" id="lbl-hstasks">Tasks Generated</div></div>
+      <div class="hstat"><div class="hstat-val teal" id="hsHealth">—</div><div class="hstat-lbl" id="lbl-hshealth">Crop Health</div></div>
+      <div class="hstat"><div class="hstat-val" id="hsYield">—</div><div class="hstat-lbl" id="lbl-hsyield">Yield Estimate</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div>
+    <div id="alertsZone"></div>
+
+    <!-- WIZARD -->
+    <div class="wizard" id="wizardPanel">
+      <div class="wiz-steps">
+        <div class="wstep active" id="ws1"><div class="wdot">1</div><span class="wlabel" id="lbl-s1">Crop & Land</span></div>
+        <div class="wstep" id="ws2"><div class="wdot">2</div><span class="wlabel" id="lbl-s2">Your Profile</span></div>
+        <div class="wstep" id="ws3"><div class="wdot">3</div><span class="wlabel" id="lbl-s3">Conditions</span></div>
+      </div>
+      <div class="wiz-body">
+
+        <!-- STEP 1 -->
+        <div class="wsec active" id="step1">
+          <div class="w-title" id="lbl-s1t">🌱 Choose Your Crop</div>
+          <div class="w-sub" id="lbl-s1s">Select the crop you grow — every task will be tailored to its lifecycle.</div>
+          <div class="guide-tip"><i class="fas fa-lightbulb"></i><span id="lbl-tip">Not sure? Rice and groundnut are great starting crops for Tamil Nadu beginners.</span></div>
+          <div class="crop-grid" id="cropGrid"></div>
+          <div class="form-grid" style="margin-top:1rem;">
+            <div class="form-group">
+              <label class="form-label" id="lbl-area">Land Area (Acres)</label>
+              <div class="range-val" id="areaVal">2.0</div>
+              <input type="range" min="0.5" max="50" step="0.5" value="2" oninput="S.area=+this.value;document.getElementById('areaVal').textContent=(+this.value).toFixed(1);recalcYield()"/>
+              <div class="range-labels"><span>0.5</span><span>25</span><span>50 ac</span></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="lbl-phase">Growth Phase</label>
+              <div class="phase-row" id="phaseRow"></div>
+            </div>
+          </div>
+          <div class="wiz-nav">
+            <button class="btn-primary" onclick="goStep(2)"><span id="lbl-n1">Next: Your Profile</span> <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="wsec" id="step2">
+          <div class="w-title" id="lbl-s2t">👨‍🌾 About You</div>
+          <div class="w-sub" id="lbl-s2s">The AI adapts task depth and language to your experience level.</div>
+          <div class="form-group">
+            <label class="form-label" id="lbl-exp">Experience Level</label>
+            <div class="chip-row" id="expChips"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" id="lbl-dist">District</label>
+              <select class="form-input" id="districtSel" onchange="S.district=this.value;fetchWeather();">
+                <option>Tiruppur</option><option>Coimbatore</option><option>Salem</option>
+                <option>Krishnagiri</option><option>Dharmapuri</option><option>Madurai</option>
+                <option>Dindigul</option><option>Vellore</option><option>Namakkal</option>
+                <option>Erode</option><option>Tirunelveli</option><option>Thanjavur</option>
+                <option>Tiruchirapalli</option><option>Kanyakumari</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="lbl-irr">Irrigation Method</label>
+              <div class="chip-row" id="irrChips"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="lbl-goal">Primary Goal</label>
+            <div class="chip-row" id="goalChips"></div>
+          </div>
+          <div class="wiz-nav">
+            <button class="btn-secondary" onclick="goStep(1)">← <span id="lbl-b2">Back</span></button>
+            <button class="btn-primary" onclick="goStep(3)"><span id="lbl-n2">Next: Field Conditions</span> <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="wsec" id="step3">
+          <div class="w-title" id="lbl-s3t">🌡️ Field Conditions</div>
+          <div class="w-sub" id="lbl-s3s">Tell the AI about your field — tasks get prioritised accordingly.</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" id="lbl-soil">Soil Health</label>
+              <div class="chip-row" id="soilChips"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="lbl-prob">Current Problem</label>
+              <div class="chip-row" id="problemChips"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="lbl-tc">Number of Tasks</label>
+            <div class="range-val" id="taskCountVal">12</div>
+            <input type="range" min="5" max="25" step="1" value="12" oninput="S.taskCount=+this.value;document.getElementById('taskCountVal').textContent=this.value"/>
+            <div class="range-labels"><span>5</span><span>15</span><span>25</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="lbl-ctx">Extra Context (Optional)</label>
+            <textarea class="form-input" id="ctxInput" rows="2" placeholder="e.g. My seedlings are yellowing, or I want organic methods only..."></textarea>
+          </div>
+          <div class="wiz-nav">
+            <button class="btn-secondary" onclick="goStep(2)">← <span id="lbl-b3">Back</span></button>
+            <button class="btn-primary" onclick="generateTasks()" id="generateBtn">
+              <i class="fas fa-magic"></i> <span id="lbl-gen">Generate My Farm Tasks</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GENERATED TASKS -->
+    <div id="tasksSection" style="display:none;">
+      <div class="gen-header">
+        <div class="gen-title" id="lbl-plan">🌾 Your Personalised Farm Plan</div>
+        <div class="gen-actions">
+          <button class="btn-sm btn-sm-outline" onclick="showWizard()"><i class="fas fa-edit"></i> <span id="lbl-edit">Edit Setup</span></button>
+          <button class="btn-sm btn-sm-teal" onclick="generateTasks()"><i class="fas fa-sync-alt"></i> <span id="lbl-regen">Regenerate</span></button>
+        </div>
+      </div>
+      <div class="task-tabs" id="taskTabs"></div>
+      <div class="task-list" id="taskListEl"></div>
+      <button class="save-btn" id="saveBtn" onclick="saveAndRedirect()">
+        <i class="fas fa-cloud-upload-alt"></i> <span id="lbl-save">Save Tasks & Go to Dashboard</span>
+      </button>
+      <div class="redirect-note" id="lbl-redirectNote">Tasks will be saved and you'll be taken to My Tasks</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="stage-banner" id="stageBanner" style="display:none;">
+      <div class="sb-inner">
+        <div class="sb-emoji" id="sbEmoji">🌱</div>
+        <div class="sb-stage" id="sbStage">Vegetative Growth</div>
+        <div class="sb-crop" id="sbCrop">— select a crop —</div>
+        <div class="sb-prog">
+          <div class="sb-prog-labels"><span id="lbl-season">Season Progress</span><span id="sbPct">0%</span></div>
+          <div class="sb-prog-track"><div class="sb-prog-fill" id="sbFill" style="width:0%"></div></div>
+        </div>
+        <div class="sb-pills" id="sbPills"></div>
+      </div>
+    </div>
+
+    <div id="weatherBar" class="weather-bar" style="display:none;"></div>
+
+    <div class="card" id="healthCard" style="display:none;">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-heartbeat"></i><span id="lbl-ch">Crop Health</span></div>
+        <span class="bpill bp-teal" id="healthLabel">Excellent</span>
+      </div>
+      <div class="card-body">
+        <div class="health-ring-wrap">
+          <svg width="76" height="76" viewBox="0 0 76 76">
+            <defs><linearGradient id="hGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:var(--teal-dk)"/>
+              <stop offset="100%" style="stop-color:var(--teal-lt)"/>
+            </linearGradient></defs>
+            <circle class="ring-bg-c" cx="38" cy="38" r="29"/>
+            <circle class="ring-fill-c" id="healthRing" cx="38" cy="38" r="29" stroke-dasharray="182" stroke-dashoffset="182"/>
+            <text class="ring-pct-c" id="healthPct" x="38" y="36">0%</text>
+            <text class="ring-lbl-c" x="38" y="47">health</text>
+          </svg>
+          <div style="flex:1;">
+            <div class="hs-item"><span id="lbl-done">Tasks Done</span><span class="hs-val" id="hsDone">0</span></div>
+            <div class="hs-item"><span id="lbl-pend">Pending</span><span class="hs-val" id="hsPending">0</span></div>
+            <div class="hs-item"><span id="lbl-str">Streak</span><span class="hs-val" id="hsStreakEl">0🔥</span></div>
+            <div class="hs-item"><span id="lbl-sc">Score</span><span class="hs-val" id="hsScoreEl">0 XP</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="yieldCard" style="display:none;">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-chart-line"></i><span id="lbl-yp">Yield Predictor</span></div>
+        <span class="bpill bp-gold" id="yieldBadge">On Track</span>
+      </div>
+      <div class="card-body">
+        <div class="yield-big" id="yieldVal">—<span class="yield-unit">tonnes</span></div>
+        <div class="yield-sub" id="yieldSub">Select a crop to see estimate</div>
+        <div class="yield-track"><div class="yield-fill" id="yieldFill" style="width:0%"></div></div>
+        <div class="yield-pct" id="yieldPct">— of target</div>
+        <div class="yield-log" id="yieldLog"></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:1.1rem;">
+      <button class="sos-trigger" onclick="toggleSOS()">🆘 <span id="lbl-sos">Crop Emergency — Get AI Help</span></button>
+      <div class="sos-panel" id="sosPanel">
+        <div class="sos-types">
+          <button class="sos-type" onclick="selSosType('emergency',this)"><span>🔴</span><span id="lbl-se">Emergency</span></button>
+          <button class="sos-type" onclick="selSosType('disease',this)"><span>🍄</span><span id="lbl-sd">Disease</span></button>
+          <button class="sos-type" onclick="selSosType('growth',this)"><span>🌿</span><span id="lbl-sg">Growth Issue</span></button>
+        </div>
+        <div id="sosProbs" class="sos-probs"></div>
+        <div class="sos-input-row">
+          <input class="sos-input" id="sosInput" placeholder="Describe what you see..."/>
+          <button class="sos-send" id="sosSendBtn" onclick="sendSOS()"><i class="fas fa-paper-plane"></i> <span id="lbl-ask">Ask AI</span></button>
+        </div>
+        <div class="sos-resp" id="sosResp"></div>
+      </div>
+    </div>
+
+    <div class="card" id="roadmapCard" style="display:none;">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-map-signs"></i><span id="lbl-rm">Season Roadmap</span></div>
+        <span class="bpill bp-teal" id="roadmapBadge">—</span>
+      </div>
+      <div class="card-body" style="padding:.8rem;" id="roadmapBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════
+   TRANSLATIONS — full UI + AI
+═══════════════════════════ */
+const LANG={
+  en:{
+    tag:'AI-Powered Task Engine',title:'Your <em>Intelligent</em> Farm Mentor',
+    sub:'From first soil prep to final harvest — personalised real-time tasks for your land, crop & experience level.',
+    hstasks:'Tasks Generated',hshealth:'Crop Health',hsyield:'Yield Estimate',
+    s1:'Crop & Land',s2:'Your Profile',s3:'Conditions',
+    s1t:'🌱 Choose Your Crop',s1s:'Select the crop you grow — every task tailored to its lifecycle.',
+    tip:'Not sure? Rice and groundnut are great starting crops for Tamil Nadu beginners.',
+    area:'Land Area (Acres)',phase:'Growth Phase',n1:'Next: Your Profile',
+    s2t:'👨‍🌾 About You',s2s:'The AI adapts task depth to your experience level.',
+    exp:'Experience Level',dist:'District',irr:'Irrigation Method',goal:'Primary Goal',
+    n2:'Next: Field Conditions',b2:'Back',
+    s3t:'🌡️ Field Conditions',s3s:'Tell the AI about your field — tasks get prioritised accordingly.',
+    soil:'Soil Health',prob:'Current Problem',tc:'Number of Tasks',
+    ctx:'Extra Context (Optional)',b3:'Back',gen:'Generate My Farm Tasks',
+    plan:'🌾 Your Personalised Farm Plan',edit:'Edit Setup',regen:'Regenerate',
+    save:'Save Tasks & Go to Dashboard',redirectNote:'Tasks will be saved and you\'ll be taken to My Tasks',
+    season:'Season Progress',ch:'Crop Health',yp:'Yield Predictor',rm:'Season Roadmap',
+    done:'Tasks Done',pend:'Pending',str:'Streak',sc:'Score',
+    sos:'Crop Emergency — Get AI Help',se:'Emergency',sd:'Disease',sg:'Growth Issue',ask:'Ask AI',
+    tasks:'My Tasks',
+    expOpts:[['beginner','🌱 Beginner (0–2 yr)'],['intermediate','🌿 Intermediate (3–7 yr)'],['expert','🌳 Expert (8+ yr)']],
+    irrOpts:[['drip','💧 Drip'],['flood','🌊 Flood'],['rainfed','🌧️ Rain-fed'],['sprinkler','🚿 Sprinkler']],
+    goalOpts:[['learning','📚 Learn Farming'],['profit','💰 Max Profit'],['organic','🌿 Organic'],['family','🏠 Family Use']],
+    soilOpts:[['poor','🔴 Poor/Dry'],['average','🟡 Average'],['good','🟢 Good'],['tested','🧪 Tested']],
+    probOpts:[['none','✅ None'],['pest','🪲 Pest'],['disease','🍄 Disease'],['drought','💧 Drought'],['nutrient','🧪 Deficiency']],
+    filters:['All','Pending','Done','Land','Soil','Water','Pest','Harvest'],
+    cats:{land:'🏗️ Land Prep',soil:'🌱 Soil Work',seed:'🌰 Sowing',irrigation:'💧 Irrigation',fertilizer:'🧪 Fertilizer',pestspray:'🐛 Pest Control',monitoring:'🔍 Monitoring',harvesting:'🌾 Harvesting',custom:'⭐ Custom'},
+    health:['Critical','Fair','Good','Excellent'],
+    onTrack:'On Track',moderate:'Moderate',atRisk:'At Risk',
+    noEvents:'Complete tasks to see yield changes',
+    readMore:'Read more ▾',readLess:'Read less ▴',
+    noCrop:'Select a crop first!',allDone:'All done! 🎉',noFilter:'No tasks in this filter.',
+    aiLang:'English',
+    saving:'Saving...',saved:'Tasks saved! Redirecting...',
+  },
+  ta:{
+    tag:'AI-இயக்கும் பணி இயந்திரம்',title:'உங்கள் <em>திறமையான</em> பண்ணை வழிகாட்டி',
+    sub:'நிலம் தயாரிப்பு முதல் அறுவடை வரை — உங்கள் பண்ணைக்கு ஏற்ற தனிப்பயன் பணிகள்.',
+    hstasks:'உருவாக்கப்பட்ட பணிகள்',hshealth:'பயிர் ஆரோக்கியம்',hsyield:'மகசூல் மதிப்பீடு',
+    s1:'பயிர் & நிலம்',s2:'உங்கள் விவரம்',s3:'நிலைமைகள்',
+    s1t:'🌱 உங்கள் பயிரை தேர்வு செய்யுங்கள்',s1s:'நீங்கள் வளர்க்கும் பயிரை தேர்வு செய்யுங்கள்.',
+    tip:'தெரியவில்லையா? நெல் மற்றும் கடலை தொடக்கக்காரர்களுக்கு சிறந்தவை.',
+    area:'நில பரப்பு (ஏக்கர்)',phase:'வளர்ச்சி கட்டம்',n1:'அடுத்து: உங்கள் விவரம்',
+    s2t:'👨‍🌾 உங்களைப் பற்றி',s2s:'AI உங்கள் அனுபவத்திற்கு ஏற்ப பணிகளை மாற்றும்.',
+    exp:'அனுபவ நிலை',dist:'மாவட்டம்',irr:'நீர்ப்பாசன முறை',goal:'முதன்மை இலக்கு',
+    n2:'அடுத்து: வயல் நிலைமைகள்',b2:'திரும்பு',
+    s3t:'🌡️ வயல் நிலைமைகள்',s3s:'உங்கள் வயல் பற்றி AI க்கு தெரியப்படுத்துங்கள்.',
+    soil:'மண் ஆரோக்கியம்',prob:'தற்போதைய பிரச்சனை',tc:'பணிகளின் எண்ணிக்கை',
+    ctx:'கூடுதல் தகவல் (விருப்பம்)',b3:'திரும்பு',gen:'என் பண்ணை பணிகளை உருவாக்கு',
+    plan:'🌾 உங்கள் தனிப்பயன் பண்ணை திட்டம்',edit:'திருத்து',regen:'மீண்டும் உருவாக்கு',
+    save:'பணிகளை சேமித்து டாஷ்போர்டுக்கு செல்',redirectNote:'பணிகள் சேமிக்கப்படும், பின்னர் My Tasks க்கு அழைத்துச் செல்லப்படுவீர்கள்',
+    season:'பருவகால முன்னேற்றம்',ch:'பயிர் ஆரோக்கியம்',yp:'மகசூல் கணிப்பு',rm:'பருவகால வழிகாட்டி',
+    done:'முடிந்த பணிகள்',pend:'நிலுவை',str:'தொடர்',sc:'மதிப்பெண்',
+    sos:'பயிர் அவசரநிலை — AI உதவி',se:'அவசரம்',sd:'நோய்',sg:'வளர்ச்சி பிரச்சனை',ask:'AI கேளு',
+    tasks:'என் பணிகள்',
+    expOpts:[['beginner','🌱 தொடக்கம் (0–2 ஆண்டு)'],['intermediate','🌿 இடைநிலை (3–7 ஆண்டு)'],['expert','🌳 நிபுணர் (8+ ஆண்டு)']],
+    irrOpts:[['drip','💧 சொட்டு நீர்'],['flood','🌊 வெள்ள நீர்'],['rainfed','🌧️ மழை நீர்'],['sprinkler','🚿 தெளிப்பான்']],
+    goalOpts:[['learning','📚 விவசாயம் கற்க'],['profit','💰 அதிக லாபம்'],['organic','🌿 இயற்கை விவசாயம்'],['family','🏠 குடும்ப உபயோகம்']],
+    soilOpts:[['poor','🔴 மோசம்'],['average','🟡 சராசரி'],['good','🟢 நல்லது'],['tested','🧪 பரிசோதிக்கப்பட்டது']],
+    probOpts:[['none','✅ இல்லை'],['pest','🪲 பூச்சி'],['disease','🍄 நோய்'],['drought','💧 வறட்சி'],['nutrient','🧪 குறைபாடு']],
+    filters:['அனைத்தும்','நிலுவை','முடிந்தவை','நிலம்','மண்','நீர்','பூச்சி','அறுவடை'],
+    cats:{land:'🏗️ நில தயாரிப்பு',soil:'🌱 மண் பணி',seed:'🌰 விதைப்பு',irrigation:'💧 நீர்ப்பாசனம்',fertilizer:'🧪 உரம்',pestspray:'🐛 பூச்சி கட்டுப்பாடு',monitoring:'🔍 கண்காணிப்பு',harvesting:'🌾 அறுவடை',custom:'⭐ தனிப்பயன்'},
+    health:['மிக மோசம்','சரியானது','நல்லது','சிறந்தது'],
+    onTrack:'சரியான பாதையில்',moderate:'மிதமான',atRisk:'ஆபத்தில்',
+    noEvents:'மகசூல் மாற்றங்களை காண பணிகளை முடிக்கவும்',
+    readMore:'மேலும் படிக்க ▾',readLess:'குறைக்க ▴',
+    noCrop:'முதலில் பயிரை தேர்வு செய்யுங்கள்!',allDone:'அனைத்தும் முடிந்தது! 🎉',noFilter:'இந்த வடிகட்டியில் பணிகள் இல்லை.',
+    aiLang:'Tamil',
+    saving:'சேமிக்கிறேன்...',saved:'பணிகள் சேமிக்கப்பட்டன! திருப்பி அனுப்புகிறேன்...',
+  },
+  hi:{
+    tag:'AI-संचालित कार्य इंजन',title:'आपका <em>बुद्धिमान</em> खेत सलाहकार',
+    sub:'पहली मिट्टी तैयारी से अंतिम फसल तक — आपकी भूमि, फसल के अनुसार व्यक्तिगत कार्य।',
+    hstasks:'उत्पन्न कार्य',hshealth:'फसल स्वास्थ्य',hsyield:'उपज अनुमान',
+    s1:'फसल और भूमि',s2:'आपकी जानकारी',s3:'परिस्थितियां',
+    s1t:'🌱 अपनी फसल चुनें',s1s:'आप जो फसल उगाते हैं उसे चुनें — हर कार्य उसी के अनुसार होगा।',
+    tip:'निश्चित नहीं? धान और मूंगफली शुरुआती किसानों के लिए बेहतरीन हैं।',
+    area:'भूमि क्षेत्र (एकड़)',phase:'विकास चरण',n1:'अगला: आपकी जानकारी',
+    s2t:'👨‍🌾 आपके बारे में',s2s:'AI आपके अनुभव स्तर के अनुसार कार्य अपनाता है।',
+    exp:'अनुभव स्तर',dist:'जिला',irr:'सिंचाई विधि',goal:'मुख्य लक्ष्य',
+    n2:'अगला: खेत की परिस्थितियां',b2:'वापस',
+    s3t:'🌡️ खेत की परिस्थितियां',s3s:'AI को अपने खेत के बारे में बताएं।',
+    soil:'मिट्टी स्वास्थ्य',prob:'वर्तमान समस्या',tc:'कार्यों की संख्या',
+    ctx:'अतिरिक्त जानकारी (वैकल्पिक)',b3:'वापस',gen:'मेरे खेत के कार्य बनाएं',
+    plan:'🌾 आपकी व्यक्तिगत खेत योजना',edit:'संपादित करें',regen:'फिर से बनाएं',
+    save:'कार्य सहेजें और डैशबोर्ड पर जाएं',redirectNote:'कार्य सहेजे जाएंगे और आप My Tasks पर जाएंगे',
+    season:'मौसम प्रगति',ch:'फसल स्वास्थ्य',yp:'उपज भविष्यवाणी',rm:'मौसम रोडमैप',
+    done:'पूर्ण कार्य',pend:'लंबित',str:'स्ट्रीक',sc:'अंक',
+    sos:'फसल आपातकाल — AI सहायता',se:'आपातकाल',sd:'बीमारी',sg:'विकास समस्या',ask:'AI से पूछें',
+    tasks:'मेरे कार्य',
+    expOpts:[['beginner','🌱 शुरुआती (0–2 वर्ष)'],['intermediate','🌿 मध्यम (3–7 वर्ष)'],['expert','🌳 विशेषज्ञ (8+ वर्ष)']],
+    irrOpts:[['drip','💧 ड्रिप'],['flood','🌊 बाढ़'],['rainfed','🌧️ वर्षा'],['sprinkler','🚿 स्प्रिंकलर']],
+    goalOpts:[['learning','📚 खेती सीखें'],['profit','💰 अधिक लाभ'],['organic','🌿 जैविक'],['family','🏠 पारिवारिक']],
+    soilOpts:[['poor','🔴 खराब'],['average','🟡 औसत'],['good','🟢 अच्छी'],['tested','🧪 परीक्षित']],
+    probOpts:[['none','✅ कोई नहीं'],['pest','🪲 कीट'],['disease','🍄 बीमारी'],['drought','💧 सूखा'],['nutrient','🧪 पोषण की कमी']],
+    filters:['सभी','लंबित','पूर्ण','भूमि','मिट्टी','जल','कीट','कटाई'],
+    cats:{land:'🏗️ भूमि तैयारी',soil:'🌱 मिट्टी',seed:'🌰 बुवाई',irrigation:'💧 सिंचाई',fertilizer:'🧪 उर्वरक',pestspray:'🐛 कीट नियंत्रण',monitoring:'🔍 निगरानी',harvesting:'🌾 कटाई',custom:'⭐ कस्टम'},
+    health:['गंभीर','ठीक','अच्छा','उत्कृष्ट'],
+    onTrack:'सही राह पर',moderate:'मध्यम',atRisk:'खतरे में',
+    noEvents:'उपज परिवर्तन देखने के लिए कार्य पूरे करें',
+    readMore:'और पढ़ें ▾',readLess:'कम करें ▴',
+    noCrop:'पहले फसल चुनें!',allDone:'सब पूरा! 🎉',noFilter:'इस फ़िल्टर में कोई कार्य नहीं।',
+    aiLang:'Hindi',
+    saving:'सहेज रहा हूं...',saved:'कार्य सहेजे गए! रीडायरेक्ट हो रहा है...',
+  }
+};
+
+/* ═══════════════════════════
+   CROP DATA
+═══════════════════════════ */
+const CROPS={
+  rice:{name:'Rice',icon:'🌾',season:'Jun–Nov',yieldPerAcre:2.2,roadmap:[
+    {stage:'Land Preparation',months:'Jun',icon:'🚜',tasks:[{wk:'Wk 1',t:'Deep plough 20–25cm. Apply 10t FYM/acre.',imp:'Proper tillage improves water retention 30%'},{wk:'Wk 3',t:'Flood irrigate and puddle 24hrs before transplanting.',imp:'Puddling reduces water loss by 40%'}]},
+    {stage:'Crop Growth',months:'Jul–Sep',icon:'🌿',tasks:[{wk:'Wk 2',t:'Apply Urea 26kg/acre. Maintain 5cm water level.',imp:'Basal N critical for early vegetative growth'},{wk:'Wk 4',t:'Scout for stem borer. Apply second NPK dose.',imp:'Stem borer causes 20–80% yield loss'}]},
+    {stage:'Harvest',months:'Oct–Nov',icon:'🌾',tasks:[{wk:'Wk 1',t:'Drain water 10 days before harvest.',imp:'Harvest at 20–25% moisture prevents shattering'}]},
+  ]},
+  groundnut:{name:'Groundnut',icon:'🥜',season:'Jun–Sep',yieldPerAcre:0.9,roadmap:[
+    {stage:'Land Prep & Sowing',months:'May–Jun',icon:'🚜',tasks:[{wk:'Wk 1',t:'Deep plough 25–30cm. Apply 5t FYM/acre.',imp:'Loose soil essential for pod development'},{wk:'Wk 2',t:'Apply Gypsum 200kg/acre. Sow at 30×10cm.',imp:'Gypsum provides calcium for pod shell'}]},
+    {stage:'Pod Development',months:'Jul–Aug',icon:'🌿',tasks:[{wk:'Wk 4',t:'Apply Gypsum 100kg/acre at peg initiation.',imp:'Calcium at pegging critical for filled pods'}]},
+    {stage:'Harvest',months:'Sep',icon:'🥜',tasks:[{wk:'Wk 1',t:'Harvest when 75% pods mature.',imp:'Over-mature pods shatter — 15–20% loss'}]},
+  ]},
+  tomato:{name:'Tomato',icon:'🍅',season:'Jul–Oct',yieldPerAcre:8.0,roadmap:[
+    {stage:'Nursery & Transplanting',months:'Jun–Jul',icon:'🌱',tasks:[{wk:'Wk 1',t:'Sow in pro-trays with coco peat.',imp:'Pro-tray seedlings have 95% survival rate'},{wk:'Wk 3',t:'Transplant 25-day seedlings.',imp:'Transplant in evening reduces wilting stress'}]},
+    {stage:'Growth & Harvest',months:'Jul–Oct',icon:'🍅',tasks:[{wk:'Wk 1',t:'Install drip 60L/plant/day. Apply 19:19:19 NPK.',imp:'Consistent moisture prevents blossom end rot'}]},
+  ]},
+  cotton:{name:'Cotton',icon:'🌿',season:'Jun–Dec',yieldPerAcre:0.6,roadmap:[
+    {stage:'Sowing & Growth',months:'Jun–Dec',icon:'🌱',tasks:[{wk:'Wk 1',t:'Sow Bt cotton at 90×60cm on ridges.',imp:'Correct spacing allows full canopy development'},{wk:'Wk 4',t:'Scout for bollworm weekly.',imp:'Bollworm is most destructive cotton pest'}]},
+  ]},
+  banana:{name:'Banana',icon:'🍌',season:'Year Round',yieldPerAcre:15,roadmap:[
+    {stage:'Planting',months:'Jun–Jul',icon:'🌱',tasks:[{wk:'Wk 1',t:'Dig pits 60×60×60cm. Apply 15kg FYM/pit.',imp:'Proper pit preparation is foundation for yield'}]},
+    {stage:'Vegetative & Harvest',months:'Aug+',icon:'🍌',tasks:[{wk:'Wk 4',t:'Apply NPK 100:40:140g/plant monthly.',imp:'Inadequate K causes bunch weight loss'}]},
+  ]},
+  sugarcane:{name:'Sugarcane',icon:'🎋',season:'Dec–Mar',yieldPerAcre:35,roadmap:[
+    {stage:'Planting & Growth',months:'Jan–Nov',icon:'🚜',tasks:[{wk:'Wk 1',t:'Deep plough 45cm. Plant 2-budded setts.',imp:'Deep tillage increases root depth'},{wk:'Wk 8',t:'Apply NPK 170:50:100kg/acre in 3 splits.',imp:'Earthing prevents lodging during monsoon'}]},
+  ]},
+  maize:{name:'Maize',icon:'🌽',season:'Jun–Sep',yieldPerAcre:2.5,roadmap:[
+    {stage:'Sowing & Growth',months:'Jun–Sep',icon:'🌱',tasks:[{wk:'Wk 1',t:'Sow at 60×20cm. Seed treatment Thiram 2g/kg.',imp:'Seed treatment prevents seed-borne diseases'},{wk:'Wk 3',t:'Monitor for fall armyworm.',imp:'Fall armyworm is #1 maize pest in TN'}]},
+  ]},
+  onion:{name:'Onion',icon:'🧅',season:'Oct–Feb',yieldPerAcre:8.0,roadmap:[
+    {stage:'Nursery & Transplanting',months:'Oct–Nov',icon:'🌱',tasks:[{wk:'Wk 1',t:'Sow seeds in raised beds. Apply Mancozeb.',imp:'Damping off prevention is essential'},{wk:'Wk 5',t:'Transplant 40-day seedlings at 15×10cm.',imp:'Correct spacing determines bulb size'}]},
+    {stage:'Harvest',months:'Feb',icon:'🧅',tasks:[{wk:'Wk 1',t:'Harvest when 50% tops fall. Cure 3–4 days.',imp:'Field curing reduces neck rot'}]},
+  ]},
+};
+
+const PHASE_EMOJI={land:'🚜',nursery:'🌱',sowing:'🌱',vegetative:'🌿',flowering:'🌸',fruiting:'🍃',harvest:'🌾'};
+const PHASE_ORDER=['land','nursery','sowing','vegetative','flowering','fruiting','harvest'];
+const PHASE_LABELS=['Land Prep','Nursery','Sowing','Vegetative','Flowering','Fruiting','Harvest'];
+const SOS_PROBLEMS=['🪲 Pest Attack','🍄 Fungal Disease','💧 Water Stress','🟡 Yellow Leaves','🌱 Poor Germination','🌿 Stunted Growth','🍂 Leaf Fall','🔴 Root Rot','🌡️ Heat Damage'];
+const FILTER_CATS=['all','pending','done','land','soil','irrigation','pestspray','harvesting'];
+
+/* ═══════════════════════════
+   STATE
+═══════════════════════════ */
+let S={
+  crop:'',phase:'vegetative',area:2,exp:'beginner',district:'Tiruppur',
+  irrigation:'drip',goal:'learning',soil:'average',problem:'none',
+  taskCount:12,context:'',lang:'en',
+  tasks:[],yieldLog:[],baseYield:0,currentYield:0,
+  score:0,streak:0,lastDate:'',alerts:[],
+  sosOpen:false,sosType:'',sosProblem:'',setupDone:false
+};
+const API='/api';
+const token=()=>localStorage.getItem('farmingHubToken')||localStorage.getItem('token')||localStorage.getItem('authToken')||'';
+function L(){return LANG[S.lang]||LANG.en;}
+function save(){try{localStorage.setItem('fh_gen_v3',JSON.stringify(S));}catch(e){}}
+function load(){const d=localStorage.getItem('fh_gen_v3');if(d){try{Object.assign(S,JSON.parse(d));}catch(e){}}}
+
+/* ═══════════════════════════
+   INIT
+═══════════════════════════ */
+window.onload=()=>{
+  load();
+  buildCropGrid();buildChips();buildSosProblems();
+  applyLang();
+  if(S.setupDone&&S.tasks.length){
+    document.getElementById('wizardPanel').style.display='none';
+    showTasksSection();showSidePanels();updateStageBanner();buildRoadmap();
+  }
+  updateHeader();fetchWeather();
+  document.addEventListener('click',e=>{
+    if(!document.getElementById('langWrap').contains(e.target))
+      document.getElementById('langDrop').classList.remove('open');
+  });
+};
+
+/* ═══════════════════════════
+   LANGUAGE — fixes Tamil error:
+   all UI + regen tasks + SOS
+═══════════════════════════ */
+function toggleLang(){document.getElementById('langDrop').classList.toggle('open');}
+
+function setLang(code,flag,label,name){
+  S.lang=code;save();
+  document.getElementById('lFlag').textContent=flag;
+  document.getElementById('lCode').textContent=label;
+  document.getElementById('langDrop').classList.remove('open');
+  document.querySelectorAll('.lang-opt').forEach(el=>el.classList.toggle('active',el.textContent.includes(name)));
+  applyLang();
+  buildChips();buildSosProblems();buildFilterTabs();
+  // Regenerate tasks in new language if they exist
+  if(S.setupDone&&S.tasks.length>0){
+    showToast('🌐 Switching language — regenerating tasks...');
+    setTimeout(()=>generateTasks(),300);
+  }
+}
+
+function applyLang(){
+  const Lx=L();
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.innerHTML=v;};
+  set('lbl-tag',Lx.tag);set('lbl-title',Lx.title);set('lbl-sub',Lx.sub);
+  set('lbl-hstasks',Lx.hstasks);set('lbl-hshealth',Lx.hshealth);set('lbl-hsyield',Lx.hsyield);
+  set('lbl-s1',Lx.s1);set('lbl-s2',Lx.s2);set('lbl-s3',Lx.s3);
+  set('lbl-s1t',Lx.s1t);set('lbl-s1s',Lx.s1s);set('lbl-tip',Lx.tip);
+  set('lbl-area',Lx.area);set('lbl-phase',Lx.phase);set('lbl-n1',Lx.n1);
+  set('lbl-s2t',Lx.s2t);set('lbl-s2s',Lx.s2s);
+  set('lbl-exp',Lx.exp);set('lbl-dist',Lx.dist);set('lbl-irr',Lx.irr);set('lbl-goal',Lx.goal);
+  set('lbl-n2',Lx.n2);set('lbl-b2',Lx.b2);
+  set('lbl-s3t',Lx.s3t);set('lbl-s3s',Lx.s3s);
+  set('lbl-soil',Lx.soil);set('lbl-prob',Lx.prob);set('lbl-tc',Lx.tc);set('lbl-ctx',Lx.ctx);
+  set('lbl-b3',Lx.b3);set('lbl-gen',Lx.gen);
+  set('lbl-plan',Lx.plan);set('lbl-edit',Lx.edit);set('lbl-regen',Lx.regen);
+  set('lbl-save',Lx.save);set('lbl-redirectNote',Lx.redirectNote);
+  set('lbl-season',Lx.season);set('lbl-ch',Lx.ch);set('lbl-yp',Lx.yp);set('lbl-rm',Lx.rm);
+  set('lbl-done',Lx.done);set('lbl-pend',Lx.pend);set('lbl-str',Lx.str);set('lbl-sc',Lx.sc);
+  set('lbl-sos',Lx.sos);set('lbl-se',Lx.se);set('lbl-sd',Lx.sd);set('lbl-sg',Lx.sg);set('lbl-ask',Lx.ask);
+  set('lbl-tasks',Lx.tasks);
+  buildPhaseRow();buildFilterTabs();
+}
+
+/* ═══════════════════════════
+   BUILD UI
+═══════════════════════════ */
+function buildCropGrid(){
+  document.getElementById('cropGrid').innerHTML=Object.entries(CROPS).map(([k,c])=>`
+    <div class="crop-card${S.crop===k?' sel':''}" onclick="selCrop('${k}')">
+      <div class="cc-icon">${c.icon}</div>
+      <div class="cc-name${S.crop===k?' sel':''}">${c.name}</div>
+      <div class="cc-season">${c.season}</div>
+    </div>`).join('');
+}
+function selCrop(k){
+  S.crop=k;save();buildCropGrid();recalcYield();updateStageBanner();buildRoadmap();showSidePanels();
+  document.getElementById('roadmapBadge').textContent=CROPS[k].name;
+}
+function recalcYield(){
+  if(!S.crop)return;
+  S.baseYield=Math.round(CROPS[S.crop].yieldPerAcre*S.area*1000);
+  S.currentYield=S.baseYield;updateYieldPanel();
+}
+function buildPhaseRow(){
+  document.getElementById('phaseRow').innerHTML=PHASE_ORDER.map((k,i)=>`
+    <button class="phase-pill${S.phase===k?' sel':''}" onclick="selPhase('${k}')">${PHASE_EMOJI[k]} ${PHASE_LABELS[i]}</button>`).join('');
+}
+function selPhase(k){S.phase=k;save();buildPhaseRow();updateStageBanner();}
+
+function buildChips(){
+  const Lx=L();
+  const mk=(id,opts,field)=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=opts.map(([k,lbl])=>`
+      <button class="chip${S[field]===k?' sel':''}" onclick="selChip('${field}','${k}',this)">${lbl}</button>`).join('');
+  };
+  mk('expChips',Lx.expOpts,'exp');
+  mk('irrChips',Lx.irrOpts,'irrigation');
+  mk('goalChips',Lx.goalOpts,'goal');
+  mk('soilChips',Lx.soilOpts,'soil');
+  mk('problemChips',Lx.probOpts,'problem');
+}
+function selChip(field,val,btn){
+  S[field]=val;save();
+  btn.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function buildSosProblems(){
+  document.getElementById('sosProbs').innerHTML=SOS_PROBLEMS.map(p=>`
+    <button class="sos-prob${S.sosProblem===p?' sel':''}" onclick="selSosProb('${p.replace(/'/g,"\\'")}')">${p}</button>`).join('');
+}
+function selSosProb(p){S.sosProblem=p;document.getElementById('sosInput').value=p;buildSosProblems();}
+function selSosType(t,btn){S.sosType=t;document.querySelectorAll('.sos-type').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+
+function buildFilterTabs(){
+  const Lx=L();
+  document.getElementById('taskTabs').innerHTML=FILTER_CATS.map((cat,i)=>`
+    <button class="ttab${currentFilter===cat?' active':''}" onclick="filterTasks('${cat}',this)">${Lx.filters[i]||cat}</button>`).join('');
+}
+
+/* ═══════════════════════════
+   WIZARD
+═══════════════════════════ */
+function goStep(n){
+  if(n===2&&!S.crop){showToast(L().noCrop);return;}
+  document.querySelectorAll('.wsec').forEach(el=>el.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  for(let i=1;i<=3;i++){
+    document.getElementById('ws'+i).className='wstep'+(i<n?' done':i===n?' active':'');
+  }
+}
+function showWizard(){
+  document.getElementById('wizardPanel').style.display='block';
+  document.getElementById('tasksSection').style.display='none';
+}
+
+/* ═══════════════════════════
+   GENERATE TASKS
+   — Tamil fix: prompt tells AI
+     to write in correct language
+═══════════════════════════ */
+async function generateTasks(){
+  if(!S.crop){showToast(L().noCrop);goStep(1);return;}
+  const crop=CROPS[S.crop];
+  const btn=document.getElementById('generateBtn');
+  if(btn){btn.disabled=true;btn.innerHTML=`<div class="spinner"></div> ${L().gen}`;}
+  document.getElementById('wizardPanel').style.display='none';
+  document.getElementById('tasksSection').style.display='block';
+  document.getElementById('taskListEl').innerHTML=`
+    <div class="loading-state">
+      <div class="loading-ring"></div>
+      <div class="loading-text">${L().gen}...</div>
+      <div class="loading-sub">${crop.name} · ${S.phase} · ${S.district} · ${S.exp}</div>
+    </div>`;
+
+  const expMap={
+    beginner:'BEGINNER FARMER — explain every step simply. Include exact quantities, timing, and WHY. Use very simple words. Add safety warnings.',
+    intermediate:'INTERMEDIATE FARMER — clear instructions with quantities and timing. Include expert tips.',
+    expert:'EXPERT FARMER — concise. Focus on optimisation, advanced techniques, market timing.'
+  };
+
+  // Tamil fix: explicit language instruction in prompt
+  const langInstructions={
+    en:'Write ALL task titles and descriptions in ENGLISH only.',
+    ta:'எல்லா task title மற்றும் description களையும் தமிழிலேயே எழுதவும். ஆங்கிலம் வேண்டாம்.',
+    hi:'सभी task title और description हिंदी में लिखें। अंग्रेजी में नहीं।'
+  };
+
+  const prompt=`You are an expert Tamil Nadu agricultural scientist with 25+ years experience.
+FARM PROFILE: Crop=${crop.name}, Phase=${S.phase}, Area=${S.area} acres, District=${S.district}, Tamil Nadu, Experience=${S.exp}, Irrigation=${S.irrigation}, Goal=${S.goal}, Soil=${S.soil}, Problem=${S.problem}, Month=${new Date().toLocaleString('en',{month:'long'})}
+Extra context: "${document.getElementById('ctxInput')?.value?.trim()||'none'}"
+${expMap[S.exp]||expMap.beginner}
+LANGUAGE INSTRUCTION: ${langInstructions[S.lang]||langInstructions.en}
+Generate exactly ${S.taskCount} specific practical farm tasks for ${crop.name} in ${S.phase} phase in ${S.district} RIGHT NOW.
+Return ONLY a valid JSON array. No markdown, no explanation before or after:
+[{"title":"task title in ${L().aiLang}","desc":"detailed steps with exact quantities in ${L().aiLang}","cat":"land|soil|seed|irrigation|fertilizer|pestspray|monitoring|harvesting|custom","priority":"high|medium|low","week":"Week 1|Week 2|Week 3|Week 4|Ongoing","daysFromNow":0,"xp":25,"yieldImpact":2,"beginnerNote":"${S.exp==='beginner'?'short tip in '+L().aiLang:''}","warning":"safety note or empty string"}]`;
+
+  try{
+    const r=await fetch(API+'/ai/generate-tasks',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,lang:S.lang,crop:S.crop,district:S.district,phase:S.phase,taskCount:S.taskCount})
+    });
+    const data=await r.json();
+    if(!r.ok||data.error) throw new Error(data.error||'Generation failed');
+    S.tasks=data.tasks.map((t,i)=>{
+      const due=new Date();due.setDate(due.getDate()+(t.daysFromNow||i));
+      return{id:'gen_'+Date.now()+'_'+i,...t,dueDate:due.toISOString().split('T')[0],done:false};
+    });
+    S.setupDone=true;save();
+    showTasksSection();showSidePanels();updateStageBanner();buildRoadmap();updateYieldPanel();updateHealthRing();
+    document.getElementById('hsTasks').textContent=S.tasks.length;
+    addAlert('info','✅',`${S.tasks.length} tasks ready!`,`${crop.name} tasks for ${S.district} generated.`,'gen_ok');
+    showToast(`✅ ${S.tasks.length} tasks generated!`,'success');
+  }catch(e){
+    document.getElementById('taskListEl').innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">❌</div>
+        <div class="empty-title">Generation Failed</div>
+        <div class="empty-sub">${e.message}</div>
+        <button onclick="generateTasks()" style="margin-top:.8rem;padding:.5rem 1.2rem;background:var(--teal);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:700;">Retry</button>
+      </div>`;
+    document.getElementById('wizardPanel').style.display='block';
+    showToast('Generation failed — check server');
+  }
+  if(btn){btn.disabled=false;btn.innerHTML=`<i class="fas fa-magic"></i> ${L().gen}`;}
+}
+
+/* ═══════════════════════════
+   TASKS RENDER
+═══════════════════════════ */
+let currentFilter='all';
+function filterTasks(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.ttab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTaskList();
+}
+function showTasksSection(){document.getElementById('tasksSection').style.display='block';buildFilterTabs();renderTaskList();}
+
+function renderTaskList(){
+  const Lx=L();const el=document.getElementById('taskListEl');
+  let list=S.tasks;
+  if(currentFilter==='pending')list=list.filter(t=>!t.done);
+  else if(currentFilter==='done')list=list.filter(t=>t.done);
+  else if(!['all','pending','done'].includes(currentFilter))list=list.filter(t=>t.cat===currentFilter);
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">${currentFilter==='done'?'🎉':'🌱'}</div>
+      <div class="empty-title">${currentFilter==='done'?Lx.allDone:Lx.noFilter}</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map((t,i)=>`
+    <div class="task-card${t.done?' done':''} pri-${t.priority||'low'}" style="animation-delay:${i*30}ms">
+      <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.id}')"><i class="fas fa-check"></i></div>
+      <div class="task-body">
+        <div class="task-title${t.done?' crossed':''}">${t.title||''}</div>
+        <div class="task-desc collapsed" id="tdesc_${t.id}">${t.desc||''}${t.warning?`<br><br><span style="color:var(--red-dk);font-weight:600">⚠️ ${t.warning}</span>`:''}${t.beginnerNote?`<br><br><span style="color:var(--teal-dk);font-weight:600">💡 ${t.beginnerNote}</span>`:''}</div>
+        <div class="expand-btn show" id="texp_${t.id}" onclick="expandDesc('${t.id}')">${Lx.readMore}</div>
+        <div class="task-meta">
+          <span class="task-cat cat-${t.cat||'custom'}">${Lx.cats[t.cat]||t.cat||'custom'}</span>
+          ${t.week?`<span class="task-week">${t.week}</span>`:''}
+          <span class="task-due"><i class="fas fa-clock" style="font-size:.55rem"></i> ${t.dueDate||''}</span>
+          <span class="task-xp">+${t.xp||25} XP</span>
+          ${(t.yieldImpact||0)>0?`<span style="font-size:.62rem;color:var(--teal-dk);font-weight:700;background:var(--teal-100);padding:.1rem .38rem;border-radius:5px;">+${t.yieldImpact}%</span>`:''}
+        </div>
+      </div>
+      <div class="task-actions"><button class="task-del" onclick="delTask('${t.id}',event)"><i class="fas fa-trash"></i></button></div>
+    </div>`).join('');
+  list.forEach(t=>{
+    const d=document.getElementById('tdesc_'+t.id);
+    const x=document.getElementById('texp_'+t.id);
+    if(d&&x&&d.scrollHeight<=d.clientHeight+4)x.classList.remove('show');
+  });
+}
+
+function expandDesc(id){
+  const d=document.getElementById('tdesc_'+id);
+  const x=document.getElementById('texp_'+id);
+  d.classList.toggle('collapsed');
+  x.textContent=d.classList.contains('collapsed')?L().readMore:L().readLess;
+}
+function toggleTask(id){
+  const t=S.tasks.find(t=>t.id===id);if(!t)return;
+  t.done=!t.done;
+  if(t.done){S.score+=t.xp||25;adjustYield(`✅ ${(t.title||'').slice(0,28)}`,t.yieldImpact||2);showXpPop(t.xp||25);updateStreak();}
+  else{S.score=Math.max(0,S.score-(t.xp||25));adjustYield(`↩️ ${(t.title||'').slice(0,22)}`,-(t.yieldImpact||2));}
+  save();renderTaskList();updateHealthRing();updateHeader();updateYieldPanel();
+}
+function delTask(id,e){e.stopPropagation();S.tasks=S.tasks.filter(t=>t.id!==id);save();renderTaskList();updateHealthRing();}
+
+/* ═══════════════════════════
+   SAVE + AUTO-REDIRECT to tasks.html
+═══════════════════════════ */
+async function saveAndRedirect(){
+  const btn=document.getElementById('saveBtn');
+  const Lx=L();
+  btn.disabled=true;btn.innerHTML=`<div class="spinner"></div> ${Lx.saving}`;
+  let saved=0,failed=0;
+  const tk=token();
+  for(const t of S.tasks){
+    try{
+      const headers={'Content-Type':'application/json'};
+      if(tk)headers['Authorization']=`Bearer ${tk}`;
+      const r=await fetch(API+'/tasks',{
+        method:'POST',headers,
+        body:JSON.stringify({
+          title:t.title,cat:t.cat,priority:t.priority,
+          dueDate:t.dueDate,xp:t.xp,
+          note:(t.desc||'').slice(0,200)
+        })
+      });
+      const d=await r.json();
+      if(d.success||d._id)saved++;else failed++;
+    }catch(e){failed++;}
+  }
+  // Save session too
+  if(tk){
+    try{
+      await fetch(API+'/ai/farm-session',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${tk}`},
+        body:JSON.stringify({crop:S.crop,phase:S.phase,area:S.area,district:S.district,exp:S.exp,lang:S.lang,score:S.score,streak:S.streak,currentYield:S.currentYield,baseYield:S.baseYield,tasksDone:S.tasks.filter(t=>t.done).length,tasksTotal:S.tasks.length})
+      });
+    }catch(e){}
+  }
+  showToast(Lx.saved,'success');
+  // Auto-redirect after 1.5 seconds
+  setTimeout(()=>{ window.location.href='tasks.html'; },1500);
+}
+
+/* ═══════════════════════════
+   STAGE BANNER + YIELD + HEALTH
+═══════════════════════════ */
+function showSidePanels(){
+  ['stageBanner','healthCard','yieldCard','roadmapCard'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='block';
+  });
+}
+function updateStageBanner(){
+  if(!S.crop)return;
+  const crop=CROPS[S.crop];
+  const idx=PHASE_ORDER.indexOf(S.phase);
+  const pct=Math.round(((idx+0.5)/PHASE_ORDER.length)*100);
+  document.getElementById('sbEmoji').textContent=PHASE_EMOJI[S.phase]||'🌿';
+  document.getElementById('sbStage').textContent=PHASE_LABELS[idx]||S.phase;
+  document.getElementById('sbCrop').textContent=`${crop.name} · ${S.area} ac · ${S.district}`;
+  document.getElementById('sbPct').textContent=pct+'%';
+  document.getElementById('sbFill').style.width=pct+'%';
+  document.getElementById('sbPills').innerHTML=PHASE_LABELS.map((p,i)=>`
+    <span class="sb-pill${i===idx?' cur':i<idx?' dn':''}">${p}</span>`).join('');
+  document.getElementById('hsYield').textContent=S.currentYield?(S.currentYield/1000).toFixed(1)+'T':'—';
+  document.getElementById('hsHealth').textContent=S.tasks.length?calcHealth()+'%':'—';
+}
+function adjustYield(label,pct){
+  const change=Math.round((S.currentYield*pct)/100);
+  S.currentYield=Math.max(0,S.currentYield+change);
+  S.yieldLog.push({label,val:pct,ts:Date.now()});
+  if(S.yieldLog.length>40)S.yieldLog.shift();
+  save();updateYieldPanel();
+}
+function updateYieldPanel(){
+  const Lx=L();
+  const pct=S.baseYield>0?Math.round((S.currentYield/S.baseYield)*100):100;
+  document.getElementById('yieldVal').innerHTML=`${((S.currentYield||0)/1000).toFixed(2)}<span class="yield-unit">tonnes</span>`;
+  document.getElementById('yieldSub').textContent=`${(S.currentYield||0).toLocaleString()} kg · ${S.area} acres`;
+  document.getElementById('yieldFill').style.width=Math.min(pct,100)+'%';
+  document.getElementById('yieldPct').textContent=pct+'% of target';
+  const yb=document.getElementById('yieldBadge');
+  yb.textContent=pct>=90?Lx.onTrack:pct>=70?Lx.moderate:Lx.atRisk;
+  yb.className='bpill '+(pct>=90?'bp-teal':pct>=70?'bp-gold':'bp-red');
+  document.getElementById('yieldLog').innerHTML=S.yieldLog.slice(-5).reverse().map(e=>`
+    <div class="yl-item"><span class="yl-label">${(e.label||'').slice(0,36)}</span>
+    <span class="yl-val ${e.val>=0?'yl-pos':'yl-neg'}">${e.val>=0?'+':''}${e.val}%</span></div>`).join('')
+    ||`<div style="font-size:.72rem;color:var(--slate-4);padding:.2rem 0">${Lx.noEvents}</div>`;
+  document.getElementById('hsYield').textContent=S.currentYield?(S.currentYield/1000).toFixed(1)+'T':'—';
+}
+function calcHealth(){
+  const done=S.tasks.filter(t=>t.done).length;
+  const total=S.tasks.length||1;
+  return Math.min(100,Math.round((done/total)*60)+Math.min(S.streak*2,20)+20);
+}
+function updateHealthRing(){
+  const h=S.tasks.length?calcHealth():0;
+  const Lx=L();
+  document.getElementById('healthRing').style.strokeDashoffset=182-(182*h/100);
+  document.getElementById('healthPct').textContent=h+'%';
+  const hi=h>=80?3:h>=60?2:h>=40?1:0;
+  document.getElementById('healthLabel').textContent=Lx.health[hi];
+  document.getElementById('healthLabel').className='bpill '+(h>=80?'bp-teal':h>=60?'bp-gold':'bp-red');
+  document.getElementById('hsDone').textContent=S.tasks.filter(t=>t.done).length;
+  document.getElementById('hsPending').textContent=S.tasks.filter(t=>!t.done).length;
+  document.getElementById('hsStreakEl').textContent=S.streak+'🔥';
+  document.getElementById('hsScoreEl').textContent=S.score+' XP';
+  document.getElementById('hsHealth').textContent=h+'%';
+}
+
+/* ═══════════════════════════
+   ROADMAP
+═══════════════════════════ */
+function buildRoadmap(){
+  if(!S.crop)return;
+  const rm=CROPS[S.crop].roadmap||[];
+  document.getElementById('roadmapBody').innerHTML=rm.map((stage,i)=>`
+    <div class="rm-item">
+      <div class="rm-head" onclick="toggleRm(this)">
+        <div class="rm-icon">${stage.icon}</div>
+        <div class="rm-info"><div class="rm-name">${stage.stage}</div><div class="rm-months">📅 ${stage.months}</div></div>
+        <span class="rm-badge ${i===0?'rmb-cur':'rmb-up'}">${i===0?'📍 Active':'Upcoming'}</span>
+        <i class="fas fa-chevron-down" style="color:var(--slate-4);font-size:.65rem;margin-left:.4rem;transition:transform .2s"></i>
+      </div>
+      <div class="rm-body${i===0?' open':''}">
+        ${stage.tasks.map(t=>`<div class="rm-task-row">
+          <div class="rm-wk">${t.wk}</div>
+          <div><div class="rm-task-text">${t.t}</div><div class="rm-imp">⚡ ${t.imp}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleRm(h){
+  const b=h.nextElementSibling;const ic=h.querySelector('.fa-chevron-down');
+  b.classList.toggle('open');
+  if(ic)ic.style.transform=b.classList.contains('open')?'rotate(180deg)':'';
+}
+
+/* ═══════════════════════════
+   SOS
+═══════════════════════════ */
+function toggleSOS(){S.sosOpen=!S.sosOpen;document.getElementById('sosPanel').className='sos-panel'+(S.sosOpen?' open':'');}
+async function sendSOS(){
+  const input=document.getElementById('sosInput');
+  const resp=document.getElementById('sosResp');
+  const btn=document.getElementById('sosSendBtn');
+  const problem=input?.value.trim();
+  if(!problem){showToast('Describe the problem first');return;}
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div>';
+  resp.className='sos-resp show';
+  resp.innerHTML='<div class="sos-resp-title">🔍 Diagnosing...</div>';
+  const crop=S.crop?CROPS[S.crop]:{name:'your crop'};
+  try{
+    const headers={'Content-Type':'application/json'};
+    const tk=token();if(tk)headers['Authorization']=`Bearer ${tk}`;
+    const r=await fetch(API+'/ai/sos',{
+      method:'POST',headers,
+      body:JSON.stringify({problem,crop:crop.name,phase:S.phase,district:S.district,exp:S.exp,sosType:S.sosType,lang:S.lang})
+    });
+    const data=await r.json();
+    if(!r.ok||data.error)throw new Error(data.error||'SOS failed');
+    resp.innerHTML=`<div class="sos-resp-title">🩺 AI Diagnosis — ${crop.name}</div>${(data.response||'').replace(/\n/g,'<br>')}`;
+    adjustYield('⚠️ Problem reported',-4);
+    addAlert('danger','🚨','SOS Alert',`Diagnosis ready. Apply treatment immediately.`,'sos_'+Date.now());
+  }catch(e){
+    resp.innerHTML=`<span style="color:var(--red-dk)">❌ ${e.message||'AI unavailable'}</span>`;
+  }
+  btn.disabled=false;btn.innerHTML=`<i class="fas fa-paper-plane"></i> ${L().ask}`;
+}
+
+/* ═══════════════════════════
+   WEATHER
+═══════════════════════════ */
+async function fetchWeather(){
+  const coords={Tiruppur:[11.1085,77.3411],Coimbatore:[11.0168,76.9558],Salem:[11.6643,78.146],Krishnagiri:[12.5186,78.2137],Dharmapuri:[12.1277,78.1581],Madurai:[9.9252,78.1198],Dindigul:[10.3673,77.9803],Vellore:[12.9165,79.1325],Namakkal:[11.2189,78.1674],Erode:[11.3388,77.7171],Tirunelveli:[8.7139,77.7567],Thanjavur:[10.787,79.1378]};
+  const c=coords[S.district]||[11.1085,77.3411];
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}&current=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FKolkata`);
+    const d=await r.json();
+    const{temperature_2m:temp,relative_humidity_2m:hum,precipitation:rain}=d.current;
+    const wb=document.getElementById('weatherBar');
+    wb.style.display='flex';
+    wb.innerHTML=`
+      <div class="wb-item"><span style="font-size:1rem">🌡️</span><div><div class="wb-val">${temp}°C</div><div class="wb-lbl">${S.district}</div></div></div>
+      <div class="wb-div"></div>
+      <div class="wb-item"><span style="font-size:1rem">💧</span><div><div class="wb-val">${hum}%</div><div class="wb-lbl">Humidity</div></div></div>
+      <div class="wb-div"></div>
+      <div class="wb-item"><span style="font-size:1rem">🌧️</span><div><div class="wb-val">${rain}mm</div><div class="wb-lbl">Now</div></div></div>
+      <div class="wb-div"></div>
+      <div class="wb-item" style="font-size:.65rem;color:rgba(255,255,255,.3);font-style:italic">Live · Open-Meteo</div>`;
+    if(temp>38)addAlert('danger','🌡️','Heat Stress Alert',`${temp}°C — irrigate in evening. Apply mulch now.`,'heat');
+    if(hum>85)addAlert('warn','🍄','High Fungal Risk',`Humidity ${hum}% — apply preventive fungicide today.`,'hum');
+  }catch(e){}
+}
+
+/* ═══════════════════════════
+   ALERTS
+═══════════════════════════ */
+function addAlert(type,icon,title,text,id){
+  S.alerts=S.alerts.filter(a=>a.id!==id);
+  S.alerts.unshift({type,icon,title,text,id:id||'a_'+Date.now()});
+  if(S.alerts.length>5)S.alerts.pop();
+  renderAlerts();save();
+}
+function renderAlerts(){
+  document.getElementById('alertsZone').innerHTML=S.alerts.map(a=>`
+    <div class="alert ${a.type}">
+      <span class="alert-icon">${a.icon}</span>
+      <div class="alert-txt"><strong>${a.title}</strong>${a.text}</div>
+      <button class="alert-dismiss" onclick="dismissAlert('${a.id}')">✕</button>
+    </div>`).join('');
+}
+function dismissAlert(id){S.alerts=S.alerts.filter(a=>a.id!==id);renderAlerts();save();}
+
+/* ═══════════════════════════
+   STREAK + HEADER
+═══════════════════════════ */
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(S.lastDate!==today){
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    S.streak=S.lastDate===yest.toDateString()?S.streak+1:1;
+    S.lastDate=today;
+  }
+}
+function updateHeader(){
+  document.getElementById('hScore').textContent=S.score>=1000?(S.score/1000).toFixed(1)+'k':S.score;
+  document.getElementById('hStreak').textContent=S.streak;
+}
+function showXpPop(xp){
+  const el=document.createElement('div');el.className='xp-pop';
+  el.textContent='+'+xp+' XP ⚡';el.style.left=(Math.random()*50+25)+'%';el.style.top='35%';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1200);
+}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast show'+(type?' '+type:'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
